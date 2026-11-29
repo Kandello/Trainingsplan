@@ -5625,37 +5625,42 @@ function showTab(id,options){
 }
 
 var navigationReady=false;
-function navigationState(view,child){return {minmax:{owner:store.owner,planId:activePlanId,view:view,child:!!child}};}
-function currentNavigation(state){var s=state&&state.minmax;return s&&s.owner===store.owner&&s.planId===activePlanId?s:null;}
+/* Zurück-Taste (Android) bleibt immer in der App. Der Verlauf hat genau zwei
+   Einträge: eine Wache unten, die App obendrauf. Zurück landet auf der Wache;
+   die App geht einen Schritt zurück und legt sich sofort wieder oben auf.
+   Gibt es keinen Schritt mehr (Übersicht, nichts offen), passiert nichts —
+   die App wird nie per Zurück verlassen. */
+function navigationState(top){return {minmax:{owner:store.owner,top:!!top}};}
+function currentNavigation(state){var s=state&&state.minmax;return s&&s.top&&s.owner===store.owner?s:null;}
 function initNavigation(){
-  navigationReady=true;var old=currentNavigation(window.history.state),child=PLANS.length&&ui.tab!=='overview';
-  if(child&&old&&old.child){window.history.replaceState(navigationState(ui.tab,true),'');return;}
-  window.history.replaceState(navigationState('overview',false),'');
-  if(child)window.history.pushState(navigationState(ui.tab,true),'');
+  navigationReady=true;
+  if(currentNavigation(window.history.state))return;
+  window.history.replaceState(navigationState(false),'');
+  window.history.pushState(navigationState(true),'');
 }
-function updateNavigation(id){
-  if(!navigationReady)return;
-  var old=currentNavigation(window.history.state);
-  if(!PLANS.length){window.history.replaceState(navigationState('overview',false),'');return;}
-  if(id==='overview'){
-    if(old&&old.child){window.history.back();return;}
-    window.history.replaceState(navigationState('overview',false),'');return;
-  }
-  if(old&&old.child)window.history.replaceState(navigationState(id,true),'');
-  else{window.history.replaceState(navigationState('overview',false),'');window.history.pushState(navigationState(id,true),'');}
-}
-window.addEventListener('popstate',function(event){
-  if(!PLANS.length)return;
+function updateNavigation(){if(navigationReady&&!currentNavigation(window.history.state))initNavigation();}
+/** Ein Schritt zurück: oberstes Fenster schliessen (im Studio einen
+    Bildschirm zurück), sonst vom Training/Fortschritt zur Übersicht. */
+function stepBack(){
   var dialogs=document.querySelectorAll('dialog[open]');
   if(dialogs.length){
     var focused=document.activeElement&&document.activeElement.closest('dialog[open]');
-    var dialog=focused||dialogs[dialogs.length-1],cancel=new Event('cancel',{cancelable:true});
+    var dialog=focused||dialogs[dialogs.length-1];
+    if(dialog.id==='studio-dialog'){
+      var back=document.getElementById('studio-back');
+      if(back&&!back.disabled){back.click();return;}
+      if(!PLANS.length)return; // Startbildschirm ohne Plan bleibt offen
+    }
+    var cancel=new Event('cancel',{cancelable:true});
     if(dialog.dispatchEvent(cancel)){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}
-    window.history.pushState(navigationState(ui.tab,ui.tab!=='overview'),'');return;
+    return;
   }
-  var next=currentNavigation(event.state),view=next&&next.child&&(next.view==='progress'||dayById(next.view))?next.view:'overview';
-  goTo(view,{history:false});
-  if(!next)window.history.replaceState(navigationState(view,false),'');
+  if(PLANS.length&&ui.tab!=='overview')goTo('overview',{history:false});
+}
+window.addEventListener('popstate',function(event){
+  if(currentNavigation(event.state))return;
+  stepBack();
+  window.history.pushState(navigationState(true),'');
 });
 window.addEventListener('pagehide',rememberTrainingPosition);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')rememberTrainingPosition();});
