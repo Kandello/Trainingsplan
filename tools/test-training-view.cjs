@@ -33,6 +33,16 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),false,'The card stays open while typing');
  type(a,secondExercise,'60',true);assert.equal(a.get(`isLogged('${secondExercise}')`),true);
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),true);
+ // Unconfirmed cards fold too; collapsed, the entered weight shows as a pill.
+ q(a,pull,'.ex-head').click();assert.equal(q(a,pull).classList.contains('is-collapsed'),true,'Unconfirmed card folds on head tap');
+ assert.equal(q(a,pull,'.ex-sum').hidden,true,'No pill without a weight');
+ q(a,pull,'.ex-head').click();assert.equal(q(a,pull).classList.contains('is-collapsed'),false);
+ type(a,pull,'5');q(a,pull,'.ex-head').click();
+ assert.equal(q(a,pull,'.ex-sum').hidden,false);assert.equal(q(a,pull,'.ex-sum').textContent,'+5 kg');
+ assert.equal(q(a,pull,'.ex-sum').classList.contains('is-sug'),true,'Unconfirmed pill is blue');
+ q(a,pull,'.ex-sum').click();assert.equal(q(a,pull).classList.contains('is-collapsed'),false,'Pill tap opens it again');
+ assert.equal(q(a,pull,'.ex-sum').hidden,true,'Open unconfirmed card has no pill');
+ type(a,pull,'');
  // Body weight: the trend alone confirms.
  q(a,pull,'.seg button[data-t="up"]').click();assert.equal(a.get(`confirmedEntry('${pull}').w`),0);
  assert.equal(a.w.document.getElementById('summary-title-total').textContent,'3 von 7 bestätigt');
