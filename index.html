@@ -1029,6 +1029,12 @@ dialog.sheet .dlg-inner{padding-top:12px}
 .suggest.hold{--chip-bg:color-mix(in srgb,var(--hold) 7%,var(--surface-1));--chip-bd:color-mix(in srgb,var(--hold) 40%,transparent);background:none;border:0}
 .ex-sum,.ex-sum.up{--chip-bg:color-mix(in srgb,var(--good) 10%,var(--surface-1));--chip-bd:color-mix(in srgb,var(--good) 50%,transparent);background:none;border:0}
 .ex-head .ex-sum{margin:-6px 0}
+/* Gewichts-Pille sitzt immer direkt vor dem Tausch-Knopf, damit sie bei
+   zugeklappten Karten bündig untereinander steht. Zugeklappt fällt das
+   Info-Symbol weg (wie der ruhende Timer). */
+.ex-head .ex-sum{order:1}
+.ex-head .ex-swap{order:2}
+.ex.is-collapsed .ex-head .studio-icon{display:none}
 .ex-sum.is-sug{color:var(--suggest);--chip-bg:color-mix(in srgb,var(--suggest) 7%,var(--surface-1));--chip-bd:color-mix(in srgb,var(--suggest) 40%,transparent)}
 
 /* Alle Tageskacheln gleich hoch, auch ohne Training */
