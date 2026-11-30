@@ -3767,6 +3767,7 @@ function importData(){
         }
         savePlan();
         rebuildPlanRegistry();
+        Sync.pushPlan();
       }
 
       /* Über alle Pläne hinweg, nicht nur den aktiven — sonst gingen
@@ -3778,7 +3779,7 @@ function importData(){
       var knownDays = {};
       PLANS.forEach(function(p){ p.days.forEach(function(d){ knownDays[d.id] = true; }); });
 
-      var added = 0;
+      var added = 0, touched = [];
       parsed.sessions.forEach(function(s){
         if(!s || typeof s.date !== "string" || !s.entries) return;
         if(!knownDays[s.dayId]) return;
@@ -3795,9 +3796,12 @@ function importData(){
           if(w == null && !t) continue;
           target.entries[k] = { w:w, t:t };
           added++;
+          if(touched.indexOf(target) < 0) touched.push(target);
         }
       });
       saveSessions();
+      // Importierte Trainings sofort mit dem Konto abgleichen, nicht erst beim nächsten Start.
+      touched.forEach(function(s){ Sync.push(s); });
       renderPlanBar();
       buildTabs();
       rebuildAll();
