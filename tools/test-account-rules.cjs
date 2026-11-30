@@ -24,6 +24,9 @@ const {getFirestore,connectFirestoreEmulator,doc,collection,setDoc,getDoc,getDoc
   await assert.rejects(getDoc(doc(guest.db,path(a.uid))),e=>e.code==='permission-denied');
   await assert.rejects(setDoc(doc(guest.db,plan(a.uid)),{}),e=>e.code==='permission-denied');
   assert.equal((await getDoc(doc(a.db,path(a.uid)))).data().entries.test.w,25);assert.equal((await getDoc(doc(b.db,path(b.uid)))).data().entries.test.w,50);
-  console.log('PASS: real Auth/Firestore emulators: independent accounts, own reads/writes, cross-account read/query/write/delete denied, guest denied, originals intact');
+  // Eigene Trainings dürfen gelöscht werden (Löschen hat keine neuen Daten zum Prüfen).
+  await deleteDoc(doc(a.db,path(a.uid)));assert.equal((await getDoc(doc(a.db,path(a.uid)))).exists(),false);
+  assert.equal((await getDoc(doc(b.db,path(b.uid)))).data().entries.test.w,50);
+  console.log('PASS: real Auth/Firestore emulators: independent accounts, own reads/writes/deletes, cross-account read/query/write/delete denied, guest denied, originals intact');
  }finally{await Promise.all(apps.map(deleteApp));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
