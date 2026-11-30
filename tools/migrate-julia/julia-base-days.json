@@ -1,0 +1,222 @@
+[
+ {
+  "id": "push1",
+  "name": "Push",
+  "short": "Push",
+  "ex": [
+   {
+    "id": "p1-freihantel-brust",
+    "n": "Freihantel-Brust",
+    "sets": 4,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p1-schulterdruecken",
+    "n": "Schulterdrücken im Sitzen",
+    "sets": 4,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p1-flys-brust",
+    "n": "Flys für die Brust",
+    "sets": 3,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p1-seitheben",
+    "n": "Seitheben",
+    "sets": 3,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p1-ueberkopf-trizeps",
+    "n": "Überkopf Kabel-Trizeps",
+    "sets": 3,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p1-bauch",
+    "n": "Julias Bauchübung :)",
+    "sets": 4,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   }
+  ]
+ },
+ {
+  "id": "pull",
+  "name": "Pull",
+  "short": "Pull",
+  "ex": [
+   {
+    "id": "pu-kabelrudern-eng",
+    "n": "enges Kabel-Rudern im Sitzen",
+    "sets": 4,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "pu-latzug-ueberzuege",
+    "n": "Überzüge am Kabel (Latzug)",
+    "sets": 4,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "pu-reverse-flys",
+    "n": "Reverse Flys",
+    "sets": 3,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "pu-einarm-rudern",
+    "n": "Einarmiges Rudern",
+    "sets": 3,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "pu-sz-curls",
+    "n": "SZ-Curls für den Bizeps",
+    "sets": 2,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "pu-hammer-curls",
+    "n": "Hammer Curls (Freihanteln)",
+    "sets": 2,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   }
+  ]
+ },
+ {
+  "id": "push2",
+  "name": "Push 2",
+  "short": "Push 2",
+  "ex": [
+   {
+    "id": "p2-bankdruecken",
+    "n": "Bankdrücken / Maschine",
+    "sets": 4,
+    "rmin": 8,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p2-aufrechtes-rudern",
+    "n": "aufrechtes Rudern",
+    "sets": 4,
+    "rmin": 8,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p2-flys-brust",
+    "n": "Flys für die Brust",
+    "sets": 3,
+    "rmin": 8,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p2-monkey-shrugs",
+    "n": "Monkey Shrugs",
+    "sets": 3,
+    "rmin": 8,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p2-kabel-trizeps",
+    "n": "Kabel-Trizeps",
+    "sets": 3,
+    "rmin": 8,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "p2-bauch-andere",
+    "n": "andere Bauchübung",
+    "sets": 3,
+    "rmin": 8,
+    "rmax": null,
+    "p": ""
+   }
+  ]
+ },
+ {
+  "id": "beine",
+  "name": "Beine",
+  "short": "Beine",
+  "ex": [
+   {
+    "id": "bn-beinpresse",
+    "n": "Beinpresse",
+    "sets": 4,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "bn-deadlift",
+    "n": "Deadlift",
+    "sets": 4,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "bn-split-squats",
+    "n": "Split Squats",
+    "sets": 3,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "bn-beinstrecker",
+    "n": "Beinstrecker",
+    "sets": 3,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "bn-hyperextensions",
+    "n": "Hyperextensions",
+    "sets": 4,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   },
+   {
+    "id": "bn-bauch",
+    "n": "Julias Bauchübung :)",
+    "sets": 4,
+    "rmin": 12,
+    "rmax": null,
+    "p": ""
+   }
+  ]
+ }
+]
