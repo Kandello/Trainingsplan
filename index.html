@@ -829,7 +829,7 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex.is-done{border-color:color-mix(in srgb,var(--good) 35%,var(--border))}
 .ex.is-done .idx-dot{background:var(--good);color:#fff}
 @media (prefers-reduced-motion:reduce){.ex-more{transition:none}}
-/* Eintrag bestätigt: 1 s läuft ein goldener Rahmen einmal um die Karte, danach klappt sie in 1 s zu. */
+/* Eintrag bestätigt: 1 s läuft ein goldener Rahmen einmal um die Karte, danach klappt sie in 0,5 s zu. */
 .ex{position:relative}
 .ex-gold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;z-index:1}
 .ex-gold rect{fill:none;stroke-dasharray:100 100;stroke-dashoffset:100;stroke-linecap:round}
@@ -838,10 +838,10 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex.is-celebrating .ex-gold{opacity:1}
 .ex.is-celebrating .ex-gold rect{animation:gold-run 1s cubic-bezier(.45,.05,.3,1) forwards}
 @keyframes gold-run{to{stroke-dashoffset:0}}
-.ex.is-closing{padding-top:9px;padding-bottom:9px;transition:padding 1s var(--ease-soft)}
-.ex.is-closing .ex-more{grid-template-rows:0fr;opacity:0;transition:grid-template-rows 1s var(--ease-soft),opacity .45s ease}
-.ex.is-closing .rest-btn:not(.is-running),.ex.is-closing .ex-head .studio-icon{opacity:0;transition:opacity .35s ease}
-.ex.is-closing .ex-gold{opacity:0;transition:opacity .7s .3s ease}
+.ex.is-closing{padding-top:9px;padding-bottom:9px;transition:padding .5s var(--ease-soft)}
+.ex.is-closing .ex-more{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--ease-soft),opacity .25s ease}
+.ex.is-closing .rest-btn:not(.is-running),.ex.is-closing .ex-head .studio-icon{opacity:0;transition:opacity .2s ease}
+.ex.is-closing .ex-gold{opacity:0;transition:opacity .35s .15s ease}
 :root{--ease-soft:cubic-bezier(.65,0,.35,1)}
 
 .save-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:15;margin-top:18px;padding:6px;border:1px solid #ffffff80;border-radius:20px;background:#f0f5f9e8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px #06162840}
@@ -2604,7 +2604,7 @@ function buildExercise(ex, idx){
   }
   var wasDone = null;
   /* Nach einer Bestätigung: Phase "gold" (1 s Rahmen), dann "closing"
-     (1 s Zuklappen). Jede andere Absicht (Feld wieder antippen, Kopf
+     (0,5 s Zuklappen). Jede andere Absicht (Feld wieder antippen, Kopf
      antippen, Bestätigung zurücknehmen) bricht ab. */
   var celebrate = false, phase = null, phaseTimer = null;
   function goldFrame(){
@@ -2637,7 +2637,7 @@ function buildExercise(ex, idx){
         phaseTimer = null; phase = null;
         syncCollapse();
         card.classList.remove("is-celebrating", "is-closing");
-      }, 1000);
+      }, 500);
     }, 1000);
   }
   function syncCollapse(){

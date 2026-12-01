@@ -1,4 +1,4 @@
-// Bestätigte Übung: 1 s goldener Rahmen, dann 1 s Zuklappen. Jede neue Absicht bricht ab.
+// Bestätigte Übung: 1 s goldener Rahmen, dann 0,5 s Zuklappen. Jede neue Absicht bricht ab.
 const assert=require('node:assert/strict'),{run,exercise,secondExercise}=require('./test.cjs');
 const q=(a,id,sel)=>a.w.document.querySelector(`[data-ex="${id}"]${sel?' '+sel:''}`);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -29,5 +29,5 @@ const confirm=(a,id)=>{const i=q(a,id,'.wfield input');i.value='40';i.dispatchEv
  assert.equal(q(b,exercise).classList.contains('is-collapsed'),true,'Reduced motion: immediate');
  assert.equal(q(b,exercise).classList.contains('is-celebrating'),false);
  a.dom.window.close();b.dom.window.close();
- console.log('PASS: gold frame 1 s then 1 s fold; head tap and refocus cancel; reduced motion folds at once');
+ console.log('PASS: gold frame 1 s then 0.5 s fold; head tap and refocus cancel; reduced motion folds at once');
 })().catch(e=>{console.error(e);process.exitCode=1;});
