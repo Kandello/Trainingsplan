@@ -22,7 +22,16 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  // Weight + trend logs the exercise and collapses the card.
  q(a,exercise,'.seg button[data-t="up"]').click();
  assert.equal(a.get(`isLogged('${exercise}')`),true);assert.equal(q(a,exercise,'.ex-check').hidden,false,'Green indicator');
+ // First 1 s gold frame around the open card, then 1 s folding, then collapsed.
+ assert.equal(q(a,exercise).classList.contains('is-celebrating'),true,'Gold frame runs first');
+ assert.equal(q(a,exercise).classList.contains('is-collapsed'),false,'Card stays open during the gold frame');
+ assert.ok(q(a,exercise,'.ex-gold rect'),'Gold frame drawn as SVG');
+ await new Promise(r=>setTimeout(r,1050));
+ assert.equal(q(a,exercise).classList.contains('is-closing'),true,'Folding starts after 1 s');
+ assert.equal(q(a,exercise,'.ex-more').inert,true);
+ await new Promise(r=>setTimeout(r,1000));
  assert.equal(q(a,exercise).classList.contains('is-collapsed'),true);
+ assert.equal(q(a,exercise).classList.contains('is-closing'),false);
  assert.equal(q(a,exercise,'.ex-sum').textContent,'50 kg ▲');
  assert.equal(q(a,exercise,'.ex-more').inert,true);
  // Tapping the head opens it again, tapping again closes it.
@@ -32,6 +41,8 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  q(a,secondExercise,'.seg button[data-t="hold"]').click();q(a,secondExercise,'.wfield input').focus();type(a,secondExercise,'6');
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),false,'The card stays open while typing');
  type(a,secondExercise,'60',true);assert.equal(a.get(`isLogged('${secondExercise}')`),true);
+ assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),false,'Gold frame first after leaving the field');
+ await new Promise(r=>setTimeout(r,2050));
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),true);
  // Unconfirmed cards fold too; collapsed, the entered weight shows as a pill.
  q(a,pull,'.ex-head').click();assert.equal(q(a,pull).classList.contains('is-collapsed'),true,'Unconfirmed card folds on head tap');
