@@ -5728,20 +5728,37 @@ function progressKey(){
 }
 
 var navigationReady=false;
-/* Zurück-Taste (Android) bleibt immer in der App. Der Verlauf hat genau zwei
-   Einträge: eine Wache unten, die App obendrauf. Zurück landet auf der Wache;
-   die App geht einen Schritt zurück und legt sich sofort wieder oben auf.
-   Gibt es keinen Schritt mehr (Übersicht, nichts offen), passiert nichts —
-   die App wird nie per Zurück verlassen. */
-function navigationState(top){return {minmax:{owner:store.owner,top:!!top}};}
-function currentNavigation(state){var s=state&&state.minmax;return s&&s.top&&s.owner===store.owner?s:null;}
-function initNavigation(){
-  navigationReady=true;
-  if(currentNavigation(window.history.state))return;
-  window.history.replaceState(navigationState(false),'');
-  window.history.pushState(navigationState(true),'');
+/* Zurück-Taste (Android) bleibt in der App. Über dem Starteintrag liegen bis zu
+   NAV_DEPTH Wachen (Tiefe 1..NAV_DEPTH). Jedes Zurück landet eine Wache tiefer;
+   die App geht dann einen Schritt zurück (Fenster schliessen, zur Übersicht).
+   Chromium-Browser (Chrome, Samsung Internet) überspringen bei der Zurück-Taste
+   Einträge, die eine Seite ohne Antippen angelegt hat. Darum werden Wachen nur
+   beim Antippen nachgelegt (und einmal beim Start), nie im popstate. So bleiben
+   mehrere Zurück hintereinander in der App, auch ohne Tippen dazwischen. */
+var NAV_DEPTH = 3, navDepth = 0, navFloor = 0;
+function navigationState(depth){return {minmax:{owner:store.owner,depth:depth}};}
+function currentNavigation(state){var s=state&&state.minmax;return s&&s.owner===store.owner&&typeof s.depth==='number'?s:null;}
+/* navFloor: unterste Wache, die sicher erreichbar ist. Ohne Antippen angelegte
+   Einträge darunter überspringt der Browser womöglich. */
+function fillNavigation(){
+  var s=currentNavigation(window.history.state);
+  if(!s){window.history.replaceState(navigationState(0),'');s={depth:0};navFloor=0;}
+  navDepth=s.depth;
+  var ua=navigator.userActivation, trusted=!ua||ua.isActive;
+  if(trusted){while(navDepth-navFloor<NAV_DEPTH){navDepth++;window.history.pushState(navigationState(navDepth),'');}return;}
+  // Ohne Antippen: Wachen trotzdem anlegen (Browser ohne diese Regel nutzen sie),
+  // als sicher gilt aber nur die oberste.
+  while(navDepth<NAV_DEPTH){navDepth++;window.history.pushState(navigationState(navDepth),'');}
+  navFloor=navDepth;
 }
-function updateNavigation(){if(navigationReady&&!currentNavigation(window.history.state))initNavigation();}
+function initNavigation(){navigationReady=true;fillNavigation();}
+function tappedNavigation(){
+  if(!navigationReady)return;
+  var ua=navigator.userActivation;if(ua&&!ua.isActive)return;
+  if(navDepth-navFloor<NAV_DEPTH||!currentNavigation(window.history.state))fillNavigation();
+}
+function updateNavigation(){tappedNavigation();}
+['pointerup','keydown','click'].forEach(function(type){document.addEventListener(type,tappedNavigation,true);});
 /** Ein Schritt zurück: oberstes Fenster schliessen (im Studio einen
     Bildschirm zurück), sonst vom Training/Fortschritt zur Übersicht. */
 function stepBack(){
@@ -5761,9 +5778,11 @@ function stepBack(){
   if(PLANS.length&&ui.tab!=='overview')goTo('overview',{history:false});
 }
 window.addEventListener('popstate',function(event){
-  if(currentNavigation(event.state))return;
+  var s=currentNavigation(event.state);
+  if(s&&s.depth>=navDepth){navDepth=s.depth;return;} // vorwärts: nichts tun
+  navDepth=s?s.depth:0;navFloor=Math.min(navFloor,navDepth);
+  if(!s)window.history.replaceState(navigationState(0),'');
   stepBack();
-  window.history.pushState(navigationState(true),'');
 });
 window.addEventListener('pagehide',rememberTrainingPosition);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')rememberTrainingPosition();});
@@ -5897,7 +5916,7 @@ function rebuildAll(){
   renderLog();
   refreshOverview();
   showTab(ui.tab && (DAYS.some(function(d){ return d.id === ui.tab; }) || ui.tab === "progress" || (PLANS.length&&ui.tab==='overview')) ? ui.tab : PLANS.length?'overview':"progress",{history:false,startTraining:false});
-  if(navigationReady&&!currentNavigation(window.history.state))initNavigation();
+  if(navigationReady&&!currentNavigation(window.history.state))fillNavigation();
   if(pendingTrainingScroll!==null){var position=pendingTrainingScroll,owner=store.owner,day=ui.tab;pendingTrainingScroll=null;requestAnimationFrame(function(){if(store.owner===owner&&ui.tab===day)window.scrollTo({top:position,behavior:'auto'});});}
   renderProgress();
 }
