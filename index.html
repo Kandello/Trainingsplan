@@ -829,6 +829,20 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex.is-done{border-color:color-mix(in srgb,var(--good) 35%,var(--border))}
 .ex.is-done .idx-dot{background:var(--good);color:#fff}
 @media (prefers-reduced-motion:reduce){.ex-more{transition:none}}
+/* Eintrag bestätigt: 1 s läuft ein goldener Rahmen einmal um die Karte, danach klappt sie in 0,6 s zu. */
+.ex{position:relative}
+.ex-gold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;z-index:1}
+.ex-gold rect{fill:none;stroke-dasharray:100 100;stroke-dashoffset:100;stroke-linecap:round}
+.ex-gold-glow{stroke:#c8a24a;stroke-width:7;opacity:.28}
+.ex-gold-line{stroke-width:3.5}
+.ex.is-celebrating .ex-gold{opacity:1}
+.ex.is-celebrating .ex-gold rect{animation:gold-run 1s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes gold-run{to{stroke-dashoffset:0}}
+.ex.is-closing{padding-top:9px;padding-bottom:9px;transition:padding .6s var(--ease-soft)}
+.ex.is-closing .ex-more{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s var(--ease-soft),opacity .3s ease}
+.ex.is-closing .rest-btn:not(.is-running),.ex.is-closing .ex-head .studio-icon{opacity:0;transition:opacity .2s ease}
+.ex.is-closing .ex-gold{opacity:0;transition:opacity .45s .15s ease}
+:root{--ease-soft:cubic-bezier(.65,0,.35,1);--ease-calm:cubic-bezier(.22,1,.36,1)}
 
 .save-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:15;margin-top:18px;padding:6px;border:1px solid #ffffff80;border-radius:20px;background:#f0f5f9e8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px #06162840}
 .save-row{align-items:stretch}
@@ -981,16 +995,28 @@ dialog.sheet .dlg-inner{padding:18px 16px 16px}
 :root{--spring:cubic-bezier(.2,.8,.2,1)}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001)}}
 /* Seitenwechsel */
-html[data-vt] .view.is-active{animation:none}
+/* Mit View Transitions übernimmt der Übergang das Einblenden. Die einfache Einblendung
+   (.view fade) gilt nur ohne sie: sonst startet sie neu, sobald data-vt am Ende entfernt
+   wird, und der fertige Bereich blitzt kurz aus und wieder ein. */
+html.has-vt .view.is-active{animation:none}
 .view.is-active:not([data-view="progress"]) .day-head h2{view-transition-name:day-title}
-::view-transition-old(root){animation:vt-out .16s ease-in both}
-::view-transition-new(root){animation:vt-in .34s var(--spring) both}
-html[data-vt="out"]::view-transition-new(root){animation-name:vt-in-down}
-::view-transition-group(day-title){animation-duration:.4s;animation-timing-function:var(--spring)}
+/* Bereichswechsel ≈ 0,7 s, ruhig: Der alte Bereich weicht in 0,26 s ein wenig zur Seite und
+   blendet aus, der neue gleitet ab 0,16 s in 0,56 s sanft auslaufend herein (kaum Überblendung). Richtung folgt der
+   Reihenfolge Übersicht → Trainingstage → Fortschritt. Kopf- und Tableiste
+   bewegen sich nicht mit (eigene Gruppen), nur der Inhalt. */
+.app-header{view-transition-name:app-header}
+.tabbar{view-transition-name:tabbar}
+::view-transition-group(app-header),::view-transition-group(tabbar){animation-duration:.4s;animation-timing-function:ease}
+::view-transition-old(root){animation:vt-out-fwd .26s cubic-bezier(.4,0,.7,.2) both}
+::view-transition-new(root){animation:vt-in-fwd .56s var(--ease-calm) .16s both}
+html[data-vt="back"]::view-transition-old(root){animation-name:vt-out-back}
+html[data-vt="back"]::view-transition-new(root){animation-name:vt-in-back}
+::view-transition-group(day-title){animation-duration:.62s;animation-timing-function:var(--ease-calm)}
 ::view-transition-old(day-title),::view-transition-new(day-title){height:100%;object-fit:none;object-position:left center}
-@keyframes vt-out{to{opacity:0}}
-@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
-@keyframes vt-in-down{from{opacity:0;transform:translateY(-10px)}}
+@keyframes vt-out-fwd{to{opacity:0;transform:translateX(-14px)}}
+@keyframes vt-in-fwd{from{opacity:0;transform:translateX(26px)}}
+@keyframes vt-out-back{to{opacity:0;transform:translateX(14px)}}
+@keyframes vt-in-back{from{opacity:0;transform:translateX(-26px)}}
 /* Bottom-Sheets: Ein- und Ausfahren, Griff, Ziehen */
 dialog.sheet,dialog.sheet#confirm-dialog,dialog.sheet#spec-dialog{width:100%;max-width:520px;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:0 0 env(safe-area-inset-bottom);background-color:var(--surface-1);box-shadow:0 -10px 40px #06162833}
 dialog.sheet{transform:translateY(105%);transition:transform .32s var(--spring),overlay .32s allow-discrete,display .32s allow-discrete}
@@ -1722,6 +1748,10 @@ function activateAccount(id,options){
 /* ACCOUNT STORAGE END */
 
 const store = createAccountStore();
+/* Zählt jede gespeicherte Datenänderung (außer reinem Ansichtszustand), damit
+   der Fortschritt beim Öffnen nur neu gezeichnet wird, wenn sich etwas geändert hat. */
+var dataVersion = 0;
+(function(write){ store.write = function(k, v){ if(k !== "trainingsplan.v1.ui") dataVersion++; return write.call(store, k, v); }; })(store.write);
 
 /** sessions: [{date:"2026-08-11", dayId:"total", entries:{exId:{w:Number|null, t:"up"|"hold"|"down"|null}}}] */
 var sessions = store.read(K_SESSIONS, []);
@@ -2021,6 +2051,7 @@ function pop(el, frames, ms){
 }
 function buzz(ms){ if(navigator.vibrate) try{ navigator.vibrate(ms); }catch(e){} }
 /** Seitenwechsel durch den Nutzer – mit Übergang, wenn der Browser ihn kann. */
+if(document.startViewTransition) document.documentElement.classList.add("has-vt");
 function goTo(id, opts){
   opts = opts || {};
   function apply(){ showTab(id, opts); window.scrollTo({ top:0, behavior:"auto" }); }
@@ -2032,7 +2063,9 @@ function goTo(id, opts){
     return el;
   }
   if(from === "overview" && dayById(id)) named = mark(id);
-  root.dataset.vt = from === "overview" ? "in" : id === "overview" ? "out" : "side";
+  /* Vorwärts = weiter rechts in Übersicht → Trainingstage → Fortschritt. */
+  var order = ["overview"].concat(DAYS.map(function(d){ return d.id; }), ["progress"]);
+  root.dataset.vt = order.indexOf(id) >= order.indexOf(from) ? "fwd" : "back";
   var vt;
   try{
     vt = document.startViewTransition(function(){
@@ -2526,6 +2559,7 @@ function buildExercise(ex, idx){
   }
   /* Alles unter dem Kopf klappt weg, wenn die Karte zugeklappt ist. */
   var moreIn = h("div", { class:"ex-more-in" });
+  var gold = null;
   var more = h("div", { class:"ex-more" }, [ moreIn ]);
   card.appendChild(more);
   /* Sätze × Wiederholungen und Vorschlag in einer Zeile unter dem Namen. */
@@ -2573,6 +2607,52 @@ function buildExercise(ex, idx){
     syncCollapse();
   }
   var wasDone = null;
+  /* Nach einer Bestätigung: Phase "gold" (1 s Rahmen), dann "closing"
+     (0,6 s Zuklappen). Jede andere Absicht (Feld wieder antippen, Kopf
+     antippen, Bestätigung zurücknehmen) bricht ab. */
+  var celebrate = false, phase = null, phaseTimer = null;
+  function goldFrame(){
+    if(gold) return gold;
+    var NS = "http://www.w3.org/2000/svg", r = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 16;
+    gold = document.createElementNS(NS, "svg");
+    gold.setAttribute("class", "ex-gold"); gold.setAttribute("aria-hidden", "true");
+    /* Metallisches Gold: Verlauf aus dunklem Altgold, hellen Glanzstellen und Messington. */
+    var gid = "gold-" + String(ex.id).replace(/[^a-zA-Z0-9_-]/g, "_");
+    var defs = document.createElementNS(NS, "defs"), grad = document.createElementNS(NS, "linearGradient");
+    grad.setAttribute("id", gid); grad.setAttribute("x1", "0"); grad.setAttribute("y1", "0"); grad.setAttribute("x2", "1"); grad.setAttribute("y2", "1");
+    [["0", "#7a5a14"], [".18", "#c9a13b"], [".32", "#fff4c2"], [".46", "#b8862a"], [".62", "#8c6418"], [".78", "#f3dc8a"], ["1", "#9a7220"]].forEach(function(st){
+      var stop = document.createElementNS(NS, "stop"); stop.setAttribute("offset", st[0]); stop.setAttribute("stop-color", st[1]); grad.appendChild(stop);
+    });
+    defs.appendChild(grad); gold.appendChild(defs);
+    ["ex-gold-glow", "ex-gold-line"].forEach(function(cls){
+      var rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("class", cls); rect.setAttribute("width", "100%"); rect.setAttribute("height", "100%");
+      rect.setAttribute("rx", String(Math.max(0, r - 1))); rect.setAttribute("pathLength", "100");
+      if(cls === "ex-gold-line") rect.setAttribute("stroke", "url(#" + gid + ")");
+      gold.appendChild(rect);
+    });
+    card.appendChild(gold);
+    return gold;
+  }
+  function stopCelebration(){
+    if(phaseTimer) clearTimeout(phaseTimer);
+    phaseTimer = null; phase = null;
+    card.classList.remove("is-celebrating", "is-closing");
+  }
+  function startCelebration(){
+    stopCelebration();
+    goldFrame();
+    void card.offsetWidth;
+    phase = "gold"; card.classList.add("is-celebrating");
+    phaseTimer = setTimeout(function(){
+      phase = "closing"; more.inert = true; card.classList.add("is-closing");
+      phaseTimer = setTimeout(function(){
+        phaseTimer = null; phase = null;
+        syncCollapse();
+        card.classList.remove("is-celebrating", "is-closing");
+      }, 600);
+    }, 1000);
+  }
   function syncCollapse(){
     var done = draftState() === "done";
     var cur = drafts[ex.id] || {};
@@ -2581,6 +2661,10 @@ function buildExercise(ex, idx){
     if(w == null && ex.bodyweight) w = 0;
     doneSum.textContent = (w != null ? (ex.bodyweight ? "+" : "") + fmtKg(w) + " kg" : "") + (info ? " " + info.gly : "");
     var collapsed = openCards[ex.id] === false || (done && openCards[ex.id] !== true);
+    var autoCollapse = collapsed && done && openCards[ex.id] === undefined && !card.classList.contains("is-collapsed");
+    if(phase){ if(autoCollapse) collapsed = false; else stopCelebration(); }
+    else if(celebrate && autoCollapse && !reducedMotion() && card.isConnected){ startCelebration(); collapsed = false; }
+    celebrate = false;
     doneSum.className = "ex-sum " + (cur.t || "none") + (done ? "" : " is-sug");
     if(done && wasDone === false){ pop(doneSum, [{ transform:"scale(.6)", opacity:0 }, { transform:"none", opacity:1 }]); pop(check, [{ transform:"scale(.5)" }, { transform:"none" }]); buzz(12); }
     wasDone = done;
@@ -2589,14 +2673,14 @@ function buildExercise(ex, idx){
     doneSum.hidden = !(done || (collapsed && parseKg(cur.w) != null));
     doneSum.setAttribute("aria-expanded", collapsed ? "false" : "true");
     doneSum.setAttribute("aria-label", ex.n + ": " + doneSum.textContent + (collapsed ? " — aufklappen" : " — zuklappen"));
-    more.inert = collapsed;
+    more.inert = collapsed || phase === "closing";
   }
   function toggleOpen(){
     openCards[ex.id] = card.classList.contains("is-collapsed");
     syncCollapse();
   }
   /* Bestätigt (Haken oder Gewicht + Tendenz) → Karte klappt zu. */
-  function confirmed(){ delete openCards[ex.id]; }
+  function confirmed(){ delete openCards[ex.id]; celebrate = true; }
   syncCheck();
 
   input.addEventListener("input", function(){
@@ -2618,7 +2702,7 @@ function buildExercise(ex, idx){
 
   /* Während der Eingabe bleibt die Karte offen; erst beim Verlassen des
      Feldes klappt eine eingeloggte Übung zu. */
-  input.addEventListener("focus", function(){ openCards[ex.id] = true; });
+  input.addEventListener("focus", function(){ openCards[ex.id] = true; if(phase) syncCollapse(); });
   input.addEventListener("change", function(){
     if(!isLogged(ex.id)) return;
     confirmed();
@@ -5633,7 +5717,14 @@ function showTab(id,options){
   document.querySelectorAll(".tabbar button").forEach(function(b){ b.setAttribute("aria-selected", b.id === "tab-"+id ? "true" : "false"); });
   ui.tab = id;if(DAYS.some(function(d){return d.id===id;}))ui.lastTrainingTab=id;saveUi();
   if(options.history!==false)updateNavigation(id);
-  if(id === "progress"){ renderProgress(); renderLog(); }
+  if(id === "progress" && progressKey() !== renderedProgress){ renderProgress(); renderLog(); renderedProgress = progressKey(); }
+}
+/* Fortschritt nur neu zeichnen, wenn Daten, Auswahl, Breite, Farben oder Konto anders sind:
+   spart beim Bereichswechsel den teuersten Aufbau und damit das Stocken am Anfang. */
+var renderedProgress = null;
+function progressKey(){
+  var view = {}; Object.keys(ui).forEach(function(k){ if(["tab","lastTrainingTab","activeTraining"].indexOf(k) < 0) view[k] = ui[k]; });
+  return [dataVersion, todayISO(), store.owner, window.innerWidth, document.documentElement.className, document.documentElement.getAttribute("data-theme"), JSON.stringify(view)].join("|");
 }
 
 var navigationReady=false;
