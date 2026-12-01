@@ -829,20 +829,20 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex.is-done{border-color:color-mix(in srgb,var(--good) 35%,var(--border))}
 .ex.is-done .idx-dot{background:var(--good);color:#fff}
 @media (prefers-reduced-motion:reduce){.ex-more{transition:none}}
-/* Eintrag bestätigt: 1 s läuft ein goldener Rahmen einmal um die Karte, danach klappt sie in 0,5 s zu. */
+/* Eintrag bestätigt: 1 s läuft ein goldener Rahmen einmal um die Karte, danach klappt sie in 0,6 s zu. */
 .ex{position:relative}
 .ex-gold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;z-index:1}
 .ex-gold rect{fill:none;stroke-dasharray:100 100;stroke-dashoffset:100;stroke-linecap:round}
-.ex-gold-glow{stroke:#ffd867;stroke-width:7;opacity:.45}
-.ex-gold-line{stroke:#d9a520;stroke-width:3.5}
+.ex-gold-glow{stroke:#c8a24a;stroke-width:7;opacity:.28}
+.ex-gold-line{stroke-width:3.5}
 .ex.is-celebrating .ex-gold{opacity:1}
 .ex.is-celebrating .ex-gold rect{animation:gold-run 1s cubic-bezier(.45,.05,.3,1) forwards}
 @keyframes gold-run{to{stroke-dashoffset:0}}
-.ex.is-closing{padding-top:9px;padding-bottom:9px;transition:padding .5s var(--ease-soft)}
-.ex.is-closing .ex-more{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--ease-soft),opacity .25s ease}
+.ex.is-closing{padding-top:9px;padding-bottom:9px;transition:padding .6s var(--ease-soft)}
+.ex.is-closing .ex-more{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s var(--ease-soft),opacity .3s ease}
 .ex.is-closing .rest-btn:not(.is-running),.ex.is-closing .ex-head .studio-icon{opacity:0;transition:opacity .2s ease}
-.ex.is-closing .ex-gold{opacity:0;transition:opacity .35s .15s ease}
-:root{--ease-soft:cubic-bezier(.65,0,.35,1)}
+.ex.is-closing .ex-gold{opacity:0;transition:opacity .45s .15s ease}
+:root{--ease-soft:cubic-bezier(.65,0,.35,1);--ease-calm:cubic-bezier(.22,1,.36,1)}
 
 .save-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:15;margin-top:18px;padding:6px;border:1px solid #ffffff80;border-radius:20px;background:#f0f5f9e8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px #06162840}
 .save-row{align-items:stretch}
@@ -995,25 +995,28 @@ dialog.sheet .dlg-inner{padding:18px 16px 16px}
 :root{--spring:cubic-bezier(.2,.8,.2,1)}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001)}}
 /* Seitenwechsel */
-html[data-vt] .view.is-active{animation:none}
+/* Mit View Transitions übernimmt der Übergang das Einblenden. Die einfache Einblendung
+   (.view fade) gilt nur ohne sie: sonst startet sie neu, sobald data-vt am Ende entfernt
+   wird, und der fertige Bereich blitzt kurz aus und wieder ein. */
+html.has-vt .view.is-active{animation:none}
 .view.is-active:not([data-view="progress"]) .day-head h2{view-transition-name:day-title}
-/* Bereichswechsel ≈ 0,5 s: Der alte Bereich weicht in 0,18 s zur Seite und blendet aus,
-   der neue gleitet ab 0,12 s in 0,4 s mit leichter Feder herein (kaum Überblendung). Richtung folgt der
+/* Bereichswechsel ≈ 0,7 s, ruhig: Der alte Bereich weicht in 0,26 s ein wenig zur Seite und
+   blendet aus, der neue gleitet ab 0,16 s in 0,56 s sanft auslaufend herein (kaum Überblendung). Richtung folgt der
    Reihenfolge Übersicht → Trainingstage → Fortschritt. Kopf- und Tableiste
    bewegen sich nicht mit (eigene Gruppen), nur der Inhalt. */
 .app-header{view-transition-name:app-header}
 .tabbar{view-transition-name:tabbar}
-::view-transition-group(app-header),::view-transition-group(tabbar){animation-duration:.3s;animation-timing-function:ease}
-::view-transition-old(root){animation:vt-out-fwd .18s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(root){animation:vt-in-fwd .4s var(--spring) .12s both}
+::view-transition-group(app-header),::view-transition-group(tabbar){animation-duration:.4s;animation-timing-function:ease}
+::view-transition-old(root){animation:vt-out-fwd .26s cubic-bezier(.4,0,.7,.2) both}
+::view-transition-new(root){animation:vt-in-fwd .56s var(--ease-calm) .16s both}
 html[data-vt="back"]::view-transition-old(root){animation-name:vt-out-back}
 html[data-vt="back"]::view-transition-new(root){animation-name:vt-in-back}
-::view-transition-group(day-title){animation-duration:.5s;animation-timing-function:var(--spring)}
+::view-transition-group(day-title){animation-duration:.62s;animation-timing-function:var(--ease-calm)}
 ::view-transition-old(day-title),::view-transition-new(day-title){height:100%;object-fit:none;object-position:left center}
-@keyframes vt-out-fwd{to{opacity:0;transform:translateX(-24px)}}
-@keyframes vt-in-fwd{from{opacity:0;transform:translateX(40px)}}
-@keyframes vt-out-back{to{opacity:0;transform:translateX(24px)}}
-@keyframes vt-in-back{from{opacity:0;transform:translateX(-40px)}}
+@keyframes vt-out-fwd{to{opacity:0;transform:translateX(-14px)}}
+@keyframes vt-in-fwd{from{opacity:0;transform:translateX(26px)}}
+@keyframes vt-out-back{to{opacity:0;transform:translateX(14px)}}
+@keyframes vt-in-back{from{opacity:0;transform:translateX(-26px)}}
 /* Bottom-Sheets: Ein- und Ausfahren, Griff, Ziehen */
 dialog.sheet,dialog.sheet#confirm-dialog,dialog.sheet#spec-dialog{width:100%;max-width:520px;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:0 0 env(safe-area-inset-bottom);background-color:var(--surface-1);box-shadow:0 -10px 40px #06162833}
 dialog.sheet{transform:translateY(105%);transition:transform .32s var(--spring),overlay .32s allow-discrete,display .32s allow-discrete}
@@ -2048,6 +2051,7 @@ function pop(el, frames, ms){
 }
 function buzz(ms){ if(navigator.vibrate) try{ navigator.vibrate(ms); }catch(e){} }
 /** Seitenwechsel durch den Nutzer – mit Übergang, wenn der Browser ihn kann. */
+if(document.startViewTransition) document.documentElement.classList.add("has-vt");
 function goTo(id, opts){
   opts = opts || {};
   function apply(){ showTab(id, opts); window.scrollTo({ top:0, behavior:"auto" }); }
@@ -2604,7 +2608,7 @@ function buildExercise(ex, idx){
   }
   var wasDone = null;
   /* Nach einer Bestätigung: Phase "gold" (1 s Rahmen), dann "closing"
-     (0,5 s Zuklappen). Jede andere Absicht (Feld wieder antippen, Kopf
+     (0,6 s Zuklappen). Jede andere Absicht (Feld wieder antippen, Kopf
      antippen, Bestätigung zurücknehmen) bricht ab. */
   var celebrate = false, phase = null, phaseTimer = null;
   function goldFrame(){
@@ -2612,10 +2616,19 @@ function buildExercise(ex, idx){
     var NS = "http://www.w3.org/2000/svg", r = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 16;
     gold = document.createElementNS(NS, "svg");
     gold.setAttribute("class", "ex-gold"); gold.setAttribute("aria-hidden", "true");
+    /* Metallisches Gold: Verlauf aus dunklem Altgold, hellen Glanzstellen und Messington. */
+    var gid = "gold-" + String(ex.id).replace(/[^a-zA-Z0-9_-]/g, "_");
+    var defs = document.createElementNS(NS, "defs"), grad = document.createElementNS(NS, "linearGradient");
+    grad.setAttribute("id", gid); grad.setAttribute("x1", "0"); grad.setAttribute("y1", "0"); grad.setAttribute("x2", "1"); grad.setAttribute("y2", "1");
+    [["0", "#7a5a14"], [".18", "#c9a13b"], [".32", "#fff4c2"], [".46", "#b8862a"], [".62", "#8c6418"], [".78", "#f3dc8a"], ["1", "#9a7220"]].forEach(function(st){
+      var stop = document.createElementNS(NS, "stop"); stop.setAttribute("offset", st[0]); stop.setAttribute("stop-color", st[1]); grad.appendChild(stop);
+    });
+    defs.appendChild(grad); gold.appendChild(defs);
     ["ex-gold-glow", "ex-gold-line"].forEach(function(cls){
       var rect = document.createElementNS(NS, "rect");
       rect.setAttribute("class", cls); rect.setAttribute("width", "100%"); rect.setAttribute("height", "100%");
       rect.setAttribute("rx", String(Math.max(0, r - 1))); rect.setAttribute("pathLength", "100");
+      if(cls === "ex-gold-line") rect.setAttribute("stroke", "url(#" + gid + ")");
       gold.appendChild(rect);
     });
     card.appendChild(gold);
@@ -2637,7 +2650,7 @@ function buildExercise(ex, idx){
         phaseTimer = null; phase = null;
         syncCollapse();
         card.classList.remove("is-celebrating", "is-closing");
-      }, 500);
+      }, 600);
     }, 1000);
   }
   function syncCollapse(){
