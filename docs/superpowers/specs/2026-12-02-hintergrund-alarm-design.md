@@ -1,7 +1,7 @@
-# Pausentimer: Alarm auch im Hintergrund – Übergabe und Empfehlung
+# Pausentimer: Alarm auch im Hintergrund – Zielschilderung und Ideen
 
 Stand: 2026-12-02. Entstanden im Gespräch mit Roman (Nutzer und einziger Anwender
-der App bisher). Dieses Dokument ist **eine Empfehlung, keine Vorgabe**. Wer es
+der App bisher). Dieses Dokument ist **eine Zielschilderung mit Ideen, keine Vorgabe**. Wer es
 übernimmt, soll es prüfen und darf jeden Punkt ändern, ersetzen oder verwerfen,
 auch die Grundentscheidung, wenn sich etwas Besseres findet. Begründe Abweichungen
 kurz gegenüber Roman. Es gibt keine Vorgaben zu Technik, Hosting oder Umfang.
@@ -81,100 +81,91 @@ sein muss.
 Roman hat A und B abgelehnt und C (zweite App) nicht gewählt. Er will E. Die Möglichkeit
 einer Store-Veröffentlichung war für ihn nur ein Nebengedanke.
 
-## Empfehlung
+## Ideen (nicht verbindlich)
 
-**E als privat installierte App.** Der übernehmende Chat soll zuerst prüfen, ob E tatsächlich
-die beste Lösung ist, und darf auf C, D oder etwas anderes wechseln, wenn die
-Prüfung etwas ergibt, das Roman nicht kannte.
+Alles hier sind Gedanken aus dem Gespräch, keine Vorgaben. Roman hat A und B abgelehnt
+und C (zweite App) nicht gewählt. Sein Wunsch ist eine echte Android-App (APK) mit
+Systemwecker, also etwa E. Der Übernehmende soll prüfen, ob das die beste Lösung ist,
+und darf auf C, D oder etwas anderes wechseln, wenn die Prüfung etwas ergibt, das Roman
+nicht kannte.
 
-### Umsetzung: Privat installierbare App mit Systemwecker
+### Ideen zur Umsetzung von E (Capacitor)
 
-1. **Hülle:** Capacitor (Android) mit **gebündelten Web-Dateien**. Capacitor
-   beschreibt `server.url` (Seite von GitHub Pages laden) als nur für Live-Reload in
-   der Entwicklung gedacht, nicht für Produktion, deshalb nicht empfohlen. Der
-   bestehende Service Worker und die Anzeige „Neue Version · Neu laden" passen nicht
-   zu einer gebündelten App und müssen dort abgeschaltet oder angepasst werden (prüfen).
-2. **Alarm:** `@capacitor/local-notifications`. Beim Start der Pause eine
-   Benachrichtigung zum Zeitpunkt `endAt` planen, bei Abbruch oder Neustart
-   abbrechen. Eigener Benachrichtigungskanal mit Ton und Vibration (auf Android ab
-   8 werden diese am Kanal festgelegt).
-3. **Brücke:** Nur dort, wo die native Hülle läuft (`window.Capacitor` vorhanden),
-   in `RestTimer.start/stop/finish/resume` die native Planung aufrufen. Im Browser
-   und am PC bleibt alles wie heute. Im Vordergrund nimmt `finish()` die geplante
-   Benachrichtigung zurück oder unterdrückt sie, damit nichts doppelt kommt. Die
-   Planung muss auch nach `resume()` und Neuladen stimmen (Endzeit liegt in
-   `ui.restTimer`).
-4. **Exakte Wecker:** Die Erlaubnis `SCHEDULE_EXACT_ALARM` setzen. Ohne sie fällt
-   das Plugin auf ungenaue Wecker zurück. Beim App-Start den Zustand prüfen
-   (`checkExactNotificationSetting()`) und Roman bei Bedarf in die Einstellung
-   führen. Die Plugin-Doku nennt für `allowWhileIdle` eine Begrenzung auf einmal
-   alle 9 Minuten im Ruhemodus. Bei normalem Training ist das Handy in Bewegung,
-   der Ruhemodus tritt dann nicht ein. **Ungeprüft**, auf dem Handy testen.
-5. **Anmeldung:** Google sperrt Anmeldungen in eingebetteten Ansichten
-   (Fehler `403: disallowed_useragent`), das Popup funktioniert in der App also nicht.
-   Vorschlag: Plugin `@capawesome/capacitor-firebase-authentication`, nur auf
-   Android nativ anmelden (`signInWithGoogle`, danach
-   `GoogleAuthProvider.credential(idToken)` und das vorhandene
-   `signInWithCredential`). Browser und PC behalten das Popup. Einmalig nötig: Android-App im
-   Firebase-Projekt anlegen und den SHA-Fingerabdruck der Signatur eintragen. Das
-   kann nur Roman oder jemand mit Zugriff auf sein Firebase-Konto.
-6. **Verteilung und Updates:** GitHub Actions baut bei jedem Push die signierte APK
-   und hängt sie an ein GitHub-Release (Schlüssel als Secret, nicht im Repo). Die Web-Version
-   für den PC bleibt auf GitHub Pages. Auf dem Handy installiert Roman die APK einmal
-   selbst. Für Updates empfohlen: die App Obtainium (Open Source), die GitHub-Releases
-   beobachtet und neue APKs installiert, mit einer Bestätigung. Alternativ lädt
-   Roman die APK manuell aus dem Release. Eine neue APK mit gleicher Signatur und
-   höherer `versionCode` ersetzt die alte, die Daten bleiben erhalten. **Der Signaturschlüssel
-   muss sicher aufbewahrt werden:** geht er verloren, geht kein Update mehr über die
-   alte App (Neuinstallation, lokale Daten nur über Konto-Sync oder Export). Alternativen
-   für Updates ohne neue APK (Live-Update-Plugins) sind **ungeprüft**, der Übernehmende
-   darf sie bewerten. Eine TWA wäre die Alternative
-   ohne Anmeldeproblem, kann aber keine Systemwecker setzen und bringt für den
-   Alarm nichts.
-7. **Lokale Daten:** Die App hat einen eigenen Speicher, nicht synchronisierte
-   Daten aus dem Browser müssen per Export und Import übertragen werden. Das Konto
-   hält den Rest per Sync.
+- **Alarm:** `@capacitor/local-notifications`. Beim Start der Pause eine
+  Benachrichtigung zum Zeitpunkt `endAt` planen, bei Abbruch oder Neustart abbrechen.
+  Eigener Benachrichtigungskanal mit Ton und Vibration (ab Android 8 am Kanal
+  festgelegt). Eine Brücke nur dort, wo die Hülle läuft (`window.Capacitor`), in
+  `RestTimer.start/stop/finish/resume`. Browser und PC bleiben unverändert. Im
+  Vordergrund darf nichts doppelt kommen. Die Planung muss nach `resume()` und
+  Neuladen stimmen (Endzeit liegt in `ui.restTimer`).
+- **Exakte Wecker:** `SCHEDULE_EXACT_ALARM` oder `USE_EXACT_ALARM`. Ohne exakte Erlaubnis
+  fällt das Plugin auf ungenaue Wecker zurück. Bei privater Installation ist
+  `USE_EXACT_ALARM` (bei Installation erteilt) vermutlich einfacher. Die Plugin-Doku
+  nennt für `allowWhileIdle` eine Begrenzung auf einmal alle 9 Minuten im Ruhemodus.
+  **Ungeprüft**, am Gerät testen.
+- **Anmeldung:** Google sperrt Anmeldungen in eingebetteten Ansichten (Fehler
+  `403: disallowed_useragent`), das Popup geht in der App also nicht. Idee:
+  `@capawesome/capacitor-firebase-authentication`, nur auf Android nativ
+  (`signInWithGoogle`, dann `GoogleAuthProvider.credential(idToken)` und das vorhandene
+  `signInWithCredential`). Browser und PC behalten das Popup. Einmalig: Android-App im
+  Firebase-Projekt anlegen und SHA-Fingerabdruck eintragen (nur mit Zugriff auf
+  Romans Firebase-Konto möglich). Das gilt auch, wenn die Seite von GitHub Pages geladen wird.
+- **Web-Dateien und Updates, zwei Wege:**
+  1. *Seite von GitHub Pages laden (`server.url`).* Roman bevorzugt das tendenziell:
+     Web-Änderungen kommen wie bisher per `deploy.bat` sofort an, eine neue APK braucht es nur
+     bei nativen Änderungen. Capacitor nennt `server.url` allerdings nur für Live-Reload
+     in der Entwicklung gedacht, nicht für Produktion
+     (https://capacitorjs.com/docs/config). Zu prüfen: ob die Plugin-Brücke und die
+     Anmeldung mit entfernter Seite zuverlässig laufen, Offline-Betrieb über den
+     Service Worker, Verhalten beim Wechsel der Seiten.
+  2. *Gebündelte Web-Dateien.* Offline robust, aber jede Web-Änderung braucht eine neue
+     APK. Der bestehende Service Worker und die Anzeige „Neue Version · Neu laden"
+     passen dann nicht und müssten angepasst werden.
+  Es gibt auch Live-Update-Plugins für Web-Änderungen ohne neue APK, **ungeprüft**.
+- **APK-Verteilung:** z. B. GitHub Actions baut die signierte APK und legt sie als
+  Release ab (Schlüssel als Secret). Eine neue APK mit gleicher Signatur und höherer
+  `versionCode` ersetzt die alte, die Daten bleiben erhalten, Roman bestätigt nur eine
+  Installationsaufforderung. Obtainium (Open-Source-App, die GitHub-Releases
+  beobachtet) würde das erleichtern, Roman möchte **keine zusätzliche App** dafür.
+  Dann bleibt die manuelle Installation aus dem Release. Der Signaturschlüssel muss
+  sicher aufbewahrt werden: geht er verloren, ist kein Update mehr möglich, nur
+  Neuinstallation (nicht synchronisierte lokale Daten nur über Export).
+- **Lokale Daten:** Die App hat einen eigenen Speicher. Nicht synchronisierte Daten aus
+  dem Browser müssten per Export und Import übertragen werden.
+- Eine TWA (Web-App im Chrome-Gewand) hätte kein Anmeldeproblem, kann aber keinen
+  Systemwecker setzen und bringt für den Alarm nichts.
 
-### Play Store: entfällt
+### Play Store
 
-Roman sieht ihn nur als Gedankenspiel. Falls er später doch wichtig wird, wären nötig:
-ein geschlossener Test mit mindestens 12 Testern über 14 Tage am Stück (private
-Entwicklerkonten), Datenschutzerklärung, Angaben zur Datensicherheit, und die Frage,
-ob ein Pausentimer unter die Play-Ausnahme für `USE_EXACT_ALARM` fällt. Für die
-private Installation spielt das keine Rolle. Dann ist `USE_EXACT_ALARM` (bei
-Installation erteilt, keine Rückfrage an Roman) vermutlich die einfachere Wahl als
-`SCHEDULE_EXACT_ALARM`. **Am Gerät prüfen.**
+Für Roman nur ein Gedankenspiel. Falls er später wichtig wird: geschlossener Test mit
+mindestens 12 Testern über 14 Tage (private Entwicklerkonten), Datenschutzerklärung,
+Datensicherheit, und offen, ob ein Pausentimer unter die Play-Ausnahme für
+`USE_EXACT_ALARM` fällt.
 
 ### Risiko: Entwicklerverifizierung bei privater Installation
 
-Google führt eine Entwicklerverifizierung für Apps auf zertifizierten Android-Geräten
-ein. Der Start war am 30.09.2026 in Brasilien, Indonesien, Singapur und Thailand, der
-Rest folgt laut Google 2027 (für Deutschland keinen Termin gefunden). Vorgesehen sind
-ein Hobby-Konto für bis zu 20 Geräte ohne Ausweis und Gebühr sowie ein „Advanced Flow"
-(Entwicklermodus, Warnung, „Trotzdem installieren"). Die Angaben der Quellen
-widersprechen sich teils bei den Terminen. Der Übernehmende soll die aktuelle Lage
-prüfen und einplanen, ob und wann Roman die App registrieren muss, siehe
-https://developer.android.com/developer-verification.
+Google führt eine Entwicklerverifizierung für Apps auf zertifizierten Geräten ein. Start
+am 30.09.2026 in Brasilien, Indonesien, Singapur und Thailand, der Rest laut Google 2027
+(für Deutschland keinen Termin gefunden). Vorgesehen: ein Hobby-Konto für bis zu 20
+Geräte ohne Ausweis und Gebühr sowie ein „Advanced Flow" (Entwicklermodus, Warnung,
+„Trotzdem installieren"). Die Quellen widersprechen sich teils bei den Terminen. Aktuelle
+Lage prüfen: https://developer.android.com/developer-verification.
 
-## Offene Fragen
+## Offene Punkte
 
-- **Motorola:** Herstellerseitige Akku-Optimierung kann Apps im Hintergrund
-  beenden. Roman nimmt die App bei Bedarf selbst von der Optimierung aus. Auf dem Gerät
-  testen. **Ungeprüft.**
-- **Technisch, vom Übernehmenden zu klären:** `server.url` oder gebündelt, App-ID,
-  Ton (eigener kurzer Ton als Datei oder Standard-Benachrichtigungston), Verhalten
-  bei lautlosem Handy, Zusammenspiel mit dem bestehenden Service Worker.
-- Es konnte hier **nichts auf einem Handy** geprüft werden. Alle Aussagen zu
+- **Motorola:** Akku-Optimierung kann Apps im Hintergrund beenden. Roman nimmt die App
+  bei Bedarf selbst aus der Optimierung aus. Am Gerät testen. **Ungeprüft.**
+- **Technisch:** App-ID, Ton (eigene kurze Tondatei oder Standardton), Verhalten bei
+  lautlosem Handy, Zusammenspiel mit dem bestehenden Service Worker.
+- Es konnte hier **nichts auf einem Handy** geprüft werden. Aussagen zum
   Android-Verhalten stammen aus Dokumentation, nicht aus eigenem Test.
 
 ## Überprüfen und ändern
 
-Der übernehmende Chat soll vor Beginn
+Der übernehmende Chat soll vor Beginn die Annahmen am Code und an der aktuellen
+Dokumentation prüfen (besonders Anmeldung im WebView, exakte Wecker, Ruhemodus,
+`server.url`), schauen, ob es eine einfachere oder zuverlässigere Lösung gibt,
+Abweichungen mit Begründung an Roman melden und dann einen Plan schreiben.
 
-1. diese Annahmen am Code und an der aktuellen Dokumentation prüfen (insbesondere
-   Anmeldung im WebView, exakte Wecker, Ruhemodus),
-2. prüfen, ob eine einfachere oder zuverlässigere Lösung existiert,
-3. Abweichungen mit Begründung an Roman melden und dann einen Plan schreiben.
-
-Was feststeht: das Ziel (Alarm im Hintergrund) und Romans Szenarien. Alles andere
-ist verhandelbar.
+Fest steht nur das Ziel (Alarm im Hintergrund) und Romans Szenarien. Alles andere ist
+verhandelbar.
