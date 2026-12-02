@@ -43,8 +43,9 @@ sein muss.
 - Tests: `node tools/test-rest-timer.cjs` (zusammen mit `tools/test.cjs`) prüft Timer,
   Vibration und Fortsetzen mit simulierter Zeit.
 - Gerät laut Roman: Motorola („60 Pro", genaues Modell [fehlt]), Chrome für Android,
-  aktuelles Android (Systemstand vom 27.10.2026, Versionsnummer [fehlt], vermutlich
-  mindestens Android 14). Die App läuft dort als installierte Web-App.
+  Android 16 (Systemstand vom 27.10.2026). Die App läuft dort bisher als installierte
+  Web-App. Roman bevorzugt eine echte App (APK) und will die Web-App auf dem Handy
+  damit ersetzen. Die Akkuoptimierung kann er für die App selbst ausschalten.
 
 ## Ziele
 
@@ -88,10 +89,11 @@ Prüfung etwas ergibt, das Roman nicht kannte.
 
 ### Umsetzung: Privat installierbare App mit Systemwecker
 
-1. **Hülle:** Capacitor (Android). Die App lädt weiter die Web-App. Ob aus den
-   gebündelten Dateien oder per `server.url` von GitHub Pages, ist offen. Die zweite
-   Variante hält Web-Änderungen sofort aktuell, die erste ist robuster offline
-   (der Service Worker deckt Offline-Betrieb bei der zweiten ab, prüfen).
+1. **Hülle:** Capacitor (Android) mit **gebündelten Web-Dateien**. Capacitor
+   beschreibt `server.url` (Seite von GitHub Pages laden) als nur für Live-Reload in
+   der Entwicklung gedacht, nicht für Produktion, deshalb nicht empfohlen. Der
+   bestehende Service Worker und die Anzeige „Neue Version · Neu laden" passen nicht
+   zu einer gebündelten App und müssen dort abgeschaltet oder angepasst werden (prüfen).
 2. **Alarm:** `@capacitor/local-notifications`. Beim Start der Pause eine
    Benachrichtigung zum Zeitpunkt `endAt` planen, bei Abbruch oder Neustart
    abbrechen. Eigener Benachrichtigungskanal mit Ton und Vibration (auf Android ab
@@ -116,8 +118,17 @@ Prüfung etwas ergibt, das Roman nicht kannte.
    `signInWithCredential`). Browser und PC behalten das Popup. Einmalig nötig: Android-App im
    Firebase-Projekt anlegen und den SHA-Fingerabdruck der Signatur eintragen. Das
    kann nur Roman oder jemand mit Zugriff auf sein Firebase-Konto.
-6. **Verteilung:** APK über GitHub Actions bauen (signiert, Schlüssel nicht im
-   Repo), Roman installiert sie selbst auf dem Handy. Eine TWA wäre die Alternative
+6. **Verteilung und Updates:** GitHub Actions baut bei jedem Push die signierte APK
+   und hängt sie an ein GitHub-Release (Schlüssel als Secret, nicht im Repo). Die Web-Version
+   für den PC bleibt auf GitHub Pages. Auf dem Handy installiert Roman die APK einmal
+   selbst. Für Updates empfohlen: die App Obtainium (Open Source), die GitHub-Releases
+   beobachtet und neue APKs installiert, mit einer Bestätigung. Alternativ lädt
+   Roman die APK manuell aus dem Release. Eine neue APK mit gleicher Signatur und
+   höherer `versionCode` ersetzt die alte, die Daten bleiben erhalten. **Der Signaturschlüssel
+   muss sicher aufbewahrt werden:** geht er verloren, geht kein Update mehr über die
+   alte App (Neuinstallation, lokale Daten nur über Konto-Sync oder Export). Alternativen
+   für Updates ohne neue APK (Live-Update-Plugins) sind **ungeprüft**, der Übernehmende
+   darf sie bewerten. Eine TWA wäre die Alternative
    ohne Anmeldeproblem, kann aber keine Systemwecker setzen und bringt für den
    Alarm nichts.
 7. **Lokale Daten:** Die App hat einen eigenen Speicher, nicht synchronisierte
@@ -136,10 +147,9 @@ Installation erteilt, keine Rückfrage an Roman) vermutlich die einfachere Wahl 
 
 ## Offene Fragen
 
-- **An Roman:** Ersetzt die App die installierte Web-App auf dem Handy?
 - **Motorola:** Herstellerseitige Akku-Optimierung kann Apps im Hintergrund
-  beenden. Auf dem Gerät testen und Roman bei Bedarf sagen, wo er die App von der
-  Optimierung ausnimmt. **Ungeprüft.**
+  beenden. Roman nimmt die App bei Bedarf selbst von der Optimierung aus. Auf dem Gerät
+  testen. **Ungeprüft.**
 - **Technisch, vom Übernehmenden zu klären:** `server.url` oder gebündelt, App-ID,
   Ton (eigener kurzer Ton als Datei oder Standard-Benachrichtigungston), Verhalten
   bei lautlosem Handy, Zusammenspiel mit dem bestehenden Service Worker.
