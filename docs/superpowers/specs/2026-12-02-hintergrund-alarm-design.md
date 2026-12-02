@@ -145,6 +145,17 @@ private Installation spielt das keine Rolle. Dann ist `USE_EXACT_ALARM` (bei
 Installation erteilt, keine Rückfrage an Roman) vermutlich die einfachere Wahl als
 `SCHEDULE_EXACT_ALARM`. **Am Gerät prüfen.**
 
+### Risiko: Entwicklerverifizierung bei privater Installation
+
+Google führt eine Entwicklerverifizierung für Apps auf zertifizierten Android-Geräten
+ein. Der Start war am 30.09.2026 in Brasilien, Indonesien, Singapur und Thailand, der
+Rest folgt laut Google 2027 (für Deutschland keinen Termin gefunden). Vorgesehen sind
+ein Hobby-Konto für bis zu 20 Geräte ohne Ausweis und Gebühr sowie ein „Advanced Flow"
+(Entwicklermodus, Warnung, „Trotzdem installieren"). Die Angaben der Quellen
+widersprechen sich teils bei den Terminen. Der Übernehmende soll die aktuelle Lage
+prüfen und einplanen, ob und wann Roman die App registrieren muss, siehe
+https://developer.android.com/developer-verification.
+
 ## Offene Fragen
 
 - **Motorola:** Herstellerseitige Akku-Optimierung kann Apps im Hintergrund
