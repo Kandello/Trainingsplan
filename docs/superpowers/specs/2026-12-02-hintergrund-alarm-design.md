@@ -42,7 +42,9 @@ sein muss.
   `signInWithCredential` bereits.
 - Tests: `node tools/test-rest-timer.cjs` (zusammen mit `tools/test.cjs`) prüft Timer,
   Vibration und Fortsetzen mit simulierter Zeit.
-- Roman nutzt Android (Samsung Internet ist erwähnt, Browser genau: [fehlt]).
+- Gerät laut Roman: Motorola („60 Pro", genaues Modell [fehlt]), Chrome für Android,
+  aktuelles Android (Systemstand vom 27.10.2026, Versionsnummer [fehlt], vermutlich
+  mindestens Android 14). Die App läuft dort als installierte Web-App.
 
 ## Ziele
 
@@ -55,7 +57,9 @@ sein muss.
 
 - Keine neuen Funktionen am Timer selbst (Vorwarnung, Satzzähler usw.).
 - Kein Umbau der Datenhaltung oder des Syncs.
-- iOS: nicht gefragt, [fehlt: Roman nutzt Android].
+- iOS: nicht gefragt, Roman nutzt Android.
+- Play-Store-Veröffentlichung: laut Roman nur ein Gedankenspiel, kein Ziel. Die
+  Lösung muss nur auf Romans Handy laufen.
 
 ## Anti-Ziele
 
@@ -73,16 +77,16 @@ sein muss.
 | D | Eigener Web-Push-Server (z. B. Cloudflare Worker + Durable Object, Gratis-Tarif) | hoch (ungeprüft) | mittel | eigener Code und Konto, Chrome-Verhalten im Ruhezustand ungeprüft |
 | E | **Android-App als Hülle (Capacitor) mit Systemwecker** | sehr hoch | hoch | Anmeldung muss nativ werden, App muss verteilt werden |
 
-Roman hat A und B abgelehnt und C (zweite App) nicht gewählt. Er will E, auch
-wegen der Möglichkeit einer Veröffentlichung im Play Store.
+Roman hat A und B abgelehnt und C (zweite App) nicht gewählt. Er will E. Die Möglichkeit
+einer Store-Veröffentlichung war für ihn nur ein Nebengedanke.
 
 ## Empfehlung
 
-**E in zwei Etappen.** Der übernehmende Chat soll zuerst prüfen, ob E tatsächlich
+**E als privat installierte App.** Der übernehmende Chat soll zuerst prüfen, ob E tatsächlich
 die beste Lösung ist, und darf auf C, D oder etwas anderes wechseln, wenn die
 Prüfung etwas ergibt, das Roman nicht kannte.
 
-### Etappe 1: Privat installierbare App mit Systemwecker
+### Umsetzung: Privat installierbare App mit Systemwecker
 
 1. **Hülle:** Capacitor (Android). Die App lädt weiter die Web-App. Ob aus den
    gebündelten Dateien oder per `server.url` von GitHub Pages, ist offen. Die zweite
@@ -120,21 +124,22 @@ Prüfung etwas ergibt, das Roman nicht kannte.
    Daten aus dem Browser müssen per Export und Import übertragen werden. Das Konto
    hält den Rest per Sync.
 
-### Etappe 2 (optional, nur wenn Roman es will): Play Store
+### Play Store: entfällt
 
-- Ein privates Entwicklerkonto braucht einen geschlossenen Test mit mindestens
-  12 Testern über 14 Tage am Stück, bevor die Veröffentlichung freigegeben wird.
-- Außerdem nötig: Datenschutzerklärung, Angaben zur Datensicherheit, Pflege.
-- Offen: Ob ein Pausentimer unter die Play-Ausnahme für `USE_EXACT_ALARM`
-  (Wecker, Uhr, Kalender) fällt. Sonst muss die Nutzerin oder der Nutzer die exakte
-  Wecker-Erlaubnis selbst erteilen.
+Roman sieht ihn nur als Gedankenspiel. Falls er später doch wichtig wird, wären nötig:
+ein geschlossener Test mit mindestens 12 Testern über 14 Tage am Stück (private
+Entwicklerkonten), Datenschutzerklärung, Angaben zur Datensicherheit, und die Frage,
+ob ein Pausentimer unter die Play-Ausnahme für `USE_EXACT_ALARM` fällt. Für die
+private Installation spielt das keine Rolle. Dann ist `USE_EXACT_ALARM` (bei
+Installation erteilt, keine Rückfrage an Roman) vermutlich die einfachere Wahl als
+`SCHEDULE_EXACT_ALARM`. **Am Gerät prüfen.**
 
 ## Offene Fragen
 
-- **An Roman:** Ist der Play Store ein echtes Ziel mit anderen Nutzern oder nur eine
-  Option für später? Das bestimmt, wie viel Sorgfalt schon in Etappe 1 nötig ist.
-- **An Roman:** Welcher Browser und welche Android-Version? Ersetzt die App die
-  installierte Web-App auf dem Handy?
+- **An Roman:** Ersetzt die App die installierte Web-App auf dem Handy?
+- **Motorola:** Herstellerseitige Akku-Optimierung kann Apps im Hintergrund
+  beenden. Auf dem Gerät testen und Roman bei Bedarf sagen, wo er die App von der
+  Optimierung ausnimmt. **Ungeprüft.**
 - **Technisch, vom Übernehmenden zu klären:** `server.url` oder gebündelt, App-ID,
   Ton (eigener kurzer Ton als Datei oder Standard-Benachrichtigungston), Verhalten
   bei lautlosem Handy, Zusammenspiel mit dem bestehenden Service Worker.
