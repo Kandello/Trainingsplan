@@ -160,6 +160,28 @@ Lage prüfen: https://developer.android.com/developer-verification.
 - Es konnte hier **nichts auf einem Handy** geprüft werden. Aussagen zum
   Android-Verhalten stammen aus Dokumentation, nicht aus eigenem Test.
 
+## Zweites Thema: Animationen und Tech-Stack
+
+Roman berichtet, dass die Animationen der App noch etwas ruckeln. Er wünscht sich
+maximal flüssige, schicke Animationen. Die Ursache ist **nicht untersucht**. Laut
+README gibt es View Transitions beim Seitenwechsel, Bottom-Sheets, Einfedern bei
+Einloggen, Speichern und Hinweisen, eine Randlinie beim Pausentimer und die
+Einstellung „Bewegung reduzieren" (Test: `tools/test-motion.cjs`).
+
+Bitte prüfen und vorschlagen:
+
+- Wo und warum es ruckelt (am Gerät messen, nicht raten), und was sich mit dem
+  bestehenden Aufbau verbessern lässt.
+- Ob eine Änderung oder Erweiterung des Tech-Stacks sinnvoll ist, um flüssige
+  Animationen sicher zu erreichen (z. B. eine Animationsbibliothek, ein anderer
+  Umgang mit der Oberfläche, oder die native App-Hülle selbst, die ohnehin entsteht).
+  Das ist eine offene Frage, keine Vorgabe. Aufwand und Nutzen abwägen und Roman die
+  Wahl lassen.
+
+Das ist ein eigenes Teilprojekt, unabhängig vom Alarm. Reihenfolge und Zuschnitt
+bitte mit Roman abstimmen. Falls die Wahl der App-Hülle die Animationen beeinflusst,
+beides zusammen betrachten.
+
 ## Überprüfen und ändern
 
 Der übernehmende Chat soll vor Beginn die Annahmen am Code und an der aktuellen
