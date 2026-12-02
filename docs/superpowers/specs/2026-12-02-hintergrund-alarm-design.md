@@ -45,8 +45,14 @@ selbst abspielt.
 ## Ergebnisse des Probebaus (am Gerät, 2026-12-02)
 
 Wegwerf-APK (Capacitor 9, lädt `https://kandello.github.io/Trainingsplan/`,
-Testfeld per eingefügtem Skript). Code liegt nur im Scratchpad dieser Sitzung,
-nicht im Repo.
+Testfeld per eingefügtem Skript). Die entscheidenden Quellen liegen ohne
+Passwörter in `2026-12-02-hintergrund-alarm-probebau/`:
+`RestAlarmReceiver.java` (Ton über `MediaPlayer` mit `USAGE_ALARM` nur bei
+Klingelmodus normal, Vibration über `VibratorManager` mit
+`VibrationAttributes.USAGE_ALARM`, `goAsync()` und 2,5 s Haltezeit),
+`RestAlarmPlugin.java` (Wecker setzen/löschen, Diagnose), `MainActivity.java`,
+Manifest, Gradle-Datei, Capacitor-Konfiguration und das Testfeld. Diese
+Umsetzung des Empfängers ist am Gerät bestätigt und soll übernommen werden.
 
 | Prüfung | Ergebnis |
 |---|---|
@@ -120,12 +126,23 @@ gleich.
   vorhandenen Firebase-SDK. Browser/PC behalten das Popup. `tools/firebase-entry.js`
   exportiert `signInWithCredential` bereits; `GoogleAuthProvider.credential` ist
   vorhanden. Abmelden meldet auch nativ ab.
-- **Signaturschlüssel:** neuer, dauerhafter Schlüssel für die echte App. Er liegt
-  als verschlüsseltes Geheimnis in GitHub Actions; Roman bewahrt zusätzlich eine
-  Sicherung auf (ohne Schlüssel keine Updates, nur Neuinstallation). Sein
-  Fingerabdruck wird in Firebase ergänzt, der des Test-Schlüssels danach entfernt.
+- **Signaturschlüssel:** neuer, dauerhafter Schlüssel für die echte App. Der
+  Umsetzer erzeugt ihn in seiner Sitzung, hinterlegt ihn verschlüsselt als
+  GitHub-Actions-Geheimnis (per `gh api`) und trägt seinen Fingerabdruck in Firebase
+  ein (Firebase-Zugang über das Firebase-Werkzeug, Roman meldet sich dafür einmal
+  an); der Fingerabdruck des Test-Schlüssels wird danach entfernt. Ohne Schlüssel
+  keine Updates, nur Neuinstallation plus einmal Anmelden (abgeglichene Daten
+kommen zurück). Deshalb keine Sicherungskopie bei Roman; der Schlüssel liegt nur
+bei GitHub. Roman gibt den Schlüssel nirgends ein.
+- **Testen am Gerät:** Während der Umsetzung baut der Umsetzer Test-APKs in seiner
+  Sitzung und schickt sie Roman als Datei in den Chat (hat im Probebau
+  funktioniert). Höchstens zwei Testrunden mit kurzer Ja/Nein-Liste: 1) Wecker
+  setzen, abbrechen, neu starten, lautlos; 2) fertige App mit Anmeldung und
+  echtem Training. Roman prüft und meldet; Fragen in einfacher Sprache, ohne
+  Bildschirm-Ablesen schneller Meldungen.
 - **Bauen und Verteilen:** Das Android-Projekt liegt im Repo im Ordner
-  `android-app/` (Schlüssel nie im Repo). Ein GitHub-Actions-Ablauf baut auf Knopfdruck
+  `android-app/` (Schlüssel nie im Repo; Bau-Ausgaben in `.gitignore`, weil
+  `deploy.bat` `git add -A` ausführt). Ein GitHub-Actions-Ablauf baut auf Knopfdruck
   die signierte APK und hängt sie an ein Release. Neue APK nur bei Änderungen an der
   Hülle; Version wird hochgezählt, Daten bleiben bei Updates erhalten.
 - **Umstieg von der Web-App:** Vor dem Wechsel in der Chrome-Web-App prüfen, dass
