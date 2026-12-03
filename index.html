@@ -1012,23 +1012,35 @@ dialog.sheet .dlg-inner{padding:18px 16px 16px}
    wird, und der fertige Bereich blitzt kurz aus und wieder ein. */
 html.has-vt .view.is-active{animation:none}
 .view.is-active:not([data-view="progress"]) .day-head h2{view-transition-name:day-title}
-/* Bereichswechsel ≈ 0,7 s, ruhig: Der alte Bereich weicht in 0,26 s ein wenig zur Seite und
-   blendet aus, der neue gleitet ab 0,16 s in 0,56 s sanft auslaufend herein (kaum Überblendung). Richtung folgt der
-   Reihenfolge Übersicht → Trainingstage → Fortschritt. Kopf- und Tableiste
-   bewegen sich nicht mit (eigene Gruppen), nur der Inhalt. */
+/* Bereichswechsel, deutlicher: Der alte Bildschirm weicht 24 % zur Seite und wird kleiner (0,94),
+   nach 70 % von 0,34 s ist er ausgeblendet. Der neue gleitet ab 60 ms aus 30 % herein (0,98 auf 1).
+   Richtung folgt der Reihenfolge Übersicht → Trainingstage → Fortschritt.
+   Kopf- und Tableiste bewegen sich nicht mit (eigene Gruppen), nur der Inhalt. */
 .app-header{view-transition-name:app-header}
 .tabbar{view-transition-name:tabbar}
 ::view-transition-group(app-header),::view-transition-group(tabbar){animation-duration:.4s;animation-timing-function:ease}
-::view-transition-old(root){animation:vt-out-fwd .26s cubic-bezier(.4,0,.7,.2) both}
-::view-transition-new(root){animation:vt-in-fwd .56s var(--ease-calm) .16s both}
-html[data-vt="back"]::view-transition-old(root){animation-name:vt-out-back}
-html[data-vt="back"]::view-transition-new(root){animation-name:vt-in-back}
+::view-transition-old(root){animation:vt2-out-fwd .34s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vt2-in-fwd .56s cubic-bezier(.22,1,.36,1) .06s both}
+html[data-vt="back"]::view-transition-old(root){animation-name:vt2-out-back}
+html[data-vt="back"]::view-transition-new(root){animation-name:vt2-in-back}
 ::view-transition-group(day-title){animation-duration:.62s;animation-timing-function:var(--ease-calm)}
 ::view-transition-old(day-title),::view-transition-new(day-title){height:100%;object-fit:none;object-position:left center}
-@keyframes vt-out-fwd{to{opacity:0;transform:translateX(-14px)}}
-@keyframes vt-in-fwd{from{opacity:0;transform:translateX(26px)}}
-@keyframes vt-out-back{to{opacity:0;transform:translateX(14px)}}
-@keyframes vt-in-back{from{opacity:0;transform:translateX(-26px)}}
+@keyframes vt2-out-fwd{70%{opacity:0}to{opacity:0;transform:translateX(-24%) scale(.94)}}
+@keyframes vt2-in-fwd{from{opacity:0;transform:translateX(30%) scale(.98)}}
+@keyframes vt2-out-back{70%{opacity:0}to{opacity:0;transform:translateX(24%) scale(.94)}}
+@keyframes vt2-in-back{from{opacity:0;transform:translateX(-30%) scale(.98)}}
+/* Training öffnen/schließen: kein Einzel-Morph, die ganze Seite bewegt sich (Kopf- und Tableiste fahren mit). */
+html[data-vt^="push"] *{view-transition-name:none!important}
+html[data-vt^="push"]::view-transition-old(root),html[data-vt^="push"]::view-transition-new(root){mix-blend-mode:normal}
+/* Schieben: Training kommt von rechts herein, Übersicht weicht 30 % nach links und dunkelt ab. Zurück umgekehrt. */
+html[data-vt="push"]::view-transition-old(root){animation:push-out .5s cubic-bezier(.32,.72,0,1) both}
+html[data-vt="push"]::view-transition-new(root){animation:push-in .5s cubic-bezier(.32,.72,0,1) both}
+html[data-vt="push-back"]::view-transition-old(root){z-index:1;animation:push-out-back .46s cubic-bezier(.32,.72,0,1) both}
+html[data-vt="push-back"]::view-transition-new(root){animation:push-in-back .46s cubic-bezier(.32,.72,0,1) both}
+@keyframes push-out{to{transform:translateX(-30%);filter:brightness(.6)}}
+@keyframes push-in{from{transform:translateX(100%)}}
+@keyframes push-out-back{to{transform:translateX(100%)}}
+@keyframes push-in-back{from{transform:translateX(-30%);filter:brightness(.6)}}
 /* Bottom-Sheets: Ein- und Ausfahren, Griff, Ziehen */
 dialog.sheet,dialog.sheet#confirm-dialog,dialog.sheet#spec-dialog{width:100%;max-width:520px;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:0 0 env(safe-area-inset-bottom);background-color:var(--surface-1);box-shadow:0 -10px 40px #06162833}
 dialog.sheet{transform:translateY(105%);transition:transform .32s var(--spring),overlay .32s allow-discrete,display .32s allow-discrete}
@@ -2123,26 +2135,17 @@ function goTo(id, opts){
   opts = opts || {};
   function apply(){ showTab(id, opts); window.scrollTo({ top:0, behavior:"auto" }); }
   if(!document.startViewTransition || reducedMotion() || ui.tab === id){ apply(); return; }
-  var from = ui.tab, named = null, root = document.documentElement;
-  function mark(dayId){
-    var el = document.querySelector('[data-overview-day="' + CSS.escape(dayId) + '"] .day-tile-name');
-    if(el) el.style.viewTransitionName = "day-title";
-    return el;
-  }
-  if(from === "overview" && dayById(id)) named = mark(id);
+  var from = ui.tab, root = document.documentElement;
+  /* Übersicht ↔ Trainingstag schiebt die ganze Seite, ohne Titel-Morph. */
+  var push = (from === "overview" && dayById(id)) ? "push" : (id === "overview" && dayById(from)) ? "push-back" : "";
   /* Vorwärts = weiter rechts in Übersicht → Trainingstage → Fortschritt. */
   var order = ["overview"].concat(DAYS.map(function(d){ return d.id; }), ["progress"]);
-  root.dataset.vt = order.indexOf(id) >= order.indexOf(from) ? "fwd" : "back";
+  root.dataset.vt = push || (order.indexOf(id) >= order.indexOf(from) ? "fwd" : "back");
   var vt;
   try{
-    vt = document.startViewTransition(function(){
-      if(named){ named.style.viewTransitionName = ""; named = null; }
-      apply();
-      if(id === "overview" && dayById(from)) named = mark(from);
-    });
+    vt = document.startViewTransition(apply);
   }catch(e){ delete root.dataset.vt; apply(); return; }
   vt.finished.catch(function(){}).then(function(){
-    if(named) named.style.viewTransitionName = "";
     delete root.dataset.vt;
   });
 }

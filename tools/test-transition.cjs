@@ -33,7 +33,7 @@ const server=http.createServer((req,res)=>{
   await page.addInitScript(()=>{localStorage.setItem('trainingsplan.v1.ui',JSON.stringify({minMaxPlanEnabled:true}));});
   await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.waitForTimeout(1200);
   assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('has-vt')),true);
-  for(const [to,dir] of [['total','fwd'],['upper','fwd'],['total','back'],['overview','back'],['progress','fwd'],['overview','back']]){
+  for(const [to,dir] of [['total','push'],['upper','fwd'],['total','back'],['overview','push-back'],['progress','fwd'],['overview','back']]){
    const r=await page.evaluate(async([to])=>{
     let vt=null,seen=null;const o=document.startViewTransition;
     document.startViewTransition=function(cb){vt=o.call(document,cb);seen=document.documentElement.dataset.vt;return vt;};
@@ -49,8 +49,17 @@ const server=http.createServer((req,res)=>{
    assert.equal(r.seen,dir,'direction '+to);
    assert.deepEqual(r.starts,[],'no view animation restarts after the transition ('+to+')');
    assert.equal(r.running,0);assert.equal(r.vt,undefined);
-   assert.ok(r.ms>550&&r.ms<1200,'calm duration '+Math.round(r.ms)+'ms');
+   const push=dir.startsWith('push');
+   assert.ok(push?(r.ms>400&&r.ms<900):(r.ms>550&&r.ms<1200),'duration '+dir+' '+Math.round(r.ms)+'ms');
   }
-  console.log('PASS: section transitions without flash after finishing, direction fwd/back, calm duration');
+  // Android-Zurück im Training läuft über stepBack() -> goTo("overview"): Schieben zurück.
+  await page.evaluate(()=>window.__test('goTo("total")'));await page.waitForTimeout(1200);
+  const seenBack=await page.evaluate(async()=>{
+   let seen=null;const o=document.startViewTransition;
+   document.startViewTransition=function(cb){const v=o.call(document,cb);seen=document.documentElement.dataset.vt;return v;};
+   history.back();await new Promise(r=>setTimeout(r,300));document.startViewTransition=o;return seen;
+  });
+  assert.equal(seenBack,'push-back','history.back() from a training day pushes back');
+  console.log('PASS: section transitions without flash after finishing, push/push-back and fwd/back, durations, history.back push-back');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
