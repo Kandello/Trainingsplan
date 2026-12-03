@@ -736,7 +736,7 @@ main{padding-top:20px}
 .ex-list{gap:14px}
 .ex{padding:16px;border-radius:16px;box-shadow:0 4px 14px #172b4406}
 .ex-head{align-items:center;gap:8px}
-.ex-name{font-size:17px;font-weight:700;letter-spacing:-.025em}
+.ex-name{font-size:var(--ex-name-size,17px);font-weight:700;letter-spacing:-.025em}
 .ex-idx,.idx-dot{width:24px;height:24px}
 .idx-dot{background:none;border-radius:0;font-size:12px;font-weight:700}
 .ex-swap{width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:12px}
@@ -1148,10 +1148,16 @@ dialog.sheet .dlg-inner{padding-top:12px}
 /* Unter 380 px: 104 + 3×46 + 2 + 48 passen nur mit 5 px Abstand in die Zeile (302 px bei 360 px). */
 @media(max-width:379px){.ex-body{gap:5px}}
 /* Zugeklappt: Sätze × Wiederholungen klein zwischen Name und Gewicht */
-.ex-head-reps{display:none;flex:0 0 auto;margin-left:6px;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ex-head-reps{display:none;flex:0 0 auto;margin-left:2px;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ex.is-collapsed .ex-head-reps{display:inline}
 /* Zugeklappt (und schon beim Zuklappen): Name einzeilig mit „…“, Wiederholungen und Gewicht bleiben ganz sichtbar. */
 .ex.is-collapsed .ex-name,.ex.is-folding .ex-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Ziffer → Name 4 statt 8 px, mehr Platz für lange Namen; Whlg./Gewicht darunter bleiben bündig mit dem Namen. */
+.ex-head .ex-name{margin-left:-4px}
+.ex-tags,.ex-meta{margin-left:28px}
+/* Nur während fitName misst: Name einzeilig, eine laufende Pausenuhr zählt zugeklappt nicht mit. */
+.ex.is-fitting .ex-name{white-space:nowrap;overflow:hidden}
+.ex.is-fitting.is-collapsed .rest-btn{display:none}
 </style>
 <style>
 /* MinMax Studio: isolated builder surfaces preserve personal training colors. */
@@ -2725,6 +2731,19 @@ var CardFold = (function(){
   return { run:run, settleAll:settleAll, warmUp:warmUp };
 })();
 
+/* Lange Übungsnamen: Schrift pro Karte bis NAME_MIN_PX verkleinern, darunter „…“.
+   Beobachtet wird .ex-more: gleich breit wie der Kopf, die Höhe hängt nicht vom
+   Namen ab (kein Beobachter-Kreislauf). Meldet sich beim ersten Sichtbarwerden
+   und bei jeder Breitenänderung. Ohne ResizeObserver (jsdom) nichts. */
+var NAME_MIN_PX = 13;
+var nameFitter = window.ResizeObserver ? new ResizeObserver(function(entries){
+  entries.forEach(function(en){
+    var el = en.target;
+    if(!el.isConnected){ nameFitter.unobserve(el); return; }
+    if(el._fitName) el._fitName();
+  });
+}) : null;
+
 function buildExercise(ex, idx){
   if(ex.empty) return buildEmptyExerciseSlot(ex, idx);
   var d = drafts[ex.id] || {};
@@ -2778,6 +2797,7 @@ function buildExercise(ex, idx){
   ]));
 
   wireReorderHandle(idxHit, card, ex);
+  var nameEl = card.querySelector(".ex-name");
 
   var meta = h("div", { class:"ex-meta" });
   if(ex.p && lastWeight(ex.id) == null){
@@ -2789,6 +2809,7 @@ function buildExercise(ex, idx){
   var gold = null;
   var more = h("div", { class:"ex-more" }, [ moreIn ]);
   card.appendChild(more);
+  if(nameFitter){ more._fitName = fitName; nameFitter.observe(more); }
   /* Sätze × Wiederholungen und Vorschlag in einer Zeile unter dem Namen. */
   moreIn.appendChild(h("div", { class:"ex-tags" }, [
     h("div", { class:"tag-col" }, [ h("span", { class:"tag-lbl", text:"Whlg." }), specBtn ]),
@@ -2884,7 +2905,7 @@ function buildExercise(ex, idx){
         card.classList.remove("is-celebrating", "is-closing");
       }
       /* Zuklappen wie von Hand, nur ruhiger; ohne Animation nach 0,6 s direkt. */
-      if(canFold()) fold = CardFold.run(card, true, 600, EASE_SOFT, closed);
+      if(canFold()) fold = CardFold.run(card, true, 600, EASE_SOFT, function(){ closed(); folded(); });
       else phaseTimer = setTimeout(closed, 600);
     }, 1000);
   }
@@ -2899,7 +2920,7 @@ function buildExercise(ex, idx){
     if(collapsed === shownCollapsed()){ head(); return; }
     /* Antippen während des Klappens: sauber in den neuen Zustand springen. */
     if(fold && fold.live){ CardFold.settleAll(); head(); card.classList.toggle("is-collapsed", collapsed); return; }
-    if(canFold()) fold = CardFold.run(card, collapsed, 480, EASE_GLIDE, null, head);
+    if(canFold()) fold = CardFold.run(card, collapsed, 480, EASE_GLIDE, folded, head);
     else { head(); card.classList.toggle("is-collapsed", collapsed); }
   }
   /* Haken wird beim Einloggen neu gezogen (nicht beim Aufbau, nicht ohne Animation). */
@@ -2930,8 +2951,55 @@ function buildExercise(ex, idx){
     function head(){ doneSum.hidden = hideSum; }
     doneSum.setAttribute("aria-expanded", collapsed ? "false" : "true");
     doneSum.setAttribute("aria-label", ex.n + ": " + doneSum.textContent + (collapsed ? " — aufklappen" : " — zuklappen"));
+    fitName();
     if(celebrating) head(); else applyCollapse(collapsed, head);
     more.inert = collapsed || phase === "closing";
+  }
+  /* Namen einpassen: zugeklappt einzeilig ganz sichtbar, mit der Pill, die
+     zugeklappt gezeigt wird. Passt er offen mit noch etwas kleinerer Schrift
+     (ab NAME_MIN_PX) ebenfalls einzeilig, gilt diese: kein Umbruch beim
+     Aufklappen. Eine Größe für beide Zustände. Gemessen wird kurz in beiden
+     Zuständen, nur wenn sich Breite oder Pill geändert haben; nie während
+     des Klappens (dann danach). */
+  var fitKey = "", fitLater = false;
+  function folded(){ if(fitLater) fitName(); }
+  function fitName(){
+    var w = more.clientWidth;
+    if(!w || !card.isConnected) return;
+    var cur = drafts[ex.id] || {}, done = draftState() === "done";
+    var pillShut = done || parseKg(cur.w) != null;
+    var key = w + "|" + doneSum.textContent + "|" + pillShut + "|" + done;
+    if(key === fitKey) return;
+    if(fold && fold.live){ fitLater = true; return; }
+    fitKey = key; fitLater = false;
+    var wasShut = card.classList.contains("is-collapsed"), wasHidden = doneSum.hidden, st = card.style;
+    function size(px){ if(px) st.setProperty("--ex-name-size", px + "px"); else st.removeProperty("--ex-name-size"); }
+    function state(collapsed, pill){ card.classList.toggle("is-collapsed", collapsed); doneSum.hidden = !pill; }
+    function over(){ return nameEl.scrollWidth > nameEl.clientWidth; }
+    function room(){ return nameEl.clientWidth / (nameEl.scrollWidth || 1); }
+    size(0);
+    card.classList.add("is-fitting");
+    var base = parseFloat(getComputedStyle(nameEl).fontSize), px = 0;
+    state(true, pillShut);
+    if(over()){
+      var shut = room();
+      state(false, done);
+      var open = room(), both = open < shut && base * open >= NAME_MIN_PX;
+      px = Math.max(NAME_MIN_PX, Math.floor(base * (both ? open : shut) * 4) / 4);
+      /* Nachmessen (Rundung der Schrift): in Viertelpixeln kleiner, bis es passt. */
+      for(;;){
+        size(px);
+        state(true, pillShut);
+        var bad = over();
+        if(!bad && both){ state(false, done); bad = over(); }
+        if(!bad || px <= NAME_MIN_PX) break;
+        px = Math.max(NAME_MIN_PX, px - 0.25);
+      }
+    }
+    state(wasShut, !wasHidden);
+    card.classList.remove("is-fitting");
+    size(px);
+    if(!card.getAttribute("style")) card.removeAttribute("style");
   }
   function toggleOpen(){
     openCards[ex.id] = shownCollapsed();

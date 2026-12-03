@@ -229,6 +229,59 @@ function helpers(){
   assert.equal(head.truncated,true,'long name is cut with an ellipsis at 375 px');assert.equal(head.title,head.text,'full name as title');
   assert.equal(head.order,true,'name, reps and weight pill do not overlap');assert.equal(head.repsFull,true);assert.equal(head.inCard,true);
 
-  console.log('PASS: card fold via clip + shift, 480 ms manual / 1 s + 0.6 s after logging, interruptions settle cleanly, saving during the gold frame resets cleanly, row fits at 360 px, collapsed name on one line');
+  // 8) Lange Namen: Schrift passt sich pro Karte an (ab 13 px), zugeklappt einzeilig, ohne Sprung beim Klappen.
+  const LONG=['BarbellInclinePress','ChestSupported TbarRow'];
+  for(const [width,height] of [[412,915],[393,873]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(async names=>{
+    const day=window.__test('DAYS.find(function(d){return d.id==="total"})'),drafts=window.__test('drafts'),open=window.__test('openCards');
+    names.forEach((n,i)=>{const e=day.ex[i];e.n=n;delete drafts[e.id];delete open[e.id];});
+    window.__test('rebuildAll()');
+    await T.idle();
+   },LONG);
+   for(let i=0;i<LONG.length;i++){
+    const r=await page.evaluate(async i=>{
+     const frame=()=>new Promise(res=>requestAnimationFrame(()=>res()));
+     const card=T.card(i),name=card.querySelector('.ex-name'),input=card.querySelector('.wfield input');
+     const fs=()=>parseFloat(getComputedStyle(name).fontSize),hgt=()=>Math.round(name.getBoundingClientRect().height*10)/10;
+     card.scrollIntoView({block:'center'});await frame();
+     input.value='47,5';input.dispatchEvent(new Event('input',{bubbles:true}));
+     card.querySelector('.ex-confirm').click();
+     const r={openFs:fs(),openH:hgt(),sizes:new Set(),foldH:[]};
+     /* Zuklappen nach dem Goldrahmen: jedes Bild mitschreiben. */
+     while(!card.classList.contains('is-collapsed')){r.sizes.add(fs());if(card.classList.contains('is-closing'))r.foldH.push(hgt());await frame();}
+     await T.idle();r.sizes.add(fs());
+     const box=el=>el.getBoundingClientRect(),q=s=>card.querySelector(s);
+     const ir=box(q('.idx-dot')),nr=box(name),rr=box(q('.ex-head-reps')),sr=box(q('.ex-sum')),wr=box(q('.ex-swap'));
+     Object.assign(r,{text:name.textContent,title:name.title,fs:fs(),sw:name.scrollWidth,cw:name.clientWidth,shutH:hgt(),lineH:parseFloat(getComputedStyle(name).lineHeight),
+      order:ir.right<=nr.left+0.5&&nr.right<=rr.left+0.5&&rr.right<=sr.left+0.5&&sr.right<=wr.left+0.5,pill:!q('.ex-sum').hidden});
+     /* Aufklappen: erstes Bild und Ende gleich hoch, Schrift bleibt. */
+     T.tap(card);await frame();r.firstOpenH=hgt();r.firstOpenFs=fs();
+     await T.idle();r.endOpenH=hgt();r.endOpenFs=fs();
+     T.tap(card);await T.idle();
+     r.sizes=[...r.sizes];r.left=T.leftovers();
+     return r;
+    },i);
+    const tag=width+'px '+r.text+' @'+r.fs+'px';
+    console.log('  '+tag+': '+(r.sw<=r.cw?'fits':'cut with …')+' ('+r.sw+'/'+r.cw+')');
+    assert.equal(r.pill,true,tag+': weight pill shown');
+    assert.ok(r.fs>=13&&r.fs<=17,tag+': font size between 13 and 17 px');
+    assert.ok(r.sw<=r.cw||r.fs===13,tag+': name either fits completely or is at 13 px with an ellipsis');
+    assert.equal(r.title,r.text,tag+': full name as title');
+    assert.ok(r.shutH<=r.lineH+1,tag+': collapsed name on one line');
+    assert.equal(r.order,true,tag+': badge, name, reps, pill and swap do not overlap');
+    assert.deepEqual(r.sizes,[r.fs],tag+': same font size while open, folding and collapsed');
+    assert.ok(r.foldH.every(v=>Math.abs(v-r.openH)<1),tag+': name keeps its open height while folding ('+r.foldH.join(',')+' vs '+r.openH+')');
+    assert.equal(r.firstOpenFs,r.fs);assert.equal(r.endOpenFs,r.fs);
+    assert.ok(Math.abs(r.firstOpenH-r.endOpenH)<1,tag+': name does not jump when opening ('+r.firstOpenH+' → '+r.endOpenH+')');
+    if(r.sw<=r.cw&&r.fs>13)assert.ok(r.endOpenH<=r.lineH+1,tag+': fitted name stays on one line in the open card');
+    assert.deepEqual(r.left,[]);
+    if(r.text==='BarbellInclinePress')assert.ok(r.sw<=r.cw,tag+': BarbellInclinePress fits completely');
+   }
+  }
+  /* Ohne Layout (verborgene Seite): nichts gemessen, kein Fehler. */
+  assert.equal(await page.evaluate(()=>{const c=document.querySelector('.view[data-view="upper"] .ex');return !!c&&!c.querySelector('.ex-more').clientWidth;}),true,'hidden view has no layout');
+
+  console.log('PASS: card fold via clip + shift, 480 ms manual / 1 s + 0.6 s after logging, interruptions settle cleanly, saving during the gold frame resets cleanly, row fits at 360 px, collapsed name on one line, long names fit at 412/393 px (13 px minimum)');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
