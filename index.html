@@ -434,21 +434,21 @@ body.is-reordering{-webkit-user-select:none;user-select:none}
 .wfield.is-done .unit,.wfield.is-done .wfield-prefix{color:var(--good-text);opacity:.75}
 .wfield.is-done{border-color:color-mix(in srgb, var(--good) 55%, transparent)}
 
-.ex-check{
-  flex:0 0 auto;width:44px;height:44px;border-radius:var(--r-md);
-  display:grid;place-items:center;color:var(--muted);
-  border:1.5px solid var(--border);background:var(--plane);
-  transition:background .12s,border-color .12s,color .12s;
+/* Check-Knopf: Kontur = offen, grün gefüllt = eingeloggt. */
+.ex-confirm{
+  flex:0 0 auto;width:48px;height:48px;border-radius:50%;
+  display:grid;place-items:center;color:var(--muted);position:relative;overflow:hidden;
+  border:1.5px solid var(--border);background:var(--surface-1);cursor:pointer;
+  transition:border-color .12s,color .12s;
 }
-/* display:grid oben schlägt sonst das [hidden] des Browsers */
-.ex-check[hidden]{display:none}
-.ex-check svg{width:20px;height:20px}
-.ex-check:active{transform:scale(.95)}
-.ex-check[aria-pressed="true"]{
-  background:color-mix(in srgb, var(--good) 15%, transparent);
-  border-color:var(--good);
-  color:var(--good-text);
-}
+.ex-confirm svg{width:22px;height:22px;position:relative;z-index:1}
+.ex-confirm path{stroke-dasharray:1;stroke-dashoffset:0}
+/* Grüner Kreis wächst von innen; beim Zurücknehmen verschwindet er sofort. */
+.ex-confirm::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--good);transform:scale(0)}
+.ex-confirm:active{transform:scale(.95)}
+.ex-confirm.is-on{border-color:var(--good);color:#fff}
+.ex-confirm.is-on::before{transform:scale(1);transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-reduced-motion:reduce){.ex-confirm.is-on::before{transition:none}}
 
 /* ---------- Mini history ---------- */
 /* Verlauf der letzten Trainings, direkt unter dem Übungsnamen */
@@ -682,6 +682,22 @@ tbody td.na{color:var(--muted)}
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* Einheit gespeichert: weißes Fenster oben, immer hell (unabhängig vom Farbset). */
+.save-window{
+  position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));z-index:60;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  width:340px;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:20px;
+  background:#fff;color:#172b44;box-shadow:0 12px 32px rgba(6,22,40,.32);
+  font-size:14px;line-height:1.3;font-weight:500;text-align:center;white-space:nowrap;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate(-50%,-140%);
+  transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .25s,visibility 0s .5s;
+}
+.save-window.on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .25s,visibility 0s}
+.save-line1,.save-line3{font-size:14px;font-weight:500;color:#4f6379}
+.save-big{font-size:32px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.save-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.save-window,.save-window.on{transition:none}}
 
 @media (min-width:520px){
   main{padding-left:16px;padding-right:16px}
@@ -720,7 +736,7 @@ main{padding-top:20px}
 .ex-list{gap:14px}
 .ex{padding:16px;border-radius:16px;box-shadow:0 4px 14px #172b4406}
 .ex-head{align-items:center;gap:8px}
-.ex-name{font-size:17px;font-weight:700;letter-spacing:-.025em}
+.ex-name{font-size:var(--ex-name-size,17px);font-weight:700;letter-spacing:-.025em}
 .ex-idx,.idx-dot{width:24px;height:24px}
 .idx-dot{background:none;border-radius:0;font-size:12px;font-weight:700}
 .ex-swap{width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:12px}
@@ -743,8 +759,6 @@ main{padding-top:20px}
 .wfield{width:116px;height:48px;background:var(--surface-1);border-radius:12px;padding:0 10px}
 .wfield input{font-size:22px;font-weight:750}
 .wfield .unit{font-size:12px}
-.ex-check{width:44px;height:44px;border-radius:50%;background:var(--surface-1)}
-.ex-check[aria-pressed="true"]{background:var(--good);color:#fff;border-color:var(--good)}
 .seg{flex:1;min-width:0;padding:0;gap:0;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .seg button{flex:1;min-width:0;min-height:48px;padding:5px 7px;flex-direction:column;gap:2px;font-size:10px;border-radius:0}
 .seg button+button{border-left:1px solid var(--border)}
@@ -818,7 +832,8 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex-sum{color:var(--good-text);border-color:color-mix(in srgb,var(--good) 50%,transparent);background:color-mix(in srgb,var(--good) 10%,var(--surface-1))}
 .ex-sum.up{color:var(--good-text)}
 .ex.is-done .suggest{display:none}
-.ex-more{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+/* Kein Übergang mehr: das Klappen läuft über CardFold (Beschneiden + Verschieben). */
+.ex-more{display:grid;grid-template-rows:1fr}
 .ex-more-in{min-height:0;overflow:hidden}
 .ex.is-collapsed .ex-more{grid-template-rows:0fr;opacity:0}
 /* Offene Karte: dünne Trennlinie unter der Kopfleiste. Liegt im
@@ -828,7 +843,6 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex.is-collapsed{padding-top:9px;padding-bottom:9px;cursor:pointer}
 .ex.is-done{border-color:color-mix(in srgb,var(--good) 35%,var(--border))}
 .ex.is-done .idx-dot{background:var(--good);color:#fff}
-@media (prefers-reduced-motion:reduce){.ex-more{transition:none}}
 /* Eintrag bestätigt: 1 s läuft ein goldener Rahmen einmal um die Karte, danach klappt sie in 0,6 s zu. */
 .ex{position:relative}
 .ex-gold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;z-index:1}
@@ -838,10 +852,10 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex.is-celebrating .ex-gold{opacity:1}
 .ex.is-celebrating .ex-gold rect{animation:gold-run 1s cubic-bezier(.45,.05,.3,1) forwards}
 @keyframes gold-run{to{stroke-dashoffset:0}}
-.ex.is-closing{padding-top:9px;padding-bottom:9px;transition:padding .6s var(--ease-soft)}
-.ex.is-closing .ex-more{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s var(--ease-soft),opacity .3s ease}
-.ex.is-closing .rest-btn:not(.is-running),.ex.is-closing .ex-head .studio-icon{opacity:0;transition:opacity .2s ease}
 .ex.is-closing .ex-gold{opacity:0;transition:opacity .45s .15s ease}
+/* Eigene Ebenen für die Karten, damit das Verschieben nicht neu zeichnet. */
+.ex-list > .ex{will-change:transform}
+.ex-list .ex .ex-head{will-change:auto}
 :root{--ease-soft:cubic-bezier(.65,0,.35,1);--ease-calm:cubic-bezier(.22,1,.36,1)}
 
 .save-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:15;margin-top:18px;padding:6px;border:1px solid #ffffff80;border-radius:20px;background:#f0f5f9e8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px #06162840}
@@ -875,8 +889,6 @@ body.is-training .toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 /* ---------- Leiste am Ende, grüne Anzeige, kombinierter Spec-Knopf ---------- */
 .save-bar,.is-training .save-bar{position:static}
 body.is-training .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}
-span.ex-check{display:grid;place-items:center;flex:0 0 auto;background:var(--good);color:#fff;border:1px solid var(--good);cursor:default}
-span.ex-check[hidden]{display:none}
 .ex-head .spec-chip{flex:0 0 auto;min-height:32px;padding:0 9px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ex.is-done .ex-head .spec-chip{display:none}
 #spec-fields{flex-wrap:wrap}
@@ -1000,23 +1012,35 @@ dialog.sheet .dlg-inner{padding:18px 16px 16px}
    wird, und der fertige Bereich blitzt kurz aus und wieder ein. */
 html.has-vt .view.is-active{animation:none}
 .view.is-active:not([data-view="progress"]) .day-head h2{view-transition-name:day-title}
-/* Bereichswechsel ≈ 0,7 s, ruhig: Der alte Bereich weicht in 0,26 s ein wenig zur Seite und
-   blendet aus, der neue gleitet ab 0,16 s in 0,56 s sanft auslaufend herein (kaum Überblendung). Richtung folgt der
-   Reihenfolge Übersicht → Trainingstage → Fortschritt. Kopf- und Tableiste
-   bewegen sich nicht mit (eigene Gruppen), nur der Inhalt. */
+/* Bereichswechsel, deutlicher: Der alte Bildschirm weicht 24 % zur Seite und wird kleiner (0,94),
+   nach 70 % von 0,34 s ist er ausgeblendet. Der neue gleitet ab 60 ms aus 30 % herein (0,98 auf 1).
+   Richtung folgt der Reihenfolge Übersicht → Trainingstage → Fortschritt.
+   Kopf- und Tableiste bewegen sich nicht mit (eigene Gruppen), nur der Inhalt. */
 .app-header{view-transition-name:app-header}
 .tabbar{view-transition-name:tabbar}
 ::view-transition-group(app-header),::view-transition-group(tabbar){animation-duration:.4s;animation-timing-function:ease}
-::view-transition-old(root){animation:vt-out-fwd .26s cubic-bezier(.4,0,.7,.2) both}
-::view-transition-new(root){animation:vt-in-fwd .56s var(--ease-calm) .16s both}
-html[data-vt="back"]::view-transition-old(root){animation-name:vt-out-back}
-html[data-vt="back"]::view-transition-new(root){animation-name:vt-in-back}
+::view-transition-old(root){animation:vt2-out-fwd .34s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vt2-in-fwd .56s cubic-bezier(.22,1,.36,1) .06s both}
+html[data-vt="back"]::view-transition-old(root){animation-name:vt2-out-back}
+html[data-vt="back"]::view-transition-new(root){animation-name:vt2-in-back}
 ::view-transition-group(day-title){animation-duration:.62s;animation-timing-function:var(--ease-calm)}
 ::view-transition-old(day-title),::view-transition-new(day-title){height:100%;object-fit:none;object-position:left center}
-@keyframes vt-out-fwd{to{opacity:0;transform:translateX(-14px)}}
-@keyframes vt-in-fwd{from{opacity:0;transform:translateX(26px)}}
-@keyframes vt-out-back{to{opacity:0;transform:translateX(14px)}}
-@keyframes vt-in-back{from{opacity:0;transform:translateX(-26px)}}
+@keyframes vt2-out-fwd{70%{opacity:0}to{opacity:0;transform:translateX(-24%) scale(.94)}}
+@keyframes vt2-in-fwd{from{opacity:0;transform:translateX(30%) scale(.98)}}
+@keyframes vt2-out-back{70%{opacity:0}to{opacity:0;transform:translateX(24%) scale(.94)}}
+@keyframes vt2-in-back{from{opacity:0;transform:translateX(-30%) scale(.98)}}
+/* Training öffnen/schließen: kein Einzel-Morph, die ganze Seite bewegt sich (Kopf- und Tableiste fahren mit). */
+html[data-vt^="push"] *{view-transition-name:none!important}
+html[data-vt^="push"]::view-transition-old(root),html[data-vt^="push"]::view-transition-new(root){mix-blend-mode:normal}
+/* Schieben: Training kommt von rechts herein, Übersicht weicht 30 % nach links und dunkelt ab. Zurück umgekehrt. */
+html[data-vt="push"]::view-transition-old(root){animation:push-out .5s cubic-bezier(.32,.72,0,1) both}
+html[data-vt="push"]::view-transition-new(root){animation:push-in .5s cubic-bezier(.32,.72,0,1) both}
+html[data-vt="push-back"]::view-transition-old(root){z-index:1;animation:push-out-back .46s cubic-bezier(.32,.72,0,1) both}
+html[data-vt="push-back"]::view-transition-new(root){animation:push-in-back .46s cubic-bezier(.32,.72,0,1) both}
+@keyframes push-out{to{transform:translateX(-30%);filter:brightness(.6)}}
+@keyframes push-in{from{transform:translateX(100%)}}
+@keyframes push-out-back{to{transform:translateX(100%)}}
+@keyframes push-in-back{from{transform:translateX(-30%);filter:brightness(.6)}}
 /* Bottom-Sheets: Ein- und Ausfahren, Griff, Ziehen */
 dialog.sheet,dialog.sheet#confirm-dialog,dialog.sheet#spec-dialog{width:100%;max-width:520px;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:0 0 env(safe-area-inset-bottom);background-color:var(--surface-1);box-shadow:0 -10px 40px #06162833}
 dialog.sheet{transform:translateY(105%);transition:transform .32s var(--spring),overlay .32s allow-discrete,display .32s allow-discrete}
@@ -1034,8 +1058,9 @@ dialog.sheet .dlg-inner{padding-top:12px}
 .day-tile:active{transform:scale(.97)}
 .menu-row:active,.plan-btn:active,.range-chip:active{transform:scale(.97)}
 .summary-segment{transition:background .25s}
-.summary-segment.is-new{animation:seg-fill .5s var(--spring)}
-@keyframes seg-fill{from{transform:scaleX(.3);opacity:.4}}
+.summary-segment.is-new{animation:seg-pop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes seg-pop{0%{transform:scaleY(.4);filter:brightness(1.6)}60%{transform:scaleY(1.6)}100%{transform:none;filter:none}}
+.summary-n{display:inline-block}
 .toast{transform:translate(-50%,18px);transition:opacity .2s,transform .38s var(--spring)}
 .toast.on{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){
@@ -1106,6 +1131,33 @@ dialog.sheet .dlg-inner{padding-top:12px}
 .dh-t{font-size:8px;margin-left:2px}
 .dh-t.up{color:var(--good-text)}.dh-t.down{color:var(--critical)}.dh-t.hold{color:var(--hold)}
 #dayhist-dialog{background:var(--surface-1);color:var(--text-1)}
+/* Karte: Whlg./Gewicht als schmale Zeile, Gewicht | ▼●▲ | Check in einer Reihe */
+.ex-tags{margin:4px 0 6px 32px;align-items:center;gap:12px;flex-wrap:nowrap}
+.tag-col{flex-direction:row;align-items:center;gap:5px}
+.tag-lbl{margin:0;padding:0}
+.ex-tags .spec-chip,.ex-tags .suggest{min-height:30px}
+.ex-tags .spec-chip::before,.ex-tags .suggest::before{inset:1px 0}
+.ex.is-done .tag-col:has(.suggest){display:none}
+.ex-body{flex-wrap:nowrap}
+.ex-line{flex:0 0 auto;width:auto}
+.wfield{width:116px}
+.seg{flex:0 0 auto;width:auto}
+.ex .seg button{flex:0 0 46px;width:46px;min-width:46px;min-height:48px}
+.ex-confirm{margin-left:auto}
+@media(max-width:399px){.wfield{width:104px}}
+/* Unter 380 px: 104 + 3×46 + 2 + 48 passen nur mit 5 px Abstand in die Zeile (302 px bei 360 px). */
+@media(max-width:379px){.ex-body{gap:5px}}
+/* Zugeklappt: Sätze × Wiederholungen klein zwischen Name und Gewicht */
+.ex-head-reps{display:none;flex:0 0 auto;margin-left:2px;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ex.is-collapsed .ex-head-reps{display:inline}
+/* Zugeklappt (und schon beim Zuklappen): Name einzeilig mit „…“, Wiederholungen und Gewicht bleiben ganz sichtbar. */
+.ex.is-collapsed .ex-name,.ex.is-folding .ex-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Ziffer → Name 4 statt 8 px, mehr Platz für lange Namen; Whlg./Gewicht darunter bleiben bündig mit dem Namen. */
+.ex-head .ex-name{margin-left:-4px}
+.ex-tags,.ex-meta{margin-left:28px}
+/* Nur während fitName misst: Name einzeilig, eine laufende Pausenuhr zählt zugeklappt nicht mit. */
+.ex.is-fitting .ex-name{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.ex.is-fitting.is-collapsed .rest-btn{display:none}
 </style>
 <style>
 /* MinMax Studio: isolated builder surfaces preserve personal training colors. */
@@ -1365,9 +1417,12 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="save-window" id="save-window" role="status" aria-live="polite"></div>
 
 <script src="firebase-config.js?v=08e680b643dd" defer></script>
 <script src="studio-data.js"></script>
+<script src="glitter.js?v=45a53cec6e92" defer></script>
+<script src="vendor/number-flow.js?v=0f80aebc1345" defer></script>
 <script>
 (function(){
 "use strict";
@@ -1638,6 +1693,7 @@ const K_CUSTOMEX = "trainingsplan.v1.customExercises";
 const K_EXSPEC   = "trainingsplan.v1.exerciseSpec";
 const K_SESSIONS = "trainingsplan.v1.sessions";
 const K_DRAFTS   = "trainingsplan.v1.drafts";
+const K_DRAFTS_OK = "trainingsplan.v1.draftsOk";
 const K_UI       = "trainingsplan.v1.ui";
 const K_PLANS    = "trainingsplan.v1.plans";
 const K_TEMPLATES = "trainingsplan.v1.templates";
@@ -1647,7 +1703,7 @@ const K_THEME    = "trainingsplan.v1.theme";
 /* Local profiles are atomic snapshots. Legacy keys stay untouched for recovery. */
 function createAccountStore(){
   var prefix='trainingsplan.v3.accounts.minmax-workouttracker.', metaKey=prefix+'meta';
-  var keys=['plan','customExercises','exerciseSpec','sessions','drafts','ui','plans','theme','colors','builderDraft','templates'].map(function(k){return 'trainingsplan.v1.'+k;}).concat(['trainingsplan.v2.recovery','trainingsplan.v2.outbox']);
+  var keys=['plan','customExercises','exerciseSpec','sessions','drafts','ui','plans','theme','colors','builderDraft','templates','draftsOk'].map(function(k){return 'trainingsplan.v1.'+k;}).concat(['trainingsplan.v2.recovery','trainingsplan.v2.outbox']);
   var ok=true, owner='guest', profile={values:{}}, meta=null, error=null, seen={}, staleHandler=null, quiet=0;
   function clone(v){return JSON.parse(JSON.stringify(v));}
   function readRaw(k,fallback){var raw=localStorage.getItem(k);return raw ? JSON.parse(raw) : fallback;}
@@ -1741,7 +1797,7 @@ function activateAccount(id,options){
     if(!options||!options.deferStart)showStartScreen();return;
   }
   activePlanId=ui.activePlanId||MINMAX_PLAN_ID;hiddenSeries={};colorMode='looks';colorTarget='bg';
-  rebuildPlanRegistry();if(changed||!hadPlan)restoreStartView();applyTheme();renderPlanBar();buildTabs();rebuildAll();
+  rebuildPlanRegistry();migrateDraftsOk();if(changed||!hadPlan)restoreStartView();applyTheme();renderPlanBar();buildTabs();rebuildAll();
   if(!options||!options.deferStart)showStartScreen();
 }
 
@@ -1799,9 +1855,22 @@ if(theme.box === '#fcfcfb') delete theme.box;
 
 activePlanId = (typeof ui.activePlanId === "string" && ui.activePlanId) ? ui.activePlanId : MINMAX_PLAN_ID;
 rebuildPlanRegistry();
+migrateDraftsOk();
 applyTheme();
 
 function saveSessions(){ sessions.sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); store.write(K_SESSIONS, sessions);refreshOverview(); }
+/** Einmalig: Entwürfe, die nach der alten Regel (Gewicht + Tendenz) eingeloggt
+    waren, gelten weiter als bestätigt (ok). */
+function migrateDraftsOk(){
+  if(store.read(K_DRAFTS_OK, false) === true || !drafts || typeof drafts !== "object") return;
+  var any = false;
+  Object.keys(drafts).forEach(function(id){
+    var d = drafts[id], e = POOL[id];
+    if(!d || !d.t || d.ok) return;
+    if(parseKg(d.w) != null || d.only || (e && e.bodyweight)){ d.ok = true; any = true; }
+  });
+  try{ if(any) store.write(K_DRAFTS, drafts); store.write(K_DRAFTS_OK, true); }catch(err){}
+}
 function saveDrafts(){ store.write(K_DRAFTS, drafts);if(hasTrainingInput(ui.tab)){markTraining(ui.tab);saveUi();} }
 function saveUi(){ store.write(K_UI, ui); }
 function savePlan(){
@@ -2043,6 +2112,34 @@ function toast(msg, action, ms){
    ============================================================ */
 const SPRING = "linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001)";
 function reducedMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+/** Rollende Zahl per <number-flow>; ohne die Komponente (noch nicht geladen) reiner Text. */
+function rollNumber(host, value, opts){
+  var NF = window.customElements && customElements.get("number-flow");
+  var nf = host.firstElementChild && host.firstElementChild.localName === "number-flow" ? host.firstElementChild : null;
+  if(!NF){ if(nf || host.textContent !== String(value)) host.textContent = String(value); return; }
+  try {
+    if(!nf){
+      nf = document.createElement("number-flow");
+      nf.locales = "de-DE";
+      nf.format = { maximumFractionDigits: 0 };
+      nf.respectMotionPreference = false;
+      nf.update(value);
+      host.replaceChildren(nf);
+      return;
+    }
+    nf.animated = !reducedMotion();
+    if(opts && opts.duration) nf.transformTiming = nf.spinTiming = { duration: opts.duration, easing: "cubic-bezier(.32,.72,0,1)" };
+    nf.update(value);
+  } catch(e){ host.textContent = String(value); }
+}
+/* number-flow.js lädt verzögert: Zähler, die vorher als Text entstanden sind,
+   still auf die Komponente umstellen, damit schon die nächste Änderung rollt. */
+if(window.customElements && customElements.whenDefined) customElements.whenDefined("number-flow").then(function(){
+  document.querySelectorAll(".summary-n").forEach(function(host){
+    var v = parseInt(host.textContent, 10);
+    if(!host.firstElementChild && isFinite(v)) rollNumber(host, v);
+  });
+}, function(){});
 /** Kleine Federbewegung per Web Animations API; still ohne Unterstützung. */
 function pop(el, frames, ms){
   if(!el || !el.animate || reducedMotion()) return;
@@ -2056,26 +2153,17 @@ function goTo(id, opts){
   opts = opts || {};
   function apply(){ showTab(id, opts); window.scrollTo({ top:0, behavior:"auto" }); }
   if(!document.startViewTransition || reducedMotion() || ui.tab === id){ apply(); return; }
-  var from = ui.tab, named = null, root = document.documentElement;
-  function mark(dayId){
-    var el = document.querySelector('[data-overview-day="' + CSS.escape(dayId) + '"] .day-tile-name');
-    if(el) el.style.viewTransitionName = "day-title";
-    return el;
-  }
-  if(from === "overview" && dayById(id)) named = mark(id);
+  var from = ui.tab, root = document.documentElement;
+  /* Übersicht ↔ Trainingstag schiebt die ganze Seite, ohne Titel-Morph. */
+  var push = (from === "overview" && dayById(id)) ? "push" : (id === "overview" && dayById(from)) ? "push-back" : "";
   /* Vorwärts = weiter rechts in Übersicht → Trainingstage → Fortschritt. */
   var order = ["overview"].concat(DAYS.map(function(d){ return d.id; }), ["progress"]);
-  root.dataset.vt = order.indexOf(id) >= order.indexOf(from) ? "fwd" : "back";
+  root.dataset.vt = push || (order.indexOf(id) >= order.indexOf(from) ? "fwd" : "back");
   var vt;
   try{
-    vt = document.startViewTransition(function(){
-      if(named){ named.style.viewTransitionName = ""; named = null; }
-      apply();
-      if(id === "overview" && dayById(from)) named = mark(from);
-    });
+    vt = document.startViewTransition(apply);
   }catch(e){ delete root.dataset.vt; apply(); return; }
   vt.finished.catch(function(){}).then(function(){
-    if(named) named.style.viewTransitionName = "";
     delete root.dataset.vt;
   });
 }
@@ -2499,6 +2587,163 @@ function buildEmptyExerciseSlot(ex, idx){
   return card;
 }
 
+/* ============================================================
+   Auf- und Zuklappen der Übungskarten (Verfahren aus der Probe)
+   ------------------------------------------------------------
+   Das Layout wird nur am Anfang bzw. Ende umgestellt. Dazwischen
+   wird die Karte von unten beschnitten, alles darunter rückt per
+   Verschiebung nach, der Inhalt blendet aus bzw. ein und die
+   Kopf-Elemente gleiten an ihren neuen Platz.
+   ============================================================ */
+var EASE_GLIDE = "cubic-bezier(.32,.72,0,1)";
+var EASE_SOFT = "cubic-bezier(.65,0,.35,1)";
+var CardFold = (function(){
+  var running = [];
+  function clip(px){ return "inset(-40px 0 " + px + "px 0 round 16px)"; }
+  /* Lage der Kopf-Elemente relativ zur Karte (unabhängig vom Scrollen). */
+  function headSpots(card){
+    var m = new Map(), cr = card.getBoundingClientRect();
+    card.querySelectorAll(".ex-head > *").forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if(r.width || r.height) m.set(el, { x:r.left - cr.left, y:r.top - cr.top, display:getComputedStyle(el).display });
+    });
+    return m;
+  }
+  /* Alles, was unter der Karte liegt: die Karten darunter und was der Liste folgt. */
+  function below(card){
+    var out = [], el;
+    for(el = card.nextElementSibling; el; el = el.nextElementSibling) out.push(el);
+    if(card.parentNode) for(el = card.parentNode.nextElementSibling; el; el = el.nextElementSibling) out.push(el);
+    return out;
+  }
+  function settleAll(){ running.slice().forEach(function(r){ r.settle(); }); }
+  /* done: nach dem Ende; between: stellt den Kopf auf den Zielzustand um,
+     zwischen den beiden Messungen (z. B. Gewichts-Pill ein- oder ausblenden). */
+  function run(card, collapse, ms, easing, done, between){
+    settleAll();
+    var inner = card.querySelector(".ex-more-in"), more = card.querySelector(".ex-more");
+    var opts = { duration:ms, easing:easing, fill:"forwards" };
+    var anims = [], pinned = [];
+    function fade(el, show, part, ease){
+      anims.push(el.animate(show ? [{ opacity:0 }, { opacity:1 }] : [{ opacity:1 }, { opacity:0 }],
+        { duration:ms * part, easing:ease || "ease", fill:"forwards" }));
+    }
+
+    var name = card.querySelector(".ex-name");
+    var h0 = card.offsetHeight, s0 = headSpots(card), n0 = name && name.getBoundingClientRect();
+    if(between) between();
+    card.classList.toggle("is-collapsed", collapse);
+    var h1 = card.offsetHeight, s1 = headSpots(card), n1 = name && name.getBoundingClientRect();
+    var d = Math.abs(h1 - h0);
+    if(collapse) card.classList.remove("is-collapsed"); /* nur zum Messen umgeschaltet */
+    /* Zuklappen: Der Name wird gleich einzeilig mit „…“ in der Breite von
+       zugeklappt. Höhe und Platz im Kopf bleiben, damit nichts springt. */
+    var named = collapse && name && n0 && n1 && n0.width > 0;
+    if(named){
+      card.classList.add("is-folding");
+      name.style.minHeight = n0.height + "px";
+      name.style.maxWidth = n1.width + "px";
+      name.style.marginRight = (n0.width - n1.width) + "px";
+    }
+
+    /* Kopf-Elemente: offen = Lage A, zu = Lage B. */
+    var open = collapse ? s0 : s1, shut = collapse ? s1 : s0;
+    open.forEach(function(a, el){
+      var b = shut.get(el);
+      if(b){
+        var dx = b.x - a.x, dy = b.y - a.y;
+        if(!dx && !dy) return;
+        var moved = "translate(" + dx + "px, " + dy + "px)";
+        anims.push(el.animate(collapse ? [{ transform:"none" }, { transform:moved }] : [{ transform:moved }, { transform:"none" }], opts));
+      } else {
+        /* Nur offen sichtbar (Pausenuhr, Info): aus- bzw. einblenden. */
+        fade(el, !collapse, 0.5);
+      }
+    });
+    /* Nur zugeklappt sichtbar (Wiederholungen im Kopf): stehen während der
+       Bewegung schon bzw. noch an ihrem Platz und blenden ein bzw. aus. */
+    shut.forEach(function(b, el){
+      if(open.has(el)) return;
+      var s = el.style;
+      s.position = "absolute"; s.margin = "0"; s.display = b.display;
+      s.left = (b.x - card.clientLeft) + "px"; s.top = (b.y - card.clientTop) + "px";
+      pinned.push(el);
+      fade(el, collapse, 0.5);
+    });
+
+    if(!collapse){
+      if(more) more.inert = false;
+      anims.unshift(card.animate([{ clipPath:clip(d) }, { clipPath:clip(0) }], opts));
+      below(card).forEach(function(el){ anims.push(el.animate([{ transform:"translateY(" + (-d) + "px)" }, { transform:"none" }], opts)); });
+      if(inner) anims.push(inner.animate([{ opacity:0, transform:"translateY(-10px)" }, { opacity:1, transform:"none" }], { duration:ms * 0.9, easing:easing, fill:"forwards" }));
+    } else {
+      if(more) more.inert = true;
+      anims.unshift(card.animate([{ clipPath:clip(0) }, { clipPath:clip(d) }], opts));
+      below(card).forEach(function(el){ anims.push(el.animate([{ transform:"none" }, { transform:"translateY(" + (-d) + "px)" }], opts)); });
+      /* Inhalt bleibt länger sichtbar und blendet gleichmäßig aus. */
+      if(inner) anims.push(inner.animate([{ opacity:1, transform:"none" }, { opacity:0, transform:"translateY(-6px)" }], { duration:ms * 0.8, easing:"cubic-bezier(.4,0,.6,1)", fill:"forwards" }));
+    }
+
+    var r = {
+      collapse: collapse,
+      live: true,
+      /* Sofort in den Endzustand: Klasse setzen, alle Bewegungen und Hilfsstile weg. */
+      settle: function(){
+        if(!r.live) return;
+        r.live = false;
+        var i = running.indexOf(r);
+        if(i >= 0) running.splice(i, 1);
+        if(collapse) card.classList.add("is-collapsed");
+        anims.forEach(function(a){ a.cancel(); });
+        function unstyle(el, props){ props.forEach(function(p){ el.style.removeProperty(p); }); if(!el.getAttribute("style")) el.removeAttribute("style"); }
+        pinned.forEach(function(el){ unstyle(el, ["position", "margin", "display", "left", "top"]); });
+        if(named){ card.classList.remove("is-folding"); unstyle(name, ["min-height", "max-width", "margin-right"]); }
+        if(done) done();
+      }
+    };
+    running.push(r);
+    anims[0].onfinish = function(){ r.settle(); };
+    return r;
+  }
+  /* Vorwärmen: beide Zustände einmal berechnen und dieselben Bewegungsarten
+     unsichtbar abspielen, damit das erste echte Antippen nicht stockt.
+     Nur auf sichtbaren Seiten sinnvoll. */
+  function warmUp(list){
+    if(!list || !list.isConnected || !list.offsetParent) return false;
+    /* Läuft schon ein echtes Klappen, ist Vorwärmen überflüssig und würde stören. */
+    if(!Element.prototype.animate || reducedMotion() || running.length) return true;
+    var cards = list.querySelectorAll(".ex");
+    cards.forEach(function(c){
+      var was = c.classList.contains("is-collapsed");
+      c.classList.toggle("is-collapsed", !was); void c.offsetHeight; c.classList.toggle("is-collapsed", was);
+    });
+    void list.offsetHeight;
+    var o = { duration:120, easing:"linear" };
+    cards.forEach(function(c){
+      c.animate([{ clipPath:clip(0) }, { clipPath:clip(0.5) }], o);
+      c.animate([{ transform:"translateY(0)" }, { transform:"translateY(.01px)" }], o);
+      var inner = c.querySelector(".ex-more-in");
+      if(inner) inner.animate([{ opacity:1 }, { opacity:0.999 }], o);
+      c.querySelectorAll(".ex-head > *").forEach(function(el){ el.animate([{ transform:"none" }, { transform:"translate(.01px,0)" }], o); });
+    });
+    return true;
+  }
+  return { run:run, settleAll:settleAll, warmUp:warmUp };
+})();
+
+/* Lange Übungsnamen: Schrift pro Karte bis NAME_MIN_PX verkleinern, darunter „…“ (fitName).
+   Beobachtet wird .ex-more: gleich breit wie der Kopf, die Höhe hängt nicht vom
+   Namen ab (kein Beobachter-Kreislauf). Meldet sich beim ersten Sichtbarwerden
+   und bei jeder Breitenänderung. Ohne ResizeObserver (jsdom) nichts. */
+var NAME_MIN_PX = 13;
+var nameFitter = window.ResizeObserver ? new ResizeObserver(function(entries){
+  entries.forEach(function(en){
+    var el = en.target;
+    if(!el.isConnected){ nameFitter.unobserve(el); return; }
+    if(el._fitName) el._fitName();
+  });
+}) : null;
+
 function buildExercise(ex, idx){
   if(ex.empty) return buildEmptyExerciseSlot(ex, idx);
   var d = drafts[ex.id] || {};
@@ -2545,12 +2790,14 @@ function buildExercise(ex, idx){
   doneSum.addEventListener("click", function(){ toggleOpen(); });
   card.appendChild(h("div", { class:"ex-head" }, [
     idxWrap,
-    h("h3", { class:"ex-name", text:ex.n }),
+    h("h3", { class:"ex-name", text:ex.n, title:ex.n }),
+    h("span", { class:"ex-head-reps", text:specBtn.textContent }),
     doneSum,
     exerciseInfo, RestTimer.button(ex.id), swapBtn
   ]));
 
   wireReorderHandle(idxHit, card, ex);
+  var nameEl = card.querySelector(".ex-name");
 
   var meta = h("div", { class:"ex-meta" });
   if(ex.p && lastWeight(ex.id) == null){
@@ -2562,6 +2809,7 @@ function buildExercise(ex, idx){
   var gold = null;
   var more = h("div", { class:"ex-more" }, [ moreIn ]);
   card.appendChild(more);
+  if(nameFitter){ more._fitName = fitName; nameFitter.observe(more); }
   /* Sätze × Wiederholungen und Vorschlag in einer Zeile unter dem Namen. */
   moreIn.appendChild(h("div", { class:"ex-tags" }, [
     h("div", { class:"tag-col" }, [ h("span", { class:"tag-lbl", text:"Whlg." }), specBtn ]),
@@ -2584,11 +2832,11 @@ function buildExercise(ex, idx){
   field.appendChild(input);
   field.appendChild(h("span", { class:"unit", text:"kg" }));
 
-  /* Grüner Haken = eingeloggt (Gewicht + Tendenz). Reine Anzeige. */
-  var check = h("span", { class:"ex-check", role:"img", "aria-label":"Eingeloggt" });
+  /* Check-Knopf: loggt die Übung ein (grün) oder nimmt es zurück. */
+  var check = h("button", { type:"button", class:"ex-confirm", "aria-pressed":"false", "aria-label":"Eintragen — " + ex.n });
   var ci = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
     "stroke-width":"2.6", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" });
-  svg("path", { d:"M4 12.5l5.5 5.5L20 7" }, ci);
+  svg("path", { d:"M4 12.5l5.5 5.5L20 7", pathLength:"1" }, ci);
   check.appendChild(ci);
 
   /** "empty" | "sug" (blau, unvollständig) | "done" (grün, eingeloggt) */
@@ -2603,7 +2851,8 @@ function buildExercise(ex, idx){
     field.classList.toggle("has-val", hasW);
     field.classList.toggle("is-sug",  hasW && state === "sug");
     field.classList.toggle("is-done", hasW && state === "done");
-    check.hidden = state !== "done";
+    check.classList.toggle("is-on", state === "done");
+    check.setAttribute("aria-pressed", state === "done" ? "true" : "false");
     syncCollapse();
   }
   var wasDone = null;
@@ -2644,14 +2893,41 @@ function buildExercise(ex, idx){
     goldFrame();
     void card.offsetWidth;
     phase = "gold"; card.classList.add("is-celebrating");
+    if(window.Glitter && !reducedMotion()) Glitter.card(card);
     phaseTimer = setTimeout(function(){
+      phaseTimer = null;
       phase = "closing"; more.inert = true; card.classList.add("is-closing");
-      phaseTimer = setTimeout(function(){
+      function closed(){
+        if(phase !== "closing") return;
+        if(phaseTimer) clearTimeout(phaseTimer);
         phaseTimer = null; phase = null;
         syncCollapse();
         card.classList.remove("is-celebrating", "is-closing");
-      }, 600);
+      }
+      /* Zuklappen wie von Hand, nur ruhiger; ohne Animation nach 0,6 s direkt. */
+      if(canFold()) fold = CardFold.run(card, true, 600, EASE_SOFT, function(){ closed(); folded(); });
+      else phaseTimer = setTimeout(closed, 600);
     }, 1000);
+  }
+  /* Laufendes Klappen dieser Karte (oder null) und der gerade gezeigte Zustand. */
+  var fold = null;
+  function canFold(){ return !reducedMotion() && !!card.animate && !!card.offsetParent; }
+  function shownCollapsed(){ return fold && fold.live ? fold.collapse : card.classList.contains("is-collapsed"); }
+  /* head: stellt die Kopf-Elemente (Gewichts-Pill) auf den neuen Zustand um.
+     Beim Klappen erst nach der ersten Messung, damit nur einseitig Sichtbares
+     ein- bzw. ausblendet statt zu springen. */
+  function applyCollapse(collapsed, head){
+    if(collapsed === shownCollapsed()){ head(); return; }
+    /* Antippen während des Klappens: sauber in den neuen Zustand springen. */
+    if(fold && fold.live){ CardFold.settleAll(); head(); card.classList.toggle("is-collapsed", collapsed); return; }
+    if(canFold()) fold = CardFold.run(card, collapsed, 480, EASE_GLIDE, folded, head);
+    else { head(); card.classList.toggle("is-collapsed", collapsed); }
+  }
+  /* Haken wird beim Einloggen neu gezogen (nicht beim Aufbau, nicht ohne Animation). */
+  function drawTick(){
+    var path = check.querySelector("path");
+    if(!path || !path.animate || reducedMotion()) return;
+    try{ path.animate([{ strokeDashoffset:1 }, { strokeDashoffset:0 }], { duration:380, delay:90, easing:EASE_SOFT, fill:"backwards" }); }catch(e){}
   }
   function syncCollapse(){
     var done = draftState() === "done";
@@ -2662,23 +2938,88 @@ function buildExercise(ex, idx){
     doneSum.textContent = (w != null ? (ex.bodyweight ? "+" : "") + fmtKg(w) + " kg" : "") + (info ? " " + info.gly : "");
     var collapsed = openCards[ex.id] === false || (done && openCards[ex.id] !== true);
     var autoCollapse = collapsed && done && openCards[ex.id] === undefined && !card.classList.contains("is-collapsed");
-    if(phase){ if(autoCollapse) collapsed = false; else stopCelebration(); }
-    else if(celebrate && autoCollapse && !reducedMotion() && card.isConnected){ startCelebration(); collapsed = false; }
+    /* Während des Goldrahmens bzw. des Zuklappens danach bestimmt die Feier den Zustand. */
+    var celebrating = false;
+    if(phase){ if(autoCollapse){ collapsed = false; celebrating = true; } else stopCelebration(); }
+    else if(celebrate && autoCollapse && !reducedMotion() && card.isConnected){ startCelebration(); collapsed = false; celebrating = true; }
     celebrate = false;
     doneSum.className = "ex-sum " + (cur.t || "none") + (done ? "" : " is-sug");
-    if(done && wasDone === false){ pop(doneSum, [{ transform:"scale(.6)", opacity:0 }, { transform:"none", opacity:1 }]); pop(check, [{ transform:"scale(.5)" }, { transform:"none" }]); buzz(12); }
+    if(done && wasDone === false){ pop(doneSum, [{ transform:"scale(.6)", opacity:0 }, { transform:"none", opacity:1 }]); pop(check, [{ transform:"scale(.82)" }, { transform:"none" }]); drawTick(); buzz(12); }
     wasDone = done;
     card.classList.toggle("is-done", done);
-    card.classList.toggle("is-collapsed", collapsed);
-    doneSum.hidden = !(done || (collapsed && parseKg(cur.w) != null));
+    var hideSum = !(done || (collapsed && parseKg(cur.w) != null));
+    function head(){ doneSum.hidden = hideSum; }
     doneSum.setAttribute("aria-expanded", collapsed ? "false" : "true");
     doneSum.setAttribute("aria-label", ex.n + ": " + doneSum.textContent + (collapsed ? " — aufklappen" : " — zuklappen"));
+    if(celebrating) head(); else applyCollapse(collapsed, head);
     more.inert = collapsed || phase === "closing";
   }
+  /* Namen einpassen: einzeilig ganz sichtbar, zugeklappt und möglichst auch
+     offen; eine Größe für beide Zustände. Gemessen wird mit einer breiten
+     Muster-Pill statt der echten: Die Größe hängt nur von Breite und Karte ab
+     und ändert sich nicht beim Tippen oder Einloggen. Passt der Name offen
+     erst mit noch etwas kleinerer Schrift (ab NAME_MIN_PX) einzeilig, gilt
+     diese: kein Umbruch beim Aufklappen. Nie während des Klappens (dann danach). */
+  var fitWidth = 0, fitLater = false;
+  function folded(){ if(fitLater) fitName(); }
+  function fitName(){
+    var w = more.clientWidth;
+    if(!w || !card.isConnected || w === fitWidth) return;
+    if(fold && fold.live){ fitLater = true; return; }
+    fitWidth = w; fitLater = false;
+    var wasShut = card.classList.contains("is-collapsed"), wasHidden = doneSum.hidden, wasText = doneSum.textContent, st = card.style;
+    function size(px){ if(px) st.setProperty("--ex-name-size", px + "px"); else st.removeProperty("--ex-name-size"); }
+    function state(collapsed){ card.classList.toggle("is-collapsed", collapsed); }
+    /* Text- und Boxbreite genau (Bruchteile): offen bricht der Name schon bei 0,1 px zu viel um. */
+    var range = document.createRange();
+    range.selectNodeContents(nameEl);
+    function room(){ return nameEl.getBoundingClientRect().width / (range.getBoundingClientRect().width || 1); }
+    function over(){ return nameEl.scrollWidth > nameEl.clientWidth || room() < 1; }
+    size(0);
+    card.classList.add("is-fitting");
+    doneSum.textContent = (ex.bodyweight ? "+" : "") + "888,8 kg ▲"; /* Ziffern gleich breit, ▲/▼ breiter als ● */
+    doneSum.hidden = false;
+    var base = parseFloat(getComputedStyle(nameEl).fontSize), px = 0;
+    state(true);
+    var shutOver = over(), shut = room();
+    state(false);
+    var open = room(), both = open < 1 && base * open >= NAME_MIN_PX;
+    /* Passt zugeklappt und offen (oder offen ohnehin nicht ab 13 px): Größe bleibt. */
+    if(shutOver || both){
+      px = Math.max(NAME_MIN_PX, Math.floor(base * (both ? Math.min(open, shut) : shut) * 4) / 4);
+      /* Nachmessen (Rundung der Schrift): in Viertelpixeln kleiner, bis es passt. */
+      for(;;){
+        size(px);
+        state(true);
+        var bad = over();
+        if(!bad && both){ state(false); bad = over(); }
+        if(!bad || px <= NAME_MIN_PX) break;
+        px = Math.max(NAME_MIN_PX, px - 0.25);
+      }
+    }
+    state(wasShut);
+    doneSum.textContent = wasText;
+    doneSum.hidden = wasHidden;
+    card.classList.remove("is-fitting");
+    size(px);
+    if(!card.getAttribute("style")) card.removeAttribute("style");
+  }
   function toggleOpen(){
-    openCards[ex.id] = card.classList.contains("is-collapsed");
+    openCards[ex.id] = shownCollapsed();
     syncCollapse();
   }
+  /* Speichern bzw. Neuaufbau: Feier und Klappen sofort beenden, damit eine
+     geleerte Karte nicht später noch zu- und wieder aufklappt. */
+  card._resetMotion = function(){
+    stopCelebration();
+    celebrate = false;
+    if(fold && fold.live) fold.settle();
+    fold = null;
+    wasDone = false;
+    [check, check.querySelector("path"), doneSum].forEach(function(el){
+      if(el && el.getAnimations) el.getAnimations().forEach(function(a){ a.cancel(); });
+    });
+  };
   /* Bestätigt (Haken oder Gewicht + Tendenz) → Karte klappt zu. */
   function confirmed(){ delete openCards[ex.id]; celebrate = true; }
   syncCheck();
@@ -2714,7 +3055,7 @@ function buildExercise(ex, idx){
     toggleOpen();
   });
 
-  var body = h("div", { class:"ex-body" }, [ h("div", { class:"ex-line" }, [ field, check ]) ]);
+  var body = h("div", { class:"ex-body" }, [ h("div", { class:"ex-line" }, [ field ]) ]);
   moreIn.appendChild(body);
 
   /* 3-Wege-Schalter */
@@ -2730,8 +3071,8 @@ function buildExercise(ex, idx){
       var next = entry.t === tr.t ? null : tr.t;
       entry.t = next;
       delete entry.auto; delete entry.sug; delete entry.only;
-      /* Gewicht + Tendenz = eingeloggt. */
-      if(isLogged(ex.id)) confirmed();
+      /* Die Tendenz wählt nur aus; eingeloggt wird per Check. */
+      if(!next) delete entry.ok;
       if(!entry.w && !next) delete drafts[ex.id];
       saveDrafts();
       syncCheck();
@@ -2755,6 +3096,45 @@ function buildExercise(ex, idx){
     next.focus(); next.click();
   });
   body.appendChild(seg);
+
+  check.addEventListener("click", function(){
+    var entry = drafts[ex.id];
+    if(isLogged(ex.id)){
+      delete entry.ok;
+      openCards[ex.id] = true;
+      stopCelebration();
+    } else {
+      entry = drafts[ex.id] || (drafts[ex.id] = {});
+      if(parseKg(entry.w) == null && !entry.only){
+        var s = suggestionOf(ex.id);
+        if(s){
+          input.value = fmtKg(s.w);
+          entry.w = input.value;
+          delete entry.auto; delete entry.sug; delete entry.only;
+        } else if(!ex.bodyweight){
+          if(!entry.w && !entry.t) delete drafts[ex.id];
+          input.focus();
+          return;
+        }
+      }
+      if(!entry.t){
+        entry.t = "hold";
+        seg.querySelectorAll("button").forEach(function(o){
+          var on = o.getAttribute("data-t") === "hold";
+          o.setAttribute("aria-checked", on ? "true" : "false");
+          o.tabIndex = on ? 0 : -1;
+        });
+      }
+      /* Bestätigt ist kein übernommener Vorschlag mehr. */
+      delete entry.auto; delete entry.sug;
+      entry.ok = true;
+      confirmed();
+    }
+    saveDrafts();
+    syncCheck();
+    updateSaveBar(DAY_OF_EX[ex.id].id);
+  });
+  body.appendChild(check);
 
   return card;
 }
@@ -2820,6 +3200,8 @@ function wireReorderHandle(handle, card, ex){
 }
 
 function beginReorderDrag(handle, card, ex, pointerId, initialClientY){
+  /* Laufendes Klappen erst abschließen, sonst stimmen die gemessenen Plätze nicht. */
+  CardFold.settleAll();
   var day = DAY_OF_EX[ex.id];
   var list = card.parentElement;
   var siblings = Array.prototype.slice.call(list.children).filter(function(el){
@@ -2939,13 +3321,13 @@ function beginReorderDrag(handle, card, ex, pointerId, initialClientY){
 /* ============================================================
    8. Trainingstag-Ansicht
    ============================================================ */
-/** Eingeloggt: Tendenz gewählt und Gewicht eingetragen (bei Körpergewicht
-    genügt die Tendenz). `only` = bewusst nur die Tendenz gespeichert. */
+/** Eingeloggt: per Check bestätigt (ok), Tendenz gewählt und Gewicht eingetragen
+    (bei Körpergewicht genügt die Tendenz). `only` = bewusst nur die Tendenz gespeichert. */
 function isLogged(exId){
   var e = POOL[exId];
   if(!e || e.empty) return false;
   var d = drafts[exId];
-  if(!d || !d.t) return false;
+  if(!d || !d.t || d.ok !== true) return false;
   return parseKg(d.w) != null || !!e.bodyweight || !!d.only;
 }
 
@@ -2993,7 +3375,7 @@ function updateSaveBar(dayId){
     hint.textContent = (n || open)
       ? n + " von " + day.ex.filter(function(e){ return !e.empty; }).length + " Übungen eingeloggt."
         + (open ? " " + open + " unvollständig." : "")
-      : "Gewicht eintragen und Tendenz wählen.";
+      : "Gewicht eintragen, Tendenz wählen und mit dem Haken eintragen.";
   }
   if(pre){
     var hasAny = day.ex.some(function(e){ return lastWeight(e.id) != null; });
@@ -3009,7 +3391,15 @@ function updateTrainingSummary(day,confirmed){
   if(!title || !progress) return;
   var total=day.ex.filter(function(e){return !e.empty;}).length;
   var text=total ? confirmed + ' von ' + total + ' bestätigt' : 'Noch keine Übungen';
-  if(title.textContent!==text) title.textContent=text;
+  if(title.getAttribute('aria-label')!==text){
+    title.setAttribute('aria-label',text);
+    if(total){
+      var nHost=title.querySelector('.summary-n');
+      if(!nHost){ title.replaceChildren(h('span',{class:'summary-n'}),document.createTextNode('')); nHost=title.firstChild; }
+      rollNumber(nHost,confirmed);
+      title.lastChild.nodeValue=' von ' + total + ' bestätigt';
+    } else title.textContent=text;
+  }
   progress.hidden=total===0;
   progress.replaceChildren();
   progress.setAttribute('aria-valuemax',String(total || 1));
@@ -3212,6 +3602,11 @@ function outlierNode(list){
 /** Unvollständige Übungen gehen nicht still verloren: Gewicht ohne Tendenz
     wird auf Nachfrage als „Halten“ gespeichert, Tendenz ohne Gewicht als
     reine Tendenz. */
+function oddText(e, d){
+  if(parseKg(d.w) == null && !e.bodyweight) return "ohne Gewicht";
+  var info = TRENDS.find(function(t){ return t.t === d.t; });
+  return info ? info.gly + " " + info.label : "\u25CF Halten";
+}
 function saveDay(day){
   var open = openEntriesOf(day);
   if(open.length){
@@ -3220,7 +3615,7 @@ function saveDay(day){
       var d = drafts[e.id];
       list.appendChild(h("li", { class:"odd" }, [
         h("span", { class:"odd-name", text:e.n }),
-        h("span", { class:"odd-pct", text:d.t ? "ohne Gewicht" : "\u25CF Halten" })
+        h("span", { class:"odd-pct", text:oddText(e, d) })
       ]));
     });
     askConfirm({
@@ -3236,6 +3631,7 @@ function saveDay(day){
         if(!d) return;
         if(!d.t) d.t = "hold";
         if(parseKg(d.w) == null && !e.bodyweight) d.only = true;
+        d.ok = true;
       });
       saveDrafts();
       saveConfirmed(day);
@@ -3276,7 +3672,15 @@ function saveConfirmed(day){
   commitDay(day, date, entries, count);
 }
 
+/** Beendet Goldrahmen und Klappen aller Karten unter root sofort. */
+function resetCardMotion(root){
+  if(root) root.querySelectorAll(".ex").forEach(function(c){ if(c._resetMotion) c._resetMotion(); });
+}
+
 function commitDay(day, date, entries, count){
+  /* Funken zuerst: das Zurücksetzen der Karten verschiebt den Knopf. */
+  var saveBtn = document.getElementById("save-" + day.id);
+  if(saveBtn && window.Glitter && !reducedMotion()) Glitter.sparks(saveBtn);
   var existing = null;
   for(var i=0;i<sessions.length;i++){
     if(sessions[i].dayId === day.id && sessions[i].date === date){ existing = sessions[i]; break; }
@@ -3304,6 +3708,8 @@ function commitDay(day, date, entries, count){
 
   var view = document.querySelector('.view[data-view="' + day.id + '"]');
   if(view){
+    resetCardMotion(view);
+    CardFold.settleAll();
     day.ex.forEach(function(e){
       if(e.empty) return;
       var card = view.querySelector('.ex[data-ex="' + CSS.escape(e.id) + '"]');
@@ -3311,8 +3717,8 @@ function commitDay(day, date, entries, count){
       var inp = card.querySelector("input");
       inp.value = "";
       inp.closest(".wfield").classList.remove("has-val", "is-sug", "is-done");
-      var chk = card.querySelector(".ex-check");
-      if(chk){ chk.hidden = true; chk.setAttribute("aria-pressed", "false"); }
+      var chk = card.querySelector(".ex-confirm");
+      if(chk){ chk.classList.remove("is-on"); chk.setAttribute("aria-pressed", "false"); }
       delete openCards[e.id];
       card.classList.remove("is-done", "is-collapsed");
       var sum = card.querySelector(".ex-sum");
@@ -3330,8 +3736,59 @@ function commitDay(day, date, entries, count){
   updateSaveBar(day.id);
   renderProgress();
   buzz(20);
-  toast(plural(count, "Übung", "Übungen") + " gespeichert — " + DF_LONG.format(isoToDate(date)));
+  showSaveWindow({
+    date: date, kg: totalMovedKg(entries), count: count,
+    total: day.ex.filter(function(e){ return !e.empty; }).length
+  });
 }
+
+/** Gesamtgewicht einer Einheit: Gewicht × Sätze × mittlere Wiederholungen, ganze kg.
+    Körpergewicht (w = 0) und fehlende Gewichte zählen 0. */
+function totalMovedKg(entries){
+  var sum = 0;
+  for(var id in entries){
+    var w = entries[id] && entries[id].w, ex = POOL[id];
+    if(!ex || typeof w !== "number" || !isFinite(w)) continue;
+    var sets = ex.sets || 1, rmin = ex.rmin || 0, rmax = ex.rmax || rmin;
+    sum += w * sets * (rmin + rmax) / 2;
+  }
+  return Math.round(sum);
+}
+
+var SAVE_DF = new Intl.DateTimeFormat("de-DE", { day:"2-digit", month:"2-digit", year:"numeric" });
+var saveShowTimer = null, saveHideTimer = null;
+/** Weißes Fenster oben: 350 ms nach dem Speichern, Zahl zählt von 0 hoch, 6 s oder Antippen. */
+function showSaveWindow(info){
+  var el = document.getElementById("save-window");
+  if(!el) return;
+  clearTimeout(saveShowTimer); clearTimeout(saveHideTimer);
+  var reduce = reducedMotion();
+  var kgText = info.kg.toLocaleString("de-DE", { maximumFractionDigits:0 });
+  var line1 = "Training gespeichert · " + SAVE_DF.format(isoToDate(info.date));
+  var line3 = info.count + " von " + info.total + " Übungen";
+  var kgHost = h("span", { class:"save-kg", "aria-hidden":"true" });
+  el.replaceChildren(
+    h("span", { class:"save-sr", text: line1 + ". " + kgText + " kg bewegt. " + line3 + "." }),
+    h("span", { class:"save-line1", "aria-hidden":"true", text:line1 }),
+    h("span", { class:"save-big", "aria-hidden":"true" }, [ kgHost, document.createTextNode(" kg bewegt") ]),
+    h("span", { class:"save-line3", "aria-hidden":"true", text:line3 })
+  );
+  var rolls = !!(window.customElements && customElements.get("number-flow"));
+  if(!rolls || reduce) kgHost.textContent = kgText;
+  else rollNumber(kgHost, 0);
+  function open(){
+    el.classList.add("on");
+    if(rolls && !reduce) setTimeout(function(){ rollNumber(kgHost, info.kg, { duration:1200 }); }, 60);
+    saveHideTimer = setTimeout(closeSaveWindow, 6000);
+  }
+  if(reduce) open(); else saveShowTimer = setTimeout(open, 350);
+}
+function closeSaveWindow(){
+  clearTimeout(saveShowTimer); clearTimeout(saveHideTimer);
+  var el = document.getElementById("save-window");
+  if(el) el.classList.remove("on");
+}
+document.getElementById("save-window").addEventListener("click", closeSaveWindow);
 
 /* ============================================================
    9. Fortschritt — Liniendiagramm
@@ -4173,8 +4630,8 @@ function findByName(name){
   return null;
 }
 
-/** Ersetzt die Übung im Slot. Gibt bei Problemen eine Meldung zurück, sonst null. */
-function swapExercise(dayId, oldId, rawName){
+/** Prüft den Tausch ohne Nebenwirkung; liefert die Fehlermeldung oder null. */
+function swapError(dayId, oldId, rawName){
   var name = String(rawName || "").trim().replace(/\s+/g, " ");
   if(!name) return "Bitte einen Namen für die neue Übung eingeben.";
   if(name.length > 40) return "Der Name ist zu lang (maximal 40 Zeichen).";
@@ -4192,6 +4649,18 @@ function swapExercise(dayId, oldId, rawName){
       return "\u201E" + name + "\u201C steht schon in diesem Trainingstag.";
     }
   }
+  return null;
+}
+
+/** Ersetzt die Übung im Slot. Gibt bei Problemen eine Meldung zurück, sonst null. */
+function swapExercise(dayId, oldId, rawName){
+  CardFold.settleAll();
+  var err = swapError(dayId, oldId, rawName);
+  if(err) return err;
+  var name = String(rawName || "").trim().replace(/\s+/g, " ");
+  var day = dayById(dayId);
+  var idx = day.ex.map(function(e){ return e.id; }).indexOf(oldId);
+  var old = POOL[oldId];
 
   var existing = findByName(name);
   var newId;
@@ -4231,6 +4700,7 @@ function restoreSlot(dayId, idx){
 }
 
 var swapCtx = null;
+var swapBusy = false; // Wechsel läuft (Ausblenden), kein zweites Tauschen
 
 function openSwap(dayId, exId){
   swapCtx = { dayId:dayId, exId:exId, error:null };
@@ -4291,12 +4761,44 @@ function renderSwap(){
     text:"Sätze und Wiederholungen (" + specText(ex) + ") werden übernommen." }));
 
   function submit(){
-    var err = swapExercise(swapCtx.dayId, swapCtx.exId, inp.value);
-    if(err){ swapCtx.error = err; renderSwap(); return; }
-    var name = inp.value.trim().replace(/\s+/g, " ");
+    if(swapBusy) return;
+    var dayId = swapCtx.dayId, oldId = swapCtx.exId, raw = inp.value;
+    var name = raw.trim().replace(/\s+/g, " ");
+    var day = dayById(dayId);
+    var idx = day ? day.ex.map(function(e){ return e.id; }).indexOf(oldId) : -1;
+    /* Sanft nur mit Bewegung und gefüllter Eingabe; sonst sofort wie bisher. */
+    var card = (!swapError(dayId, oldId, raw) && !reducedMotion() && Element.prototype.animate)
+      ? document.querySelector('.ex[data-ex="' + CSS.escape(oldId) + '"]') : null;
+    var fade = null;
+    function run(){
+      swapBusy = false;
+      var err = swapExercise(dayId, oldId, raw);
+      if(err){
+        if(!swapCtx) openSwap(dayId, oldId);
+        swapCtx.error = err; renderSwap();
+        if(fade){ /* alte Karte sofort zurück */
+          fade.cancel();
+          card.animate([{ opacity:0, transform:"scale(.98)" }, { opacity:1, transform:"scale(1)" }],
+            { duration:180, easing:"ease-out" });
+        }
+        return;
+      }
+      if(swapCtx) closeSwap();
+      rebuildAll();
+      toast("Getauscht: \u201E" + name + "\u201C");
+      if(!fade) return;
+      var ids = planOrder[dayId], fresh = ids && idx >= 0
+        ? document.querySelector('.ex[data-ex="' + CSS.escape(ids[idx]) + '"]') : null;
+      if(fresh) fresh.animate([{ opacity:0, transform:"scale(.98)" }, { opacity:1, transform:"scale(1)" }],
+        { duration:320, easing:EASE_GLIDE });
+    }
+    if(!card){ run(); return; }
+    CardFold.settleAll();
+    swapBusy = true;
     closeSwap();
-    rebuildAll();
-    toast("Getauscht: \u201E" + name + "\u201C");
+    fade = card.animate([{ opacity:1, transform:"scale(1)" }, { opacity:0, transform:"scale(.98)" }],
+      { duration:180, easing:"ease-in", fill:"forwards" });
+    fade.onfinish = run;
   }
   inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); submit(); } });
 
@@ -5718,6 +6220,17 @@ function showTab(id,options){
   ui.tab = id;if(DAYS.some(function(d){return d.id===id;}))ui.lastTrainingTab=id;saveUi();
   if(options.history!==false)updateNavigation(id);
   if(id === "progress" && progressKey() !== renderedProgress){ renderProgress(); renderLog(); renderedProgress = progressKey(); }
+  if(dayById(id)) warmFold(id);
+}
+/* Klappen vorwärmen, wenn ein Trainingstag zum ersten Mal sichtbar ist (unsichtbar bringt es nichts). Einmal je Liste. */
+var warmedLists = new WeakSet();
+function warmFold(id){
+  var list = document.querySelector('.view[data-view="' + CSS.escape(id) + '"] .ex-list');
+  if(!list || warmedLists.has(list)) return;
+  warmedLists.add(list);
+  function warm(){ if(ui.tab !== id || !CardFold.warmUp(list)) warmedLists.delete(list); }
+  if(window.requestIdleCallback) window.requestIdleCallback(warm, { timeout:600 });
+  else setTimeout(warm, 200);
 }
 /* Fortschritt nur neu zeichnen, wenn Daten, Auswahl, Breite, Farben oder Konto anders sind:
    spart beim Bereichswechsel den teuersten Aufbau und damit das Stocken am Anfang. */
@@ -5902,6 +6415,8 @@ function refreshOverview(){
 }
 
 function rebuildAll(){
+  resetCardMotion(document.getElementById("main"));
+  CardFold.settleAll();
   var main = document.getElementById("main");
   while(main.firstChild) main.removeChild(main.firstChild);
   if(PLANS.length)main.appendChild(buildOverviewView());

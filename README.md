@@ -41,9 +41,11 @@ gewählt, fragt „Einheit speichern“ nach, statt sie zu verwerfen.
 
 Trainingsansicht: Unter dem Übungsnamen stehen Sätze × Wiederholungen (ein
 Knopf für beides) und der Vorschlag fürs heutige Training (letztes Gewicht ±
-letzte Steigerung, je nach Tendenz; sonst 2,5 kg). Eine Übung ist eingeloggt,
-sobald Gewicht und Tendenz gesetzt sind (Körpergewicht: Tendenz genügt); der
-grüne Haken zeigt das nur an. Eingeloggte Karten klappen auf eine Zeile zusammen.
+letzte Steigerung, je nach Tendenz; sonst 2,5 kg). ▼ ● ▲ wählt nur die Tendenz;
+eingeloggt wird erst mit dem runden Haken rechts (ohne Tendenz gilt „Halten“,
+ein leeres Feld übernimmt den Vorschlag; Körpergewicht: kein Gewicht nötig).
+Nochmal auf den Haken nimmt das Einloggen zurück. Eingeloggte Karten klappen auf
+eine Zeile zusammen.
 Im Training gibt es weder Kopf- noch Tableiste; die Speicherleiste steht am Ende
 der Liste (Übersicht, rotes ✕ mit 5 s „Rückgängig“, Speichern). Unvollständige
 Übungen fragt „Einheit speichern“ nach (fehlende Tendenz = „Halten“);
@@ -56,6 +58,15 @@ dezentem Blauverlauf wächst von oben Mitte im Uhrzeigersinn um den Bildschirm;
 ist sie geschlossen, folgen ein leiser Ton und 1 s Vibration. Das Uhrsymbol
 zeigt die Restzeit, Antippen bricht ab. Die Pause läuft über Endzeitpunkt und
 übersteht Sperren und Neuladen. Während eines Trainings bleibt der Bildschirm an.
+
+Bewegungen: Ein runder Check-Knopf neben dem Gewicht loggt die Übung. Die
+Tendenz (▼ / ● / ▲) wählt nur aus; ein Check ohne Tendenz zählt als „Halten“,
+und ein leeres Feld übernimmt das graue Vorschlagsgewicht. Beim Loggen füllt
+sich der Knopf grün, goldenes Glitzern läuft darüber und die Karte klappt weich
+zusammen; auch das Auf- und Zuklappen von Hand läuft ohne Ruckeln. Gewichte und
+Summen zählen als rollende Ziffern hoch. Beim Speichern sprühen Funken, und ein
+Fenster oben zeigt die insgesamt bewegten Kilogramm. Beim Öffnen und Schließen
+eines Trainings schiebt sich der Bildschirm seitlich ein und aus.
 
 Übersicht: Oben rechts sitzt nur noch ein Menü-Knopf (Punkt = Sync-Status) mit
 Trainingsplänen, Farben, Konto & Sync sowie Datenexport/-import; auch der

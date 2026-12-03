@@ -9,7 +9,7 @@ function type(a,id,value){const i=a.w.document.querySelector(`[data-ex="${id}"] 
 function click(a,id,sel){a.w.document.querySelector(`[data-ex="${id}"] ${sel}`).click();}
 (async()=>{
  const a=await run({local:[record]});a.get('showTab("total")');
- type(a,exercise,'52');click(a,exercise,'.ex-check');click(a,exercise,'.seg button[data-t="up"]');
+ type(a,exercise,'52');click(a,exercise,'.ex-confirm');click(a,exercise,'.seg button[data-t="up"]');
  const profileKey=a.get('store.metaKey').replace('meta','profile.google-user');
  const before=a.w.localStorage.getItem(profileKey);
  // Simulate the other instance: it saved the workout, so its drafts are gone.
@@ -28,7 +28,7 @@ function click(a,id,sel){a.w.document.querySelector(`[data-ex="${id}"] ${sel}`).
  a.dom.window.close();
 
  // Returning to a frozen instance reloads before the person can tap anything.
- const b=await run({local:[record]});b.get('showTab("total")');type(b,exercise,'52');click(b,exercise,'.ex-check');
+ const b=await run({local:[record]});b.get('showTab("total")');type(b,exercise,'52');click(b,exercise,'.ex-confirm');
  const key=b.get('store.metaKey').replace('meta','profile.google-user');
  const saved=JSON.parse(b.w.localStorage.getItem(key));saved.values['trainingsplan.v1.drafts']={};
  saved.values['trainingsplan.v1.sessions']=[record,{date:'2026-10-02',dayId:'total',entries:{[exercise]:{w:52,t:'down'}}}];
@@ -48,7 +48,7 @@ function click(a,id,sel){a.w.document.querySelector(`[data-ex="${id}"] ${sel}`).
 
  // Unconfirmed entries with a chosen trend are not silently discarded.
  const c=await run({local:[record]});c.get('showTab("total")');
- type(c,exercise,'52');click(c,exercise,'.ex-check');
+ type(c,exercise,'52');click(c,exercise,'.ex-confirm');
  click(c,secondExercise,'.seg button[data-t="up"]');type(c,secondExercise,'30');
  c.get('saveDay(dayById("total"))');await c.settle();
  assert.equal(c.w.document.getElementById('confirm-dialog').open,true,'Saving asks about the unconfirmed trend');
@@ -59,7 +59,7 @@ function click(a,id,sel){a.w.document.querySelector(`[data-ex="${id}"] ${sel}`).
  c.dom.window.close();
  // Cancelling keeps everything for a later decision.
  const d=await run({local:[record]});d.get('showTab("total")');
- click(d,secondExercise,'.seg button[data-t="up"]');type(d,secondExercise,'30');type(d,exercise,'52');click(d,exercise,'.ex-check');
+ click(d,secondExercise,'.seg button[data-t="up"]');type(d,secondExercise,'30');type(d,exercise,'52');click(d,exercise,'.ex-confirm');
  d.get('saveDay(dayById("total"))');await d.settle();d.w.document.getElementById('confirm-no').click();await d.settle();
  assert.equal(d.get(`drafts['${secondExercise}'].t`),'up');assert.equal(d.get(`findSession("total","${d.get('todayISO()')}")`),null);
  d.dom.window.close();

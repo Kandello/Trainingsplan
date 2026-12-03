@@ -20,8 +20,8 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  q(a,exercise,'.suggest').click();
  assert.equal(a.get(`drafts['${exercise}'].w`),'50');assert.equal(a.get(`isLogged('${exercise}')`),false,'A taken suggestion needs a trend');
  // Weight + trend logs the exercise and collapses the card.
- q(a,exercise,'.seg button[data-t="up"]').click();
- assert.equal(a.get(`isLogged('${exercise}')`),true);assert.equal(q(a,exercise,'.ex-check').hidden,false,'Green indicator');
+ q(a,exercise,'.seg button[data-t="up"]').click();q(a,exercise,'.ex-confirm').click();
+ assert.equal(a.get(`isLogged('${exercise}')`),true);assert.equal(q(a,exercise,'.ex-confirm').classList.contains('is-on'),true,'Green indicator');
  // First 1 s gold frame around the open card, then 0.6 s folding, then collapsed.
  assert.equal(q(a,exercise).classList.contains('is-celebrating'),true,'Gold frame runs first');
  assert.equal(q(a,exercise).classList.contains('is-collapsed'),false,'Card stays open during the gold frame');
@@ -40,7 +40,7 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  // Trend first, then weight: collapses when the field is left, not while typing.
  q(a,secondExercise,'.seg button[data-t="hold"]').click();q(a,secondExercise,'.wfield input').focus();type(a,secondExercise,'6');
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),false,'The card stays open while typing');
- type(a,secondExercise,'60',true);assert.equal(a.get(`isLogged('${secondExercise}')`),true);
+ type(a,secondExercise,'60',true);q(a,secondExercise,'.ex-confirm').click();assert.equal(a.get(`isLogged('${secondExercise}')`),true);
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),false,'Gold frame first after leaving the field');
  await new Promise(r=>setTimeout(r,2050));
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),true);
@@ -55,7 +55,7 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  assert.equal(q(a,pull,'.ex-sum').hidden,true,'Open unconfirmed card has no pill');
  type(a,pull,'');
  // Body weight: the trend alone confirms.
- q(a,pull,'.seg button[data-t="up"]').click();assert.equal(a.get(`confirmedEntry('${pull}').w`),0);
+ q(a,pull,'.seg button[data-t="up"]').click();q(a,pull,'.ex-confirm').click();assert.equal(a.get(`confirmedEntry('${pull}').w`),0);
  assert.equal(a.w.document.getElementById('summary-title-total').textContent,'3 von 7 bestätigt');
  // Red ✕ discards everything, undo restores it.
  const discard=a.w.document.getElementById('discard-total');assert.equal(discard.disabled,false);
@@ -92,6 +92,9 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  inputs[2].dispatchEvent(new b.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  assert.equal(b.get(`POOL['${exercise}'].sets`),3);assert.equal(b.get(`POOL['${exercise}'].rmax`),10);
  assert.equal(q(b,exercise,'.spec-chip').textContent,'3×8–10');
+ // Collapsed head shows sets x reps, in sync with the chip (also after a spec change).
+ assert.equal(q(b,exercise,'.ex-head .ex-name + .ex-head-reps').textContent,q(b,exercise,'.ex-tags .spec-chip').textContent);
+ assert.equal(q(b,exercise,'.ex-head-reps').textContent,'3×8–10');
  b.dom.window.close();
  console.log('PASS: trend suggestion/step, weight+trend logging, green indicator, incomplete-save prompt, combined sets/reps, collapsible cards, body weight, discard with undo, reset after saving');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -28,10 +28,10 @@ const server=http.createServer((req,res)=>{
    const home=await page.evaluate(()=>({buttons:[...document.querySelectorAll('.app-header button')].map(e=>{const r=e.getBoundingClientRect();return [r.width,r.height];}),overflow:document.documentElement.scrollWidth>innerWidth}));
    assert.equal(home.buttons.length,1,'Only the menu button in the header');assert.ok(home.buttons.every(([w,h])=>w>=43.9&&h>=43.9));assert.equal(home.overflow,false);
    await page.locator('[data-overview-day="total"]').click();await page.locator('#summary-title-total').waitFor();
-   assert.equal(await page.locator('#summary-title-total').textContent(),'2 von 7 bestätigt');
+   assert.equal(await page.locator('#summary-title-total').getAttribute('aria-label'),'2 von 7 bestätigt');
    const metrics=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,
      header:getComputedStyle(document.querySelector('.app-header')).display,tabbar:getComputedStyle(document.querySelector('.tabbar')).display,
-     small:[...document.querySelectorAll('.view.is-active .ex-swap,.view.is-active .spec-chip,.view.is-active .suggest:not([hidden]),.view.is-active .ex-sum:not([hidden]),.view.is-active .rest-btn,.view.is-active .ex-check:not([hidden]),.view.is-active .seg button,.view.is-active .btn-primary,.view.is-active .btn-discard,.view.is-active .btn-home')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&(r.width<43.9||r.height<43.9);}).map(el=>el.className+':'+Math.round(el.getBoundingClientRect().width)+'x'+Math.round(el.getBoundingClientRect().height))}));
+     small:[...document.querySelectorAll('.view.is-active .ex-swap,.view.is-active .spec-chip,.view.is-active .suggest:not([hidden]),.view.is-active .ex-sum:not([hidden]),.view.is-active .rest-btn,.view.is-active .ex-confirm,.view.is-active .seg button,.view.is-active .btn-primary,.view.is-active .btn-discard,.view.is-active .btn-home')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&(r.width<43.9||r.height<43.9);}).map(el=>el.className+':'+Math.round(el.getBoundingClientRect().width)+'x'+Math.round(el.getBoundingClientRect().height))}));
    assert.equal(metrics.overflow,false,JSON.stringify(metrics));assert.equal(metrics.header,'none');assert.equal(metrics.tabbar,'none');assert.deepEqual(metrics.small,[]);
    await page.screenshot({path:path.join(output,'minmax-'+width+'.png'),fullPage:false,animations:'disabled'});
    await page.locator('#panel-total .btn-home').click();await page.locator('.overview-progress').click();
