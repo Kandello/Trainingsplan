@@ -49,12 +49,22 @@ const go=a=>a.w.document.querySelector('#swap-dlg-body .btn-line.primary');
  const an2=[];
  d.w.Element.prototype.animate=function(kf,o){const an={kf,o,el:this,cancel(){this.cancelled=true;}};an2.push(an);return an;};
  const dup=d.get(`POOL[dayById("total").ex[1].id].n`);
+ d.get('var realSwapError=swapError,skipOnce=true;swapError=function(a,b,c){if(skipOnce){skipOnce=false;return null;}return realSwapError(a,b,c);}'); // Vorabprüfung aus: Absicherung nach dem Tausch prüfen
  open(d,dup);go(d).click();
  assert.equal(an2.length,1);
  an2[0].onfinish();
  assert.ok(an2[0].cancelled);assert.equal(an2.length,2);assert.equal(an2[1].o.duration,180);
  assert.ok(d.w.document.querySelector('#swap-dlg-body .dlg-err'),'Fehler sichtbar');
  assert.equal(dlgOpen(d),true);
+ // Früh geprüft: doppelter Name und aktuelle Übung starten keine Animation, Dialog bleibt offen
+ for(const pick of [d.get('POOL[dayById("total").ex[2].id].n'),d.get(`POOL["${exercise}"].n`)]){
+  const n0=an2.length;
+  open(d,pick);go(d).click();
+  assert.equal(an2.length,n0,'keine Animation bei Fehlernamen');
+  assert.equal(dlgOpen(d),true);
+  assert.equal(d.w.document.querySelector('#swap-dlg-body .dlg-err').textContent,d.get(`swapError("total","${exercise}",${JSON.stringify(pick)})`));
+ }
+ assert.match(d.w.document.querySelector('#swap-dlg-body .dlg-err').textContent,/aktuelle Übung/);
  c.dom.window.close();d.dom.window.close();
  console.log('PASS: Tauschen ohne Bewegung sofort, mit Bewegung aus-/einblenden, Doppeltipp und Fehler');
 })().catch(e=>{console.error(e);process.exitCode=1;});

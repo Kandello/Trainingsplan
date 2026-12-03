@@ -4512,8 +4512,8 @@ function findByName(name){
 }
 
 /** Ersetzt die Übung im Slot. Gibt bei Problemen eine Meldung zurück, sonst null. */
-function swapExercise(dayId, oldId, rawName){
-  CardFold.settleAll();
+/** Prüft den Tausch ohne Nebenwirkung; liefert die Fehlermeldung oder null. */
+function swapError(dayId, oldId, rawName){
   var name = String(rawName || "").trim().replace(/\s+/g, " ");
   if(!name) return "Bitte einen Namen für die neue Übung eingeben.";
   if(name.length > 40) return "Der Name ist zu lang (maximal 40 Zeichen).";
@@ -4531,6 +4531,17 @@ function swapExercise(dayId, oldId, rawName){
       return "\u201E" + name + "\u201C steht schon in diesem Trainingstag.";
     }
   }
+  return null;
+}
+
+function swapExercise(dayId, oldId, rawName){
+  CardFold.settleAll();
+  var err = swapError(dayId, oldId, rawName);
+  if(err) return err;
+  var name = String(rawName || "").trim().replace(/\s+/g, " ");
+  var day = dayById(dayId);
+  var idx = day.ex.map(function(e){ return e.id; }).indexOf(oldId);
+  var old = POOL[oldId];
 
   var existing = findByName(name);
   var newId;
@@ -4637,7 +4648,7 @@ function renderSwap(){
     var day = dayById(dayId);
     var idx = day ? day.ex.map(function(e){ return e.id; }).indexOf(oldId) : -1;
     /* Sanft nur mit Bewegung und gefüllter Eingabe; sonst sofort wie bisher. */
-    var card = (name && !reducedMotion() && Element.prototype.animate)
+    var card = (!swapError(dayId, oldId, raw) && !reducedMotion() && Element.prototype.animate)
       ? document.querySelector('.ex[data-ex="' + CSS.escape(oldId) + '"]') : null;
     var fade = null;
     function run(){
