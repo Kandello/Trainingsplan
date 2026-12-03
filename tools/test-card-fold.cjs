@@ -176,6 +176,59 @@ function helpers(){
   assert.ok(gold.doneAt-gold.closingAt>=550&&gold.doneAt-gold.closingAt<=850,'closing fold 0.6 s ('+Math.round(gold.doneAt-gold.closingAt)+'ms)');
   assert.equal(gold.idle,true);assert.equal(gold.closing,false,'is-closing removed at the end');assert.equal(gold.celebratingAfter,false);assert.deepEqual(gold.left,[]);
 
-  console.log('PASS: card fold via clip + shift, 480 ms manual / 1 s + 0.6 s after logging, interruptions settle cleanly');
+  // 6) Speichern während des Goldrahmens: alle Karten leer und offen, kein spätes Zu- und Aufklappen, nichts läuft weiter.
+  const saved=await page.evaluate(async()=>{
+   const card=T.card(3),input=card.querySelector('.wfield input');
+   input.value='30';input.dispatchEvent(new Event('input',{bubbles:true}));
+   card.querySelector('.ex-confirm').click();
+   const r={celebrating:card.classList.contains('is-celebrating')};
+   await new Promise(res=>setTimeout(res,150));
+   const seen=[];
+   const mo=new MutationObserver(list=>list.forEach(m=>{const c=m.target;if(c.classList.contains('is-collapsed')||c.classList.contains('is-closing')||c.classList.contains('is-celebrating'))seen.push(c.dataset.ex+':'+c.className);}));
+   T.cards().forEach(c=>mo.observe(c,{attributes:true,attributeFilter:['class']}));
+   document.getElementById('save-total').click();
+   r.savedAt=window.__test('sessions.filter(function(s){return s.date===todayISO()&&s.dayId==="total"}).length');
+   await new Promise(res=>setTimeout(res,2000));
+   mo.disconnect();
+   r.seen=seen;
+   r.cards=T.cards().map(c=>({cls:c.className,value:c.querySelector('.wfield input').value,inert:c.querySelector('.ex-more').inert,on:c.querySelector('.ex-confirm').classList.contains('is-on')}));
+   r.running=document.getAnimations().filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('.ex-list')).length;
+   r.left=T.leftovers();
+   return r;
+  });
+  assert.equal(saved.celebrating,true,'gold frame was running at the save');
+  assert.equal(saved.savedAt,1,'session saved');
+  assert.deepEqual(saved.seen,[],'no card folds, closes or celebrates after the save');
+  saved.cards.forEach((c,i)=>{
+   assert.equal(c.cls,'ex','card '+i+' open and plain after the save ('+c.cls+')');
+   assert.equal(c.value,'','card '+i+' empty');assert.equal(c.inert,false);assert.equal(c.on,false);
+  });
+  assert.equal(saved.running,0,'no animations left in the list');assert.deepEqual(saved.left,[]);
+
+  // 7) Schmale Bildschirme: die Reihe Gewicht | ▼●▲ | Check passt ganz in die Karte; zugeklappt bleibt der Name einzeilig.
+  for(const width of [360,375]){
+   await page.setViewportSize({width,height:800});
+   await page.waitForTimeout(100);
+   const fit=await page.evaluate(()=>T.cards().map(c=>{
+    const b=c.querySelector('.ex-body'),cr=c.getBoundingClientRect(),kr=c.querySelector('.ex-confirm').getBoundingClientRect(),st=getComputedStyle(c);
+    return {over:b.scrollWidth-b.clientWidth,inside:kr.left>=cr.left&&kr.right<=cr.right-parseFloat(st.borderRightWidth)-parseFloat(st.paddingRight)+0.5&&kr.width===48};
+   }));
+   fit.forEach((f,i)=>{assert.ok(f.over<=0,width+'px: .ex-body of card '+i+' overflows by '+f.over+'px');assert.equal(f.inside,true,width+'px: check button of card '+i+' fully inside the card');});
+  }
+  const head=await page.evaluate(async()=>{
+   const card=T.cards().find(c=>c.querySelector('.ex-name').textContent.length>=15),input=card.querySelector('.wfield input');
+   input.value='47,5';input.dispatchEvent(new Event('input',{bubbles:true}));
+   card.querySelector('.ex-confirm').click();
+   await T.until(()=>card.classList.contains('is-collapsed'),4000);await T.idle();
+   const name=card.querySelector('.ex-name'),reps=card.querySelector('.ex-head-reps'),sum=card.querySelector('.ex-sum'),cr=card.getBoundingClientRect();
+   const nr=name.getBoundingClientRect(),rr=reps.getBoundingClientRect(),sr=sum.getBoundingClientRect();
+   return {lineH:parseFloat(getComputedStyle(name).lineHeight),h:nr.height,truncated:name.scrollWidth>name.clientWidth,title:name.title,text:name.textContent,
+    order:nr.right<=rr.left+0.5&&rr.right<=sr.left+0.5,repsFull:reps.scrollWidth<=reps.clientWidth+0.5,inCard:sr.right<=cr.right};
+  });
+  assert.ok(head.h<=head.lineH+1,'collapsed name stays on one line ('+head.h+'px)');
+  assert.equal(head.truncated,true,'long name is cut with an ellipsis at 375 px');assert.equal(head.title,head.text,'full name as title');
+  assert.equal(head.order,true,'name, reps and weight pill do not overlap');assert.equal(head.repsFull,true);assert.equal(head.inCard,true);
+
+  console.log('PASS: card fold via clip + shift, 480 ms manual / 1 s + 0.6 s after logging, interruptions settle cleanly, saving during the gold frame resets cleanly, row fits at 360 px, collapsed name on one line');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

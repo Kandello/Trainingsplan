@@ -1145,9 +1145,13 @@ dialog.sheet .dlg-inner{padding-top:12px}
 .ex .seg button{flex:0 0 46px;width:46px;min-width:46px;min-height:48px}
 .ex-confirm{margin-left:auto}
 @media(max-width:399px){.wfield{width:104px}}
+/* Unter 380 px: 104 + 3×46 + 2 + 48 passen nur mit 5 px Abstand in die Zeile (302 px bei 360 px). */
+@media(max-width:379px){.ex-body{gap:5px}}
 /* Zugeklappt: Sätze × Wiederholungen klein zwischen Name und Gewicht */
 .ex-head-reps{display:none;flex:0 0 auto;margin-left:6px;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ex.is-collapsed .ex-head-reps{display:inline}
+/* Zugeklappt (und schon beim Zuklappen): Name einzeilig mit „…“, Wiederholungen und Gewicht bleiben ganz sichtbar. */
+.ex.is-collapsed .ex-name,.ex.is-folding .ex-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <style>
 /* MinMax Studio: isolated builder surfaces preserve personal training colors. */
@@ -2619,12 +2623,22 @@ var CardFold = (function(){
         { duration:ms * part, easing:ease || "ease", fill:"forwards" }));
     }
 
-    var h0 = card.offsetHeight, s0 = headSpots(card);
+    var name = card.querySelector(".ex-name");
+    var h0 = card.offsetHeight, s0 = headSpots(card), n0 = name && name.getBoundingClientRect();
     if(between) between();
     card.classList.toggle("is-collapsed", collapse);
-    var h1 = card.offsetHeight, s1 = headSpots(card);
+    var h1 = card.offsetHeight, s1 = headSpots(card), n1 = name && name.getBoundingClientRect();
     var d = Math.abs(h1 - h0);
     if(collapse) card.classList.remove("is-collapsed"); /* nur zum Messen umgeschaltet */
+    /* Zuklappen: Der Name wird gleich einzeilig mit „…“ in der Breite von
+       zugeklappt. Höhe und Platz im Kopf bleiben, damit nichts springt. */
+    var named = collapse && name && n0 && n1 && n0.width > 0;
+    if(named){
+      card.classList.add("is-folding");
+      name.style.minHeight = n0.height + "px";
+      name.style.maxWidth = n1.width + "px";
+      name.style.marginRight = (n0.width - n1.width) + "px";
+    }
 
     /* Kopf-Elemente: offen = Lage A, zu = Lage B. */
     var open = collapse ? s0 : s1, shut = collapse ? s1 : s0;
@@ -2675,7 +2689,9 @@ var CardFold = (function(){
         if(i >= 0) running.splice(i, 1);
         if(collapse) card.classList.add("is-collapsed");
         anims.forEach(function(a){ a.cancel(); });
-        pinned.forEach(function(el){ ["position", "margin", "display", "left", "top"].forEach(function(p){ el.style.removeProperty(p); }); if(!el.getAttribute("style")) el.removeAttribute("style"); });
+        function unstyle(el, props){ props.forEach(function(p){ el.style.removeProperty(p); }); if(!el.getAttribute("style")) el.removeAttribute("style"); }
+        pinned.forEach(function(el){ unstyle(el, ["position", "margin", "display", "left", "top"]); });
+        if(named){ card.classList.remove("is-folding"); unstyle(name, ["min-height", "max-width", "margin-right"]); }
         if(done) done();
       }
     };
@@ -2755,7 +2771,7 @@ function buildExercise(ex, idx){
   doneSum.addEventListener("click", function(){ toggleOpen(); });
   card.appendChild(h("div", { class:"ex-head" }, [
     idxWrap,
-    h("h3", { class:"ex-name", text:ex.n }),
+    h("h3", { class:"ex-name", text:ex.n, title:ex.n }),
     h("span", { class:"ex-head-reps", text:specBtn.textContent }),
     doneSum,
     exerciseInfo, RestTimer.button(ex.id), swapBtn
@@ -2921,6 +2937,18 @@ function buildExercise(ex, idx){
     openCards[ex.id] = shownCollapsed();
     syncCollapse();
   }
+  /* Speichern bzw. Neuaufbau: Feier und Klappen sofort beenden, damit eine
+     geleerte Karte nicht später noch zu- und wieder aufklappt. */
+  card._resetMotion = function(){
+    stopCelebration();
+    celebrate = false;
+    if(fold && fold.live) fold.settle();
+    fold = null;
+    wasDone = false;
+    [check, check.querySelector("path"), doneSum].forEach(function(el){
+      if(el && el.getAnimations) el.getAnimations().forEach(function(a){ a.cancel(); });
+    });
+  };
   /* Bestätigt (Haken oder Gewicht + Tendenz) → Karte klappt zu. */
   function confirmed(){ delete openCards[ex.id]; celebrate = true; }
   syncCheck();
@@ -3573,6 +3601,11 @@ function saveConfirmed(day){
   commitDay(day, date, entries, count);
 }
 
+/** Beendet Goldrahmen und Klappen aller Karten unter root sofort. */
+function resetCardMotion(root){
+  if(root) root.querySelectorAll(".ex").forEach(function(c){ if(c._resetMotion) c._resetMotion(); });
+}
+
 function commitDay(day, date, entries, count){
   /* Funken zuerst: das Zurücksetzen der Karten verschiebt den Knopf. */
   var saveBtn = document.getElementById("save-" + day.id);
@@ -3604,6 +3637,7 @@ function commitDay(day, date, entries, count){
 
   var view = document.querySelector('.view[data-view="' + day.id + '"]');
   if(view){
+    resetCardMotion(view);
     CardFold.settleAll();
     day.ex.forEach(function(e){
       if(e.empty) return;
@@ -6310,6 +6344,7 @@ function refreshOverview(){
 }
 
 function rebuildAll(){
+  resetCardMotion(document.getElementById("main"));
   CardFold.settleAll();
   var main = document.getElementById("main");
   while(main.firstChild) main.removeChild(main.firstChild);
