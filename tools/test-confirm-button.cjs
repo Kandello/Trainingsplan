@@ -65,6 +65,10 @@ const pull='tb-pullups';
  q(c,secondExercise,'.wfield input').dispatchEvent(new c.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  assert.equal(logged(c,secondExercise),false);
 
+ // Körpergewicht bleibt eingetragen, wenn das +kg-Feld geleert wird.
+ type(c,pull,'5');q(c,pull,'.ex-confirm').click();assert.equal(logged(c,pull),true);
+ type(c,pull,'');assert.equal(logged(c,pull),true,'Bodyweight stays logged after clearing');
+
  // Entwurf aus alter Version bleibt eingeloggt und wird nicht nachgefragt.
  const d=await run({local:[record],drafts:{[exercise]:{w:'50',t:'up'}}});
  assert.equal(logged(d,exercise),true);assert.equal(d.get(`openEntriesOf(dayById("total")).length`),0);
