@@ -4570,6 +4570,7 @@ function restoreSlot(dayId, idx){
 }
 
 var swapCtx = null;
+var swapBusy = false; // Wechsel läuft (Ausblenden), kein zweites Tauschen
 
 function openSwap(dayId, exId){
   swapCtx = { dayId:dayId, exId:exId, error:null };
@@ -4630,12 +4631,44 @@ function renderSwap(){
     text:"Sätze und Wiederholungen (" + specText(ex) + ") werden übernommen." }));
 
   function submit(){
-    var err = swapExercise(swapCtx.dayId, swapCtx.exId, inp.value);
-    if(err){ swapCtx.error = err; renderSwap(); return; }
-    var name = inp.value.trim().replace(/\s+/g, " ");
+    if(swapBusy) return;
+    var dayId = swapCtx.dayId, oldId = swapCtx.exId, raw = inp.value;
+    var name = raw.trim().replace(/\s+/g, " ");
+    var day = dayById(dayId);
+    var idx = day ? day.ex.map(function(e){ return e.id; }).indexOf(oldId) : -1;
+    /* Sanft nur mit Bewegung und gefüllter Eingabe; sonst sofort wie bisher. */
+    var card = (name && !reducedMotion() && Element.prototype.animate)
+      ? document.querySelector('.ex[data-ex="' + CSS.escape(oldId) + '"]') : null;
+    var fade = null;
+    function run(){
+      swapBusy = false;
+      var err = swapExercise(dayId, oldId, raw);
+      if(err){
+        if(!swapCtx) openSwap(dayId, oldId);
+        swapCtx.error = err; renderSwap();
+        if(fade){ /* alte Karte sofort zurück */
+          fade.cancel();
+          card.animate([{ opacity:0, transform:"scale(.98)" }, { opacity:1, transform:"scale(1)" }],
+            { duration:180, easing:"ease-out" });
+        }
+        return;
+      }
+      if(swapCtx) closeSwap();
+      rebuildAll();
+      toast("Getauscht: \u201E" + name + "\u201C");
+      if(!fade) return;
+      var ids = planOrder[dayId], fresh = ids && idx >= 0
+        ? document.querySelector('.ex[data-ex="' + CSS.escape(ids[idx]) + '"]') : null;
+      if(fresh) fresh.animate([{ opacity:0, transform:"scale(.98)" }, { opacity:1, transform:"scale(1)" }],
+        { duration:320, easing:EASE_GLIDE });
+    }
+    if(!card){ run(); return; }
+    CardFold.settleAll();
+    swapBusy = true;
     closeSwap();
-    rebuildAll();
-    toast("Getauscht: \u201E" + name + "\u201C");
+    fade = card.animate([{ opacity:1, transform:"scale(1)" }, { opacity:0, transform:"scale(.98)" }],
+      { duration:180, easing:"ease-in", fill:"forwards" });
+    fade.onfinish = run;
   }
   inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); submit(); } });
 
