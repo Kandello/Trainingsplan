@@ -1097,6 +1097,23 @@ dialog.sheet .dlg-inner{padding-top:12px}
 .dh-t{font-size:8px;margin-left:2px}
 .dh-t.up{color:var(--good-text)}.dh-t.down{color:var(--critical)}.dh-t.hold{color:var(--hold)}
 #dayhist-dialog{background:var(--surface-1);color:var(--text-1)}
+/* Karte: Whlg./Gewicht als schmale Zeile, Gewicht | ▼●▲ | Check in einer Reihe */
+.ex-tags{margin:4px 0 6px 32px;align-items:center;gap:12px;flex-wrap:nowrap}
+.tag-col{flex-direction:row;align-items:center;gap:5px}
+.tag-lbl{margin:0;padding:0}
+.ex-tags .spec-chip,.ex-tags .suggest{min-height:30px}
+.ex-tags .spec-chip::before,.ex-tags .suggest::before{inset:1px 0}
+.ex.is-done .tag-col:has(.suggest){display:none}
+.ex-body{flex-wrap:nowrap}
+.ex-line{flex:0 0 auto;width:auto}
+.wfield{width:116px}
+.seg{flex:0 0 auto;width:auto}
+.ex .seg button{flex:0 0 46px;width:46px;min-width:46px;min-height:48px}
+.ex-confirm{margin-left:auto}
+@media(max-width:399px){.wfield{width:104px}}
+/* Zugeklappt: Sätze × Wiederholungen klein zwischen Name und Gewicht */
+.ex-head-reps{display:none;flex:0 0 auto;margin-left:6px;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ex.is-collapsed .ex-head-reps{display:inline}
 </style>
 <style>
 /* MinMax Studio: isolated builder surfaces preserve personal training colors. */
@@ -2551,6 +2568,7 @@ function buildExercise(ex, idx){
   card.appendChild(h("div", { class:"ex-head" }, [
     idxWrap,
     h("h3", { class:"ex-name", text:ex.n }),
+    h("span", { class:"ex-head-reps", text:specBtn.textContent }),
     doneSum,
     exerciseInfo, RestTimer.button(ex.id), swapBtn
   ]));

@@ -92,6 +92,9 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  inputs[2].dispatchEvent(new b.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  assert.equal(b.get(`POOL['${exercise}'].sets`),3);assert.equal(b.get(`POOL['${exercise}'].rmax`),10);
  assert.equal(q(b,exercise,'.spec-chip').textContent,'3×8–10');
+ // Collapsed head shows sets x reps, in sync with the chip (also after a spec change).
+ assert.equal(q(b,exercise,'.ex-head .ex-name + .ex-head-reps').textContent,q(b,exercise,'.ex-tags .spec-chip').textContent);
+ assert.equal(q(b,exercise,'.ex-head-reps').textContent,'3×8–10');
  b.dom.window.close();
  console.log('PASS: trend suggestion/step, weight+trend logging, green indicator, incomplete-save prompt, combined sets/reps, collapsible cards, body weight, discard with undo, reset after saving');
 })().catch(e=>{console.error(e);process.exitCode=1;});
