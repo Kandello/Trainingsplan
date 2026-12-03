@@ -437,13 +437,18 @@ body.is-reordering{-webkit-user-select:none;user-select:none}
 /* Check-Knopf: Kontur = offen, grün gefüllt = eingeloggt. */
 .ex-confirm{
   flex:0 0 auto;width:48px;height:48px;border-radius:50%;
-  display:grid;place-items:center;color:var(--muted);
+  display:grid;place-items:center;color:var(--muted);position:relative;overflow:hidden;
   border:1.5px solid var(--border);background:var(--surface-1);cursor:pointer;
-  transition:background .12s,border-color .12s,color .12s;
+  transition:border-color .12s,color .12s;
 }
-.ex-confirm svg{width:22px;height:22px}
+.ex-confirm svg{width:22px;height:22px;position:relative;z-index:1}
+.ex-confirm path{stroke-dasharray:1;stroke-dashoffset:0}
+/* Grüner Kreis wächst von innen; beim Zurücknehmen verschwindet er sofort. */
+.ex-confirm::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--good);transform:scale(0)}
 .ex-confirm:active{transform:scale(.95)}
-.ex-confirm.is-on{background:var(--good);border-color:var(--good);color:#fff}
+.ex-confirm.is-on{border-color:var(--good);color:#fff}
+.ex-confirm.is-on::before{transform:scale(1);transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-reduced-motion:reduce){.ex-confirm.is-on::before{transition:none}}
 
 /* ---------- Mini history ---------- */
 /* Verlauf der letzten Trainings, direkt unter dem Übungsnamen */
@@ -1376,6 +1381,7 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 
 <script src="firebase-config.js?v=08e680b643dd" defer></script>
 <script src="studio-data.js"></script>
+<script src="glitter.js?v=45a53cec6e92" defer></script>
 <script>
 (function(){
 "use strict";
@@ -2800,6 +2806,7 @@ function buildExercise(ex, idx){
     goldFrame();
     void card.offsetWidth;
     phase = "gold"; card.classList.add("is-celebrating");
+    if(window.Glitter && !reducedMotion()) Glitter.card(card);
     phaseTimer = setTimeout(function(){
       phaseTimer = null;
       phase = "closing"; more.inert = true; card.classList.add("is-closing");
@@ -2829,6 +2836,12 @@ function buildExercise(ex, idx){
     if(canFold()) fold = CardFold.run(card, collapsed, 480, EASE_GLIDE, null, head);
     else { head(); card.classList.toggle("is-collapsed", collapsed); }
   }
+  /* Haken wird beim Einloggen neu gezogen (nicht beim Aufbau, nicht ohne Animation). */
+  function drawTick(){
+    var path = check.querySelector("path");
+    if(!path || !path.animate || reducedMotion()) return;
+    try{ path.animate([{ strokeDashoffset:1 }, { strokeDashoffset:0 }], { duration:380, delay:90, easing:EASE_SOFT, fill:"backwards" }); }catch(e){}
+  }
   function syncCollapse(){
     var done = draftState() === "done";
     var cur = drafts[ex.id] || {};
@@ -2844,7 +2857,7 @@ function buildExercise(ex, idx){
     else if(celebrate && autoCollapse && !reducedMotion() && card.isConnected){ startCelebration(); collapsed = false; celebrating = true; }
     celebrate = false;
     doneSum.className = "ex-sum " + (cur.t || "none") + (done ? "" : " is-sug");
-    if(done && wasDone === false){ pop(doneSum, [{ transform:"scale(.6)", opacity:0 }, { transform:"none", opacity:1 }]); pop(check, [{ transform:"scale(.5)" }, { transform:"none" }]); buzz(12); }
+    if(done && wasDone === false){ pop(doneSum, [{ transform:"scale(.6)", opacity:0 }, { transform:"none", opacity:1 }]); pop(check, [{ transform:"scale(.82)" }, { transform:"none" }]); drawTick(); buzz(12); }
     wasDone = done;
     card.classList.toggle("is-done", done);
     var hideSum = !(done || (collapsed && parseKg(cur.w) != null));

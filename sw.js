@@ -1,8 +1,9 @@
-const CACHE = "trainingsplan-v51";
+const CACHE = "trainingsplan-v52";
 const ASSETS = [
   "./", "./index.html", "./firebase-config.js?v=08e680b643dd", "./vendor/firebase.js?v=b82c7e203593",
   "./manifest.webmanifest", "./icon.svg", "./icon-maskable.svg",
   "./studio-data.js",
+  "./glitter.js?v=45a53cec6e92",
   "./assets/minmax-vorlage-beispiel.txt",
   "./assets/carbon.jpg",
   "./assets/studio/abs.webp",
