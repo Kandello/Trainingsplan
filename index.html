@@ -682,6 +682,22 @@ tbody td.na{color:var(--muted)}
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* Einheit gespeichert: weißes Fenster oben, immer hell (unabhängig vom Farbset). */
+.save-window{
+  position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));z-index:60;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  width:340px;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:20px;
+  background:#fff;color:#172b44;box-shadow:0 12px 32px rgba(6,22,40,.32);
+  font-size:14px;line-height:1.3;font-weight:500;text-align:center;white-space:nowrap;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate(-50%,-140%);
+  transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .25s,visibility 0s .5s;
+}
+.save-window.on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .25s,visibility 0s}
+.save-line1,.save-line3{font-size:14px;font-weight:500;color:#4f6379}
+.save-big{font-size:32px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.save-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.save-window,.save-window.on{transition:none}}
 
 @media (min-width:520px){
   main{padding-left:16px;padding-right:16px}
@@ -1379,6 +1395,7 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="save-window" id="save-window" role="status" aria-live="polite"></div>
 
 <script src="firebase-config.js?v=08e680b643dd" defer></script>
 <script src="studio-data.js"></script>
@@ -3597,8 +3614,61 @@ function commitDay(day, date, entries, count){
   updateSaveBar(day.id);
   renderProgress();
   buzz(20);
-  toast(plural(count, "Übung", "Übungen") + " gespeichert — " + DF_LONG.format(isoToDate(date)));
+  var saveBtn = document.getElementById("save-" + day.id);
+  if(saveBtn && window.Glitter && !reducedMotion()) Glitter.sparks(saveBtn);
+  showSaveWindow({
+    date: date, kg: totalMovedKg(entries), count: count,
+    total: day.ex.filter(function(e){ return !e.empty; }).length
+  });
 }
+
+/** Gesamtgewicht einer Einheit: Gewicht × Sätze × mittlere Wiederholungen, ganze kg.
+    Körpergewicht (w = 0) und fehlende Gewichte zählen 0. */
+function totalMovedKg(entries){
+  var sum = 0;
+  for(var id in entries){
+    var w = entries[id] && entries[id].w, ex = POOL[id];
+    if(!ex || typeof w !== "number" || !isFinite(w)) continue;
+    var sets = ex.sets || 1, rmin = ex.rmin || 0, rmax = ex.rmax || rmin;
+    sum += w * sets * (rmin + rmax) / 2;
+  }
+  return Math.round(sum);
+}
+
+var SAVE_DF = new Intl.DateTimeFormat("de-DE", { day:"2-digit", month:"2-digit", year:"numeric" });
+var saveShowTimer = null, saveHideTimer = null;
+/** Weißes Fenster oben: 350 ms nach dem Speichern, Zahl zählt von 0 hoch, 6 s oder Antippen. */
+function showSaveWindow(info){
+  var el = document.getElementById("save-window");
+  if(!el) return;
+  clearTimeout(saveShowTimer); clearTimeout(saveHideTimer);
+  var reduce = reducedMotion();
+  var kgText = info.kg.toLocaleString("de-DE", { maximumFractionDigits:0 });
+  var line1 = "Training gespeichert · " + SAVE_DF.format(isoToDate(info.date));
+  var line3 = info.count + " von " + info.total + " Übungen";
+  var kgHost = h("span", { class:"save-kg", "aria-hidden":"true" });
+  el.replaceChildren(
+    h("span", { class:"save-sr", text: line1 + ". " + kgText + " kg bewegt. " + line3 + "." }),
+    h("span", { class:"save-line1", "aria-hidden":"true", text:line1 }),
+    h("span", { class:"save-big", "aria-hidden":"true" }, [ kgHost, document.createTextNode(" kg bewegt") ]),
+    h("span", { class:"save-line3", "aria-hidden":"true", text:line3 })
+  );
+  var rolls = !!(window.customElements && customElements.get("number-flow"));
+  if(!rolls || reduce) kgHost.textContent = kgText;
+  else rollNumber(kgHost, 0);
+  function open(){
+    el.classList.add("on");
+    if(rolls && !reduce) setTimeout(function(){ rollNumber(kgHost, info.kg, { duration:1200 }); }, 60);
+    saveHideTimer = setTimeout(closeSaveWindow, 6000);
+  }
+  if(reduce) open(); else saveShowTimer = setTimeout(open, 350);
+}
+function closeSaveWindow(){
+  clearTimeout(saveShowTimer); clearTimeout(saveHideTimer);
+  var el = document.getElementById("save-window");
+  if(el) el.classList.remove("on");
+}
+document.getElementById("save-window").addEventListener("click", closeSaveWindow);
 
 /* ============================================================
    9. Fortschritt — Liniendiagramm
