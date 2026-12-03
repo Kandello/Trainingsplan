@@ -57,6 +57,15 @@ ist sie geschlossen, folgen ein leiser Ton und 1 s Vibration. Das Uhrsymbol
 zeigt die Restzeit, Antippen bricht ab. Die Pause läuft über Endzeitpunkt und
 übersteht Sperren und Neuladen. Während eines Trainings bleibt der Bildschirm an.
 
+Bewegungen: Ein runder Check-Knopf neben dem Gewicht loggt die Übung. Die
+Tendenz (▼ / ● / ▲) wählt nur aus; ein Check ohne Tendenz zählt als „Halten“,
+und ein leeres Feld übernimmt das graue Vorschlagsgewicht. Beim Loggen füllt
+sich der Knopf grün, goldenes Glitzern läuft darüber und die Karte klappt weich
+zusammen; auch das Auf- und Zuklappen von Hand läuft ohne Ruckeln. Gewichte und
+Summen zählen als rollende Ziffern hoch. Beim Speichern sprühen Funken, und ein
+Fenster oben zeigt die insgesamt bewegten Kilogramm. Beim Öffnen und Schließen
+eines Trainings schiebt sich der Bildschirm seitlich ein und aus.
+
 Übersicht: Oben rechts sitzt nur noch ein Menü-Knopf (Punkt = Sync-Status) mit
 Trainingsplänen, Farben, Konto & Sync sowie Datenexport/-import; auch der
 Planname über „Dein Training“ öffnet es. Die Tageskacheln zeigen das letzte
