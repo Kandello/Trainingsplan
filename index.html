@@ -1030,8 +1030,9 @@ dialog.sheet .dlg-inner{padding-top:12px}
 .day-tile:active{transform:scale(.97)}
 .menu-row:active,.plan-btn:active,.range-chip:active{transform:scale(.97)}
 .summary-segment{transition:background .25s}
-.summary-segment.is-new{animation:seg-fill .5s var(--spring)}
-@keyframes seg-fill{from{transform:scaleX(.3);opacity:.4}}
+.summary-segment.is-new{animation:seg-pop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes seg-pop{0%{transform:scaleY(.4);filter:brightness(1.6)}60%{transform:scaleY(1.6)}100%{transform:none;filter:none}}
+.summary-n{display:inline-block}
 .toast{transform:translate(-50%,18px);transition:opacity .2s,transform .38s var(--spring)}
 .toast.on{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){
@@ -1382,6 +1383,7 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 <script src="firebase-config.js?v=08e680b643dd" defer></script>
 <script src="studio-data.js"></script>
 <script src="glitter.js?v=45a53cec6e92" defer></script>
+<script src="vendor/number-flow.js?v=0f80aebc1345" defer></script>
 <script>
 (function(){
 "use strict";
@@ -2071,6 +2073,26 @@ function toast(msg, action, ms){
    ============================================================ */
 const SPRING = "linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001)";
 function reducedMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+/** Rollende Zahl per <number-flow>; ohne die Komponente (noch nicht geladen) reiner Text. */
+function rollNumber(host, value, opts){
+  var NF = window.customElements && customElements.get("number-flow");
+  var nf = host.firstElementChild && host.firstElementChild.localName === "number-flow" ? host.firstElementChild : null;
+  if(!NF){ if(nf || host.textContent !== String(value)) host.textContent = String(value); return; }
+  try {
+    if(!nf){
+      nf = document.createElement("number-flow");
+      nf.locales = "de-DE";
+      nf.format = { maximumFractionDigits: 0 };
+      nf.respectMotionPreference = false;
+      nf.update(value);
+      host.replaceChildren(nf);
+      return;
+    }
+    nf.animated = !reducedMotion();
+    if(opts && opts.duration) nf.transformTiming = nf.spinTiming = { duration: opts.duration, easing: "cubic-bezier(.32,.72,0,1)" };
+    nf.update(value);
+  } catch(e){ host.textContent = String(value); }
+}
 /** Kleine Federbewegung per Web Animations API; still ohne Unterstützung. */
 function pop(el, frames, ms){
   if(!el || !el.animate || reducedMotion()) return;
@@ -3239,7 +3261,15 @@ function updateTrainingSummary(day,confirmed){
   if(!title || !progress) return;
   var total=day.ex.filter(function(e){return !e.empty;}).length;
   var text=total ? confirmed + ' von ' + total + ' bestätigt' : 'Noch keine Übungen';
-  if(title.textContent!==text) title.textContent=text;
+  if(title.getAttribute('aria-label')!==text){
+    title.setAttribute('aria-label',text);
+    if(total){
+      var nHost=title.querySelector('.summary-n');
+      if(!nHost){ title.replaceChildren(h('span',{class:'summary-n'}),document.createTextNode('')); nHost=title.firstChild; }
+      rollNumber(nHost,confirmed);
+      title.lastChild.nodeValue=' von ' + total + ' bestätigt';
+    } else title.textContent=text;
+  }
   progress.hidden=total===0;
   progress.replaceChildren();
   progress.setAttribute('aria-valuemax',String(total || 1));

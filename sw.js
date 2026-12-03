@@ -4,6 +4,7 @@ const ASSETS = [
   "./manifest.webmanifest", "./icon.svg", "./icon-maskable.svg",
   "./studio-data.js",
   "./glitter.js?v=45a53cec6e92",
+  "./vendor/number-flow.js?v=0f80aebc1345",
   "./assets/minmax-vorlage-beispiel.txt",
   "./assets/carbon.jpg",
   "./assets/studio/abs.webp",

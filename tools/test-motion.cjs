@@ -24,6 +24,9 @@ const record={date:'2026-09-30',dayId:'total',entries:{[exercise]:{w:50,t:'hold'
  doc.querySelector(`[data-ex="${exercise}"] .seg button[data-t="up"]`).click();doc.querySelector(`[data-ex="${exercise}"] .ex-confirm`).click();
  assert.deepEqual(vib,[12]);
  assert.ok(doc.querySelector('#summary-progress-total .summary-segment.is-new'),'The newly filled segment animates');
+ const sum=doc.getElementById('summary-title-total');
+ assert.equal(sum.querySelector('.summary-n').textContent,'1','Count sits in .summary-n');
+ assert.equal(sum.textContent,'1 von 7 bestätigt');assert.equal(sum.getAttribute('aria-label'),'1 von 7 bestätigt');
  a.get('saveDay(dayById("total"))');await a.settle();assert.deepEqual(vib,[12,20]);
  // Home button returns to the overview.
  doc.querySelector('.view.is-active .btn-home').click();assert.equal(a.get('ui.tab'),'overview');
