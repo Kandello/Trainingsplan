@@ -76,7 +76,8 @@
   - Gewicht `50` tippen, Tendenz ▲ → `isLogged(exercise) === false`, Karte ohne `is-done`, `#summary-title-total` → `"0 von 7 bestätigt"`.
   - `.ex-confirm` klicken → `isLogged === true`, `drafts[exercise].t === "up"`, Titel `"1 von 7 bestätigt"`, `.ex-confirm` hat `is-on`.
   - Zweite Übung: Gewicht `12,5`, ohne Tendenz `.ex-confirm` → `drafts[secondExercise].t === "hold"`, `isLogged === true`.
-  - Dritte normale Übung ohne Gewicht: `.ex-confirm` → `isLogged === false` und `document.activeElement` ist ihr Gewichtsfeld.
+  - Übung mit Verlauf, Feld leer: `.ex-confirm` → `drafts[id].w === placeholderOf(id)` (graue Vorschlagszahl = `suggestionOf`), `drafts[id].auto` fehlt, `isLogged === true`.
+  - Normale Übung **ohne** Verlauf (`suggestionOf(id) === null`), Feld leer: `.ex-confirm` → `isLogged === false` und `document.activeElement` ist ihr Gewichtsfeld.
   - Übung mit Körpergewicht (wie `pull` in `test-training-view.cjs`) ohne Gewicht: `.ex-confirm` → `confirmedEntry(pull).w === 0`.
   - Eingeloggte Übung: `.ex-confirm` erneut → `isLogged === false`, keine Klasse `is-collapsed`, `is-celebrating` false. Nach 1900 ms weiter nicht `is-collapsed` (Review Focus 2).
   - Eingeloggte Übung, dieselbe Tendenz erneut tippen (abwählen) → `drafts[id].ok === undefined`.
@@ -87,7 +88,7 @@
 - [ ] **Step 3: Implement in `index.html`**
   - **Knopf statt Span:** `.ex-check` entfällt, `.ex-confirm` wie oben. Klick:
     1. Eingeloggt → `ok` löschen, `openCards[id] = true`, laufenden Goldrahmen abbrechen (`stopCelebration`).
-    2. Sonst normale Übung ohne Gewicht → `input.focus()`, Ende.
+    2. Sonst Feld leer: gibt es `suggestionOf(id)`, wird `fmtKg(s.w)` als Gewicht übernommen (`input.value` und `entry.w`, `auto`/`sug`/`only` löschen). Gibt es keinen Vorschlag und ist es keine Körpergewichts-Übung → `input.focus()`, Ende.
     3. Sonst `t` fehlt → `t = "hold"` und Leiste nachziehen. Dann `ok = true`, `confirmed()`.
     4. Danach jeweils `saveDrafts()`, `syncCheck()`, `updateSaveBar(dayId)`.
   - **Tendenz-Klick:** ruft `confirmed()` nicht mehr auf. Wird die Tendenz abgewählt (`next === null`), `ok` löschen.

@@ -23,7 +23,8 @@ Die Quellen der Probe liegen in `docs/superpowers/specs/2026-12-03-animationen-p
 - **Check antippen:**
   - Ohne gewählte Tendenz wird „Halten“ still ausgewählt, ohne Aufleuchten und ohne Wackeln.
   - Bei einer Übung mit Körpergewicht reicht die Tendenz, wie heute.
-  - Bei einer normalen Übung ohne Gewicht wird nichts eingeloggt. Stattdessen bekommt das Gewichtsfeld den Fokus.
+  - Ist das Gewichtsfeld leer, wird die graue Vorschlagszahl übernommen und eingeloggt (Entscheidung Roman, Variante A). Die Vorschlagszahl ist das letzte Gewicht, nach ▲ um eine Stufe erhöht, nach ▼ um eine Stufe gesenkt.
+  - Gibt es keinen Vorschlag (Übung noch nie trainiert) und ist es keine Körpergewichts-Übung, wird nichts eingeloggt. Das Gewichtsfeld bekommt den Fokus.
   - Sonst: eingeloggt. Dann laufen Füllung, Goldrahmen mit Glitzer und das Zuklappen (Abschnitt 3).
 - **Check auf eine eingeloggte Übung:** nimmt das Einloggen zurück, die Karte bleibt offen.
 - **Enter im Gewichtsfeld:** schließt nur die Eingabe ab, wie heute. Es wird nichts eingeloggt.
