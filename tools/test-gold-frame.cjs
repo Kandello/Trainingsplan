@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{run,exercise,secondExercise}=require('./test.cjs');
 const q=(a,id,sel)=>a.w.document.querySelector(`[data-ex="${id}"]${sel?' '+sel:''}`);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const confirm=(a,id)=>{const i=q(a,id,'.wfield input');i.value='40';i.dispatchEvent(new a.w.Event('input',{bubbles:true}));q(a,id,'.seg button[data-t="up"]').click();};
+const confirm=(a,id)=>{const i=q(a,id,'.wfield input');i.value='40';i.dispatchEvent(new a.w.Event('input',{bubbles:true}));q(a,id,'.seg button[data-t="up"]').click();q(a,id,'.ex-confirm').click();};
 (async()=>{
  const a=await run({local:[{date:'2026-10-01',dayId:'total',entries:{[exercise]:{w:45,t:'hold'},[secondExercise]:{w:60,t:'down'}}}]});a.get('showTab("total")');
 

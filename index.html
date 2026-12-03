@@ -434,21 +434,16 @@ body.is-reordering{-webkit-user-select:none;user-select:none}
 .wfield.is-done .unit,.wfield.is-done .wfield-prefix{color:var(--good-text);opacity:.75}
 .wfield.is-done{border-color:color-mix(in srgb, var(--good) 55%, transparent)}
 
-.ex-check{
-  flex:0 0 auto;width:44px;height:44px;border-radius:var(--r-md);
+/* Check-Knopf: Kontur = offen, grün gefüllt = eingeloggt. */
+.ex-confirm{
+  flex:0 0 auto;width:48px;height:48px;border-radius:50%;
   display:grid;place-items:center;color:var(--muted);
-  border:1.5px solid var(--border);background:var(--plane);
+  border:1.5px solid var(--border);background:var(--surface-1);cursor:pointer;
   transition:background .12s,border-color .12s,color .12s;
 }
-/* display:grid oben schlägt sonst das [hidden] des Browsers */
-.ex-check[hidden]{display:none}
-.ex-check svg{width:20px;height:20px}
-.ex-check:active{transform:scale(.95)}
-.ex-check[aria-pressed="true"]{
-  background:color-mix(in srgb, var(--good) 15%, transparent);
-  border-color:var(--good);
-  color:var(--good-text);
-}
+.ex-confirm svg{width:22px;height:22px}
+.ex-confirm:active{transform:scale(.95)}
+.ex-confirm.is-on{background:var(--good);border-color:var(--good);color:#fff}
 
 /* ---------- Mini history ---------- */
 /* Verlauf der letzten Trainings, direkt unter dem Übungsnamen */
@@ -743,8 +738,6 @@ main{padding-top:20px}
 .wfield{width:116px;height:48px;background:var(--surface-1);border-radius:12px;padding:0 10px}
 .wfield input{font-size:22px;font-weight:750}
 .wfield .unit{font-size:12px}
-.ex-check{width:44px;height:44px;border-radius:50%;background:var(--surface-1)}
-.ex-check[aria-pressed="true"]{background:var(--good);color:#fff;border-color:var(--good)}
 .seg{flex:1;min-width:0;padding:0;gap:0;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .seg button{flex:1;min-width:0;min-height:48px;padding:5px 7px;flex-direction:column;gap:2px;font-size:10px;border-radius:0}
 .seg button+button{border-left:1px solid var(--border)}
@@ -875,8 +868,6 @@ body.is-training .toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 /* ---------- Leiste am Ende, grüne Anzeige, kombinierter Spec-Knopf ---------- */
 .save-bar,.is-training .save-bar{position:static}
 body.is-training .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}
-span.ex-check{display:grid;place-items:center;flex:0 0 auto;background:var(--good);color:#fff;border:1px solid var(--good);cursor:default}
-span.ex-check[hidden]{display:none}
 .ex-head .spec-chip{flex:0 0 auto;min-height:32px;padding:0 9px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ex.is-done .ex-head .spec-chip{display:none}
 #spec-fields{flex-wrap:wrap}
@@ -1638,6 +1629,7 @@ const K_CUSTOMEX = "trainingsplan.v1.customExercises";
 const K_EXSPEC   = "trainingsplan.v1.exerciseSpec";
 const K_SESSIONS = "trainingsplan.v1.sessions";
 const K_DRAFTS   = "trainingsplan.v1.drafts";
+const K_DRAFTS_OK = "trainingsplan.v1.draftsOk";
 const K_UI       = "trainingsplan.v1.ui";
 const K_PLANS    = "trainingsplan.v1.plans";
 const K_TEMPLATES = "trainingsplan.v1.templates";
@@ -1647,7 +1639,7 @@ const K_THEME    = "trainingsplan.v1.theme";
 /* Local profiles are atomic snapshots. Legacy keys stay untouched for recovery. */
 function createAccountStore(){
   var prefix='trainingsplan.v3.accounts.minmax-workouttracker.', metaKey=prefix+'meta';
-  var keys=['plan','customExercises','exerciseSpec','sessions','drafts','ui','plans','theme','colors','builderDraft','templates'].map(function(k){return 'trainingsplan.v1.'+k;}).concat(['trainingsplan.v2.recovery','trainingsplan.v2.outbox']);
+  var keys=['plan','customExercises','exerciseSpec','sessions','drafts','ui','plans','theme','colors','builderDraft','templates','draftsOk'].map(function(k){return 'trainingsplan.v1.'+k;}).concat(['trainingsplan.v2.recovery','trainingsplan.v2.outbox']);
   var ok=true, owner='guest', profile={values:{}}, meta=null, error=null, seen={}, staleHandler=null, quiet=0;
   function clone(v){return JSON.parse(JSON.stringify(v));}
   function readRaw(k,fallback){var raw=localStorage.getItem(k);return raw ? JSON.parse(raw) : fallback;}
@@ -1732,7 +1724,7 @@ function activateAccount(id,options){
   if(store.owner!==id)document.querySelectorAll('dialog[open]:not(#sync-dialog)').forEach(function(d){if(typeof d.close==='function')d.close();else d.removeAttribute('open');});
   store.activate(id);
   document.getElementById('main').hidden=false;document.getElementById('plan-bar').hidden=false;
-  sessions=store.read(K_SESSIONS,[]);drafts=store.read(K_DRAFTS,{});ui=store.read(K_UI,{});
+  sessions=store.read(K_SESSIONS,[]);drafts=store.read(K_DRAFTS,{});migrateDraftsOk();ui=store.read(K_UI,{});
   planOrder=store.read(K_PLAN,{});customEx=store.read(K_CUSTOMEX,{});exSpec=store.read(K_EXSPEC,{});userPlans=store.read(K_PLANS,[]);userTemplates=TemplateText.library(store.read(K_TEMPLATES,[]));
   theme=store.read(K_THEME,{});colorLibrary=store.read(K_COLORS,{favorites:[],recent:[]});
   colorLibrary.favorites=colorLibrary.favorites||[];colorLibrary.recent=colorLibrary.recent||[];
@@ -1799,9 +1791,22 @@ if(theme.box === '#fcfcfb') delete theme.box;
 
 activePlanId = (typeof ui.activePlanId === "string" && ui.activePlanId) ? ui.activePlanId : MINMAX_PLAN_ID;
 rebuildPlanRegistry();
+migrateDraftsOk();
 applyTheme();
 
 function saveSessions(){ sessions.sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); store.write(K_SESSIONS, sessions);refreshOverview(); }
+/** Einmalig: Entwürfe, die nach der alten Regel (Gewicht + Tendenz) eingeloggt
+    waren, gelten weiter als bestätigt (ok). */
+function migrateDraftsOk(){
+  if(store.read(K_DRAFTS_OK, false) === true || !drafts || typeof drafts !== "object") return;
+  var any = false;
+  Object.keys(drafts).forEach(function(id){
+    var d = drafts[id], e = POOL[id];
+    if(!d || !d.t || d.ok) return;
+    if(parseKg(d.w) != null || d.only || (e && e.bodyweight)){ d.ok = true; any = true; }
+  });
+  try{ if(any) store.write(K_DRAFTS, drafts); store.write(K_DRAFTS_OK, true); }catch(err){}
+}
 function saveDrafts(){ store.write(K_DRAFTS, drafts);if(hasTrainingInput(ui.tab)){markTraining(ui.tab);saveUi();} }
 function saveUi(){ store.write(K_UI, ui); }
 function savePlan(){
@@ -2584,11 +2589,11 @@ function buildExercise(ex, idx){
   field.appendChild(input);
   field.appendChild(h("span", { class:"unit", text:"kg" }));
 
-  /* Grüner Haken = eingeloggt (Gewicht + Tendenz). Reine Anzeige. */
-  var check = h("span", { class:"ex-check", role:"img", "aria-label":"Eingeloggt" });
+  /* Check-Knopf: loggt die Übung ein (grün) oder nimmt es zurück. */
+  var check = h("button", { type:"button", class:"ex-confirm", "aria-pressed":"false", "aria-label":"Eintragen — " + ex.n });
   var ci = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
     "stroke-width":"2.6", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" });
-  svg("path", { d:"M4 12.5l5.5 5.5L20 7" }, ci);
+  svg("path", { d:"M4 12.5l5.5 5.5L20 7", pathLength:"1" }, ci);
   check.appendChild(ci);
 
   /** "empty" | "sug" (blau, unvollständig) | "done" (grün, eingeloggt) */
@@ -2603,7 +2608,8 @@ function buildExercise(ex, idx){
     field.classList.toggle("has-val", hasW);
     field.classList.toggle("is-sug",  hasW && state === "sug");
     field.classList.toggle("is-done", hasW && state === "done");
-    check.hidden = state !== "done";
+    check.classList.toggle("is-on", state === "done");
+    check.setAttribute("aria-pressed", state === "done" ? "true" : "false");
     syncCollapse();
   }
   var wasDone = null;
@@ -2694,6 +2700,7 @@ function buildExercise(ex, idx){
     var entry = drafts[ex.id] || (drafts[ex.id] = {});
     delete entry.auto; delete entry.sug; delete entry.only;
     entry.w = clean;
+    if(!clean) delete entry.ok;
     if(!clean && !entry.t) delete drafts[ex.id];
     saveDrafts();
     syncCheck();
@@ -2714,7 +2721,7 @@ function buildExercise(ex, idx){
     toggleOpen();
   });
 
-  var body = h("div", { class:"ex-body" }, [ h("div", { class:"ex-line" }, [ field, check ]) ]);
+  var body = h("div", { class:"ex-body" }, [ h("div", { class:"ex-line" }, [ field ]) ]);
   moreIn.appendChild(body);
 
   /* 3-Wege-Schalter */
@@ -2730,8 +2737,8 @@ function buildExercise(ex, idx){
       var next = entry.t === tr.t ? null : tr.t;
       entry.t = next;
       delete entry.auto; delete entry.sug; delete entry.only;
-      /* Gewicht + Tendenz = eingeloggt. */
-      if(isLogged(ex.id)) confirmed();
+      /* Die Tendenz wählt nur aus; eingeloggt wird per Check. */
+      if(!next) delete entry.ok;
       if(!entry.w && !next) delete drafts[ex.id];
       saveDrafts();
       syncCheck();
@@ -2755,6 +2762,43 @@ function buildExercise(ex, idx){
     next.focus(); next.click();
   });
   body.appendChild(seg);
+
+  check.addEventListener("click", function(){
+    var entry = drafts[ex.id];
+    if(isLogged(ex.id)){
+      delete entry.ok;
+      openCards[ex.id] = true;
+      stopCelebration();
+    } else {
+      entry = drafts[ex.id] || (drafts[ex.id] = {});
+      if(parseKg(entry.w) == null && !entry.only){
+        var s = suggestionOf(ex.id);
+        if(s){
+          input.value = fmtKg(s.w);
+          entry.w = input.value;
+          delete entry.auto; delete entry.sug; delete entry.only;
+        } else if(!ex.bodyweight){
+          if(!entry.w && !entry.t) delete drafts[ex.id];
+          input.focus();
+          return;
+        }
+      }
+      if(!entry.t){
+        entry.t = "hold";
+        seg.querySelectorAll("button").forEach(function(o){
+          var on = o.getAttribute("data-t") === "hold";
+          o.setAttribute("aria-checked", on ? "true" : "false");
+          o.tabIndex = on ? 0 : -1;
+        });
+      }
+      entry.ok = true;
+      confirmed();
+    }
+    saveDrafts();
+    syncCheck();
+    updateSaveBar(DAY_OF_EX[ex.id].id);
+  });
+  body.appendChild(check);
 
   return card;
 }
@@ -2939,13 +2983,13 @@ function beginReorderDrag(handle, card, ex, pointerId, initialClientY){
 /* ============================================================
    8. Trainingstag-Ansicht
    ============================================================ */
-/** Eingeloggt: Tendenz gewählt und Gewicht eingetragen (bei Körpergewicht
-    genügt die Tendenz). `only` = bewusst nur die Tendenz gespeichert. */
+/** Eingeloggt: per Check bestätigt (ok), Tendenz gewählt und Gewicht eingetragen
+    (bei Körpergewicht genügt die Tendenz). `only` = bewusst nur die Tendenz gespeichert. */
 function isLogged(exId){
   var e = POOL[exId];
   if(!e || e.empty) return false;
   var d = drafts[exId];
-  if(!d || !d.t) return false;
+  if(!d || !d.t || d.ok !== true) return false;
   return parseKg(d.w) != null || !!e.bodyweight || !!d.only;
 }
 
@@ -3212,6 +3256,11 @@ function outlierNode(list){
 /** Unvollständige Übungen gehen nicht still verloren: Gewicht ohne Tendenz
     wird auf Nachfrage als „Halten“ gespeichert, Tendenz ohne Gewicht als
     reine Tendenz. */
+function oddText(e, d){
+  if(parseKg(d.w) == null && !e.bodyweight) return "ohne Gewicht";
+  var info = TRENDS.find(function(t){ return t.t === d.t; });
+  return info ? info.gly + " " + info.label : "\u25CF Halten";
+}
 function saveDay(day){
   var open = openEntriesOf(day);
   if(open.length){
@@ -3220,7 +3269,7 @@ function saveDay(day){
       var d = drafts[e.id];
       list.appendChild(h("li", { class:"odd" }, [
         h("span", { class:"odd-name", text:e.n }),
-        h("span", { class:"odd-pct", text:d.t ? "ohne Gewicht" : "\u25CF Halten" })
+        h("span", { class:"odd-pct", text:oddText(e, d) })
       ]));
     });
     askConfirm({
@@ -3236,6 +3285,7 @@ function saveDay(day){
         if(!d) return;
         if(!d.t) d.t = "hold";
         if(parseKg(d.w) == null && !e.bodyweight) d.only = true;
+        d.ok = true;
       });
       saveDrafts();
       saveConfirmed(day);
@@ -3311,8 +3361,8 @@ function commitDay(day, date, entries, count){
       var inp = card.querySelector("input");
       inp.value = "";
       inp.closest(".wfield").classList.remove("has-val", "is-sug", "is-done");
-      var chk = card.querySelector(".ex-check");
-      if(chk){ chk.hidden = true; chk.setAttribute("aria-pressed", "false"); }
+      var chk = card.querySelector(".ex-confirm");
+      if(chk){ chk.classList.remove("is-on"); chk.setAttribute("aria-pressed", "false"); }
       delete openCards[e.id];
       card.classList.remove("is-done", "is-collapsed");
       var sum = card.querySelector(".ex-sum");

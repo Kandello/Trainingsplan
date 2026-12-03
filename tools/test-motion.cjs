@@ -21,7 +21,7 @@ const record={date:'2026-09-30',dayId:'total',entries:{[exercise]:{w:50,t:'hold'
  drag(160);assert.equal(spec.hasAttribute('open'),false,'Long drag closes');
  // Logging an exercise gives a short haptic tick; saving a longer one.
  const i=doc.querySelector(`[data-ex="${exercise}"] .wfield input`);i.value='52';i.dispatchEvent(new a.w.Event('input',{bubbles:true}));
- doc.querySelector(`[data-ex="${exercise}"] .seg button[data-t="up"]`).click();
+ doc.querySelector(`[data-ex="${exercise}"] .seg button[data-t="up"]`).click();doc.querySelector(`[data-ex="${exercise}"] .ex-confirm`).click();
  assert.deepEqual(vib,[12]);
  assert.ok(doc.querySelector('#summary-progress-total .summary-segment.is-new'),'The newly filled segment animates');
  a.get('saveDay(dayById("total"))');await a.settle();assert.deepEqual(vib,[12,20]);
