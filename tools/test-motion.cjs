@@ -35,5 +35,23 @@ const record={date:'2026-09-30',dayId:'total',entries:{[exercise]:{w:50,t:'hold'
  assert.equal(t.classList.contains('on'),true);assert.equal(t.classList.contains('has-action'),true);
  assert.match(t.textContent,/^Neue Version/);assert.equal(t.querySelector('.toast-action').textContent,'Neu laden');
  a.dom.window.close();
+ // Kaltstart: number-flow wird erst nach dem Aufbau definiert; vorhandene Zähler werden still umgestellt, die nächste Änderung rollt.
+ const b=await run({local:[record]});const bd=b.w.document;
+ b.get('showTab("total")');
+ const bi=bd.querySelector(`[data-ex="${exercise}"] .wfield input`);bi.value='52';bi.dispatchEvent(new b.w.Event('input',{bubbles:true}));
+ bd.querySelector(`[data-ex="${exercise}"] .ex-confirm`).click();
+ const host=bd.querySelector('#summary-title-total .summary-n');
+ assert.equal(host.textContent,'1');assert.equal(host.firstElementChild,null,'Plain text before number-flow is defined');
+ b.get('customElements.define("number-flow",class extends HTMLElement{update(v){(this.calls=this.calls||[]).push([v,this.animated]);this.textContent=String(v);}})');
+ await b.settle();
+ const nf=host.firstElementChild;
+ assert.ok(nf&&nf.localName==='number-flow','Existing counter upgraded to number-flow');
+ assert.equal(JSON.stringify(nf.calls),'[[1,null]]','Upgrade shows the current value without animating');
+ assert.equal(bd.getElementById('summary-title-total').textContent,'1 von 7 bestätigt');
+ const second=b.get('DAYS.filter(function(d){return d.id==="total"})[0].ex.filter(function(e){return !e.empty&&e.bodyweight})[0].id');
+ bd.querySelector(`[data-ex="${second}"] .ex-confirm`).click();
+ assert.equal(host.firstElementChild,nf,'Same element keeps rolling');
+ assert.equal(JSON.stringify(nf.calls[1]),'[2,true]','Next change rolls');
+ b.dom.window.close();
  console.log('PASS: update notice, navigation fallback, bottom sheets with grip and drag-to-close, haptics, segment animation');
 })().then(()=>process.exit(0),e=>{console.error(e);process.exit(1);});

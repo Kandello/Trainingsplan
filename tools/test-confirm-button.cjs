@@ -81,6 +81,25 @@ const pull='tb-pullups';
  e.w.document.querySelector('#confirm-yes').click();
  await wait(50);
  assert.equal(e.get(`sessions.filter(function(s){return s.date===todayISO()})[0].entries['${exercise}'].t`),'up');
- [a,b,c,d,e].forEach(x=>x.dom.window.close());
+ // Übernommener Vorschlag: der Check entfernt auto/sug, nach dem Zurücknehmen wird nachgefragt statt still verworfen.
+ const f=await run({local:[record]});f.get('showTab("total")');
+ f.w.document.getElementById('prefill-total').click();
+ assert.equal(f.get(`drafts['${exercise}'].auto`),true);
+ q(f,exercise,'.ex-confirm').click();
+ assert.equal(logged(f,exercise),true);
+ assert.equal(f.get(`drafts['${exercise}'].auto`),undefined,'Check clears auto');
+ assert.equal(f.get(`drafts['${exercise}'].sug`),undefined,'Check clears sug');
+ q(f,exercise,'.ex-confirm').click();
+ assert.equal(logged(f,exercise),false);
+ assert.ok(f.get(`openEntriesOf(dayById("total")).map(function(e){return e.id})`).includes(exercise),'Unchecked card counts as open, not dropped');
+
+ // Korrektur an einem eingeloggten Gewicht bleibt eingeloggt (Feld leeren, neu tippen).
+ type(f,secondExercise,'60');q(f,secondExercise,'.ex-confirm').click();assert.equal(logged(f,secondExercise),true);
+ type(f,secondExercise,'');assert.equal(logged(f,secondExercise),false,'Empty field shows unlogged');
+ type(f,secondExercise,'62,5');
+ assert.equal(logged(f,secondExercise),true,'Correction stays logged');
+ assert.equal(f.get(`drafts['${secondExercise}'].w`),'62,5');
+
+ [a,b,c,d,e,f].forEach(x=>x.dom.window.close());
  console.log('PASS: check button logs, trend only selects, legacy drafts stay logged');
 })().catch(e=>{console.error(e);process.exitCode=1;});

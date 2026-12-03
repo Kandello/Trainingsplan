@@ -41,9 +41,11 @@ gewählt, fragt „Einheit speichern“ nach, statt sie zu verwerfen.
 
 Trainingsansicht: Unter dem Übungsnamen stehen Sätze × Wiederholungen (ein
 Knopf für beides) und der Vorschlag fürs heutige Training (letztes Gewicht ±
-letzte Steigerung, je nach Tendenz; sonst 2,5 kg). Eine Übung ist eingeloggt,
-sobald Gewicht und Tendenz gesetzt sind (Körpergewicht: Tendenz genügt); der
-grüne Haken zeigt das nur an. Eingeloggte Karten klappen auf eine Zeile zusammen.
+letzte Steigerung, je nach Tendenz; sonst 2,5 kg). ▼ ● ▲ wählt nur die Tendenz;
+eingeloggt wird erst mit dem runden Haken rechts (ohne Tendenz gilt „Halten“,
+ein leeres Feld übernimmt den Vorschlag; Körpergewicht: kein Gewicht nötig).
+Nochmal auf den Haken nimmt das Einloggen zurück. Eingeloggte Karten klappen auf
+eine Zeile zusammen.
 Im Training gibt es weder Kopf- noch Tableiste; die Speicherleiste steht am Ende
 der Liste (Übersicht, rotes ✕ mit 5 s „Rückgängig“, Speichern). Unvollständige
 Übungen fragt „Einheit speichern“ nach (fehlende Tendenz = „Halten“);

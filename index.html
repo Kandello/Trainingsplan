@@ -2122,6 +2122,14 @@ function rollNumber(host, value, opts){
     nf.update(value);
   } catch(e){ host.textContent = String(value); }
 }
+/* number-flow.js lädt verzögert: Zähler, die vorher als Text entstanden sind,
+   still auf die Komponente umstellen, damit schon die nächste Änderung rollt. */
+if(window.customElements && customElements.whenDefined) customElements.whenDefined("number-flow").then(function(){
+  document.querySelectorAll(".summary-n").forEach(function(host){
+    var v = parseInt(host.textContent, 10);
+    if(!host.firstElementChild && isFinite(v)) rollNumber(host, v);
+  });
+}, function(){});
 /** Kleine Federbewegung per Web Animations API; still ohne Unterstützung. */
 function pop(el, frames, ms){
   if(!el || !el.animate || reducedMotion()) return;
@@ -2928,7 +2936,6 @@ function buildExercise(ex, idx){
     var entry = drafts[ex.id] || (drafts[ex.id] = {});
     delete entry.auto; delete entry.sug; delete entry.only;
     entry.w = clean;
-    if(!clean && !ex.bodyweight) delete entry.ok;
     if(!clean && !entry.t) delete drafts[ex.id];
     saveDrafts();
     syncCheck();
@@ -3019,6 +3026,8 @@ function buildExercise(ex, idx){
           o.tabIndex = on ? 0 : -1;
         });
       }
+      /* Bestätigt ist kein übernommener Vorschlag mehr. */
+      delete entry.auto; delete entry.sug;
       entry.ok = true;
       confirmed();
     }
@@ -3092,6 +3101,8 @@ function wireReorderHandle(handle, card, ex){
 }
 
 function beginReorderDrag(handle, card, ex, pointerId, initialClientY){
+  /* Laufendes Klappen erst abschließen, sonst stimmen die gemessenen Plätze nicht. */
+  CardFold.settleAll();
   var day = DAY_OF_EX[ex.id];
   var list = card.parentElement;
   var siblings = Array.prototype.slice.call(list.children).filter(function(el){
@@ -3265,7 +3276,7 @@ function updateSaveBar(dayId){
     hint.textContent = (n || open)
       ? n + " von " + day.ex.filter(function(e){ return !e.empty; }).length + " Übungen eingeloggt."
         + (open ? " " + open + " unvollständig." : "")
-      : "Gewicht eintragen und Tendenz wählen.";
+      : "Gewicht eintragen, Tendenz wählen und mit dem Haken eintragen.";
   }
   if(pre){
     var hasAny = day.ex.some(function(e){ return lastWeight(e.id) != null; });
@@ -4514,7 +4525,6 @@ function findByName(name){
   return null;
 }
 
-/** Ersetzt die Übung im Slot. Gibt bei Problemen eine Meldung zurück, sonst null. */
 /** Prüft den Tausch ohne Nebenwirkung; liefert die Fehlermeldung oder null. */
 function swapError(dayId, oldId, rawName){
   var name = String(rawName || "").trim().replace(/\s+/g, " ");
@@ -4537,6 +4547,7 @@ function swapError(dayId, oldId, rawName){
   return null;
 }
 
+/** Ersetzt die Übung im Slot. Gibt bei Problemen eine Meldung zurück, sonst null. */
 function swapExercise(dayId, oldId, rawName){
   CardFold.settleAll();
   var err = swapError(dayId, oldId, rawName);
