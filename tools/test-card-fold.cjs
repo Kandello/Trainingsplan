@@ -130,6 +130,33 @@ function helpers(){
   assert.deepEqual(settle.left,[]);assert.deepEqual(settle.afterRebuild,[]);assert.equal(settle.running,0);
   await page.evaluate(()=>T.idle());
 
+  // 4b) Gewichts-Pill bei eingetipptem, nicht eingeloggtem Gewicht: nur zugeklappt sichtbar → blendet ein/aus statt zu springen.
+  const pill=await page.evaluate(async()=>{
+   const card=T.card(3),sum=card.querySelector('.ex-sum'),input=card.querySelector('.wfield input');
+   input.value='30';input.dispatchEvent(new Event('input',{bubbles:true}));
+   const fades=()=>sum.getAnimations().some(a=>a.effect.getKeyframes().some(k=>'opacity' in k));
+   const r={hiddenOpen:sum.hidden,h0:card.offsetHeight};
+   T.tap(card);
+   r.h1=card.offsetHeight;r.foldFades=fades();r.foldOpacity=+getComputedStyle(sum).opacity;
+   await T.idle();
+   r.collapsed=card.classList.contains('is-collapsed');r.shownCollapsed=!sum.hidden&&getComputedStyle(sum).display!=='none';r.styleAfterFold=sum.getAttribute('style');
+   T.tap(card);
+   r.openFades=fades();r.openDisplay=getComputedStyle(sum).display;r.openOpacity=+getComputedStyle(sum).opacity;
+   await T.idle();
+   r.hiddenAfterOpen=sum.hidden;r.displayAfterOpen=getComputedStyle(sum).display;r.styleAfterOpen=sum.getAttribute('style');r.left=T.leftovers();
+   input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
+   return r;
+  });
+  assert.equal(pill.hiddenOpen,true,'pill hidden while open and unlogged');
+  assert.equal(pill.h1,pill.h0,'card height does not jump on the first frame');
+  assert.equal(pill.foldFades,true,'pill fades in while folding');
+  assert.ok(pill.foldOpacity<0.5,'pill not at full opacity in the open head ('+pill.foldOpacity+')');
+  assert.equal(pill.collapsed,true);assert.equal(pill.shownCollapsed,true,'pill visible when collapsed');assert.equal(pill.styleAfterFold,null,'no inline style after folding');
+  assert.equal(pill.openFades,true,'pill fades out while opening');
+  assert.notEqual(pill.openDisplay,'none','pill does not vanish at once');assert.ok(pill.openOpacity>0.5,'pill starts opaque when opening ('+pill.openOpacity+')');
+  assert.equal(pill.hiddenAfterOpen,true);assert.equal(pill.displayAfterOpen,'none');assert.equal(pill.styleAfterOpen,null,'no inline style after opening');assert.deepEqual(pill.left,[]);
+  await page.evaluate(()=>T.idle());
+
   // 5) Nach dem Einloggen: Goldrahmen 1 s, dann Zuklappen 0,6 s über dieselbe Technik.
   const gold=await page.evaluate(async()=>{
    const card=T.card(2),input=card.querySelector('.wfield input');

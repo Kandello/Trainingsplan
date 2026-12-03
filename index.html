@@ -2551,7 +2551,9 @@ var CardFold = (function(){
     return out;
   }
   function settleAll(){ running.slice().forEach(function(r){ r.settle(); }); }
-  function run(card, collapse, ms, easing, done){
+  /* done: nach dem Ende; between: stellt den Kopf auf den Zielzustand um,
+     zwischen den beiden Messungen (z. B. Gewichts-Pill ein- oder ausblenden). */
+  function run(card, collapse, ms, easing, done, between){
     settleAll();
     var inner = card.querySelector(".ex-more-in"), more = card.querySelector(".ex-more");
     var opts = { duration:ms, easing:easing, fill:"forwards" };
@@ -2562,6 +2564,7 @@ var CardFold = (function(){
     }
 
     var h0 = card.offsetHeight, s0 = headSpots(card);
+    if(between) between();
     card.classList.toggle("is-collapsed", collapse);
     var h1 = card.offsetHeight, s1 = headSpots(card);
     var d = Math.abs(h1 - h0);
@@ -2816,12 +2819,15 @@ function buildExercise(ex, idx){
   var fold = null;
   function canFold(){ return !reducedMotion() && !!card.animate && !!card.offsetParent; }
   function shownCollapsed(){ return fold && fold.live ? fold.collapse : card.classList.contains("is-collapsed"); }
-  function applyCollapse(collapsed){
-    if(collapsed === shownCollapsed()) return;
+  /* head: stellt die Kopf-Elemente (Gewichts-Pill) auf den neuen Zustand um.
+     Beim Klappen erst nach der ersten Messung, damit nur einseitig Sichtbares
+     ein- bzw. ausblendet statt zu springen. */
+  function applyCollapse(collapsed, head){
+    if(collapsed === shownCollapsed()){ head(); return; }
     /* Antippen während des Klappens: sauber in den neuen Zustand springen. */
-    if(fold && fold.live){ CardFold.settleAll(); card.classList.toggle("is-collapsed", collapsed); return; }
-    if(canFold()) fold = CardFold.run(card, collapsed, 480, EASE_GLIDE);
-    else card.classList.toggle("is-collapsed", collapsed);
+    if(fold && fold.live){ CardFold.settleAll(); head(); card.classList.toggle("is-collapsed", collapsed); return; }
+    if(canFold()) fold = CardFold.run(card, collapsed, 480, EASE_GLIDE, null, head);
+    else { head(); card.classList.toggle("is-collapsed", collapsed); }
   }
   function syncCollapse(){
     var done = draftState() === "done";
@@ -2841,10 +2847,11 @@ function buildExercise(ex, idx){
     if(done && wasDone === false){ pop(doneSum, [{ transform:"scale(.6)", opacity:0 }, { transform:"none", opacity:1 }]); pop(check, [{ transform:"scale(.5)" }, { transform:"none" }]); buzz(12); }
     wasDone = done;
     card.classList.toggle("is-done", done);
-    doneSum.hidden = !(done || (collapsed && parseKg(cur.w) != null));
+    var hideSum = !(done || (collapsed && parseKg(cur.w) != null));
+    function head(){ doneSum.hidden = hideSum; }
     doneSum.setAttribute("aria-expanded", collapsed ? "false" : "true");
     doneSum.setAttribute("aria-label", ex.n + ": " + doneSum.textContent + (collapsed ? " — aufklappen" : " — zuklappen"));
-    if(!celebrating) applyCollapse(collapsed);
+    if(celebrating) head(); else applyCollapse(collapsed, head);
     more.inert = collapsed || phase === "closing";
   }
   function toggleOpen(){
