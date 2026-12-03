@@ -245,9 +245,11 @@ function helpers(){
      const card=T.card(i),name=card.querySelector('.ex-name'),input=card.querySelector('.wfield input');
      const fs=()=>parseFloat(getComputedStyle(name).fontSize),hgt=()=>Math.round(name.getBoundingClientRect().height*10)/10;
      card.scrollIntoView({block:'center'});await frame();
-     input.value='47,5';input.dispatchEvent(new Event('input',{bubbles:true}));
+     /* Gewicht Zeichen für Zeichen tippen: die Schrift des Namens bleibt gleich. */
+     const typed=[fs()];
+     for(const v of ['4','47','47,','47,5']){input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));await frame();typed.push(fs());}
      card.querySelector('.ex-confirm').click();
-     const r={openFs:fs(),openH:hgt(),sizes:new Set(),foldH:[]};
+     const r={typed,openFs:fs(),openH:hgt(),sizes:new Set(),foldH:[]};
      /* Zuklappen nach dem Goldrahmen: jedes Bild mitschreiben. */
      while(!card.classList.contains('is-collapsed')){r.sizes.add(fs());if(card.classList.contains('is-closing'))r.foldH.push(hgt());await frame();}
      await T.idle();r.sizes.add(fs());
@@ -271,6 +273,8 @@ function helpers(){
     assert.ok(r.shutH<=r.lineH+1,tag+': collapsed name on one line');
     assert.equal(r.order,true,tag+': badge, name, reps, pill and swap do not overlap');
     assert.deepEqual(r.sizes,[r.fs],tag+': same font size while open, folding and collapsed');
+    assert.ok(r.typed.every(v=>v===r.fs),tag+': font size unchanged while typing the weight ('+r.typed.join(', ')+')');
+    assert.ok(r.foldH.length>0,tag+': fold frames were sampled');
     assert.ok(r.foldH.every(v=>Math.abs(v-r.openH)<1),tag+': name keeps its open height while folding ('+r.foldH.join(',')+' vs '+r.openH+')');
     assert.equal(r.firstOpenFs,r.fs);assert.equal(r.endOpenFs,r.fs);
     assert.ok(Math.abs(r.firstOpenH-r.endOpenH)<1,tag+': name does not jump when opening ('+r.firstOpenH+' → '+r.endOpenH+')');
