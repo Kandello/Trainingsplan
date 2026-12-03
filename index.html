@@ -811,7 +811,8 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex-sum{color:var(--good-text);border-color:color-mix(in srgb,var(--good) 50%,transparent);background:color-mix(in srgb,var(--good) 10%,var(--surface-1))}
 .ex-sum.up{color:var(--good-text)}
 .ex.is-done .suggest{display:none}
-.ex-more{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+/* Kein Übergang mehr: das Klappen läuft über CardFold (Beschneiden + Verschieben). */
+.ex-more{display:grid;grid-template-rows:1fr}
 .ex-more-in{min-height:0;overflow:hidden}
 .ex.is-collapsed .ex-more{grid-template-rows:0fr;opacity:0}
 /* Offene Karte: dünne Trennlinie unter der Kopfleiste. Liegt im
@@ -821,7 +822,6 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex.is-collapsed{padding-top:9px;padding-bottom:9px;cursor:pointer}
 .ex.is-done{border-color:color-mix(in srgb,var(--good) 35%,var(--border))}
 .ex.is-done .idx-dot{background:var(--good);color:#fff}
-@media (prefers-reduced-motion:reduce){.ex-more{transition:none}}
 /* Eintrag bestätigt: 1 s läuft ein goldener Rahmen einmal um die Karte, danach klappt sie in 0,6 s zu. */
 .ex{position:relative}
 .ex-gold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;z-index:1}
@@ -831,10 +831,10 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 .ex.is-celebrating .ex-gold{opacity:1}
 .ex.is-celebrating .ex-gold rect{animation:gold-run 1s cubic-bezier(.45,.05,.3,1) forwards}
 @keyframes gold-run{to{stroke-dashoffset:0}}
-.ex.is-closing{padding-top:9px;padding-bottom:9px;transition:padding .6s var(--ease-soft)}
-.ex.is-closing .ex-more{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s var(--ease-soft),opacity .3s ease}
-.ex.is-closing .rest-btn:not(.is-running),.ex.is-closing .ex-head .studio-icon{opacity:0;transition:opacity .2s ease}
 .ex.is-closing .ex-gold{opacity:0;transition:opacity .45s .15s ease}
+/* Eigene Ebenen für die Karten, damit das Verschieben nicht neu zeichnet. */
+.ex-list > .ex{will-change:transform}
+.ex-list .ex .ex-head{will-change:auto}
 :root{--ease-soft:cubic-bezier(.65,0,.35,1);--ease-calm:cubic-bezier(.22,1,.36,1)}
 
 .save-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:15;margin-top:18px;padding:6px;border:1px solid #ffffff80;border-radius:20px;background:#f0f5f9e8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px #06162840}
@@ -2521,6 +2521,135 @@ function buildEmptyExerciseSlot(ex, idx){
   return card;
 }
 
+/* ============================================================
+   Auf- und Zuklappen der Übungskarten (Verfahren aus der Probe)
+   ------------------------------------------------------------
+   Das Layout wird nur am Anfang bzw. Ende umgestellt. Dazwischen
+   wird die Karte von unten beschnitten, alles darunter rückt per
+   Verschiebung nach, der Inhalt blendet aus bzw. ein und die
+   Kopf-Elemente gleiten an ihren neuen Platz.
+   ============================================================ */
+var EASE_GLIDE = "cubic-bezier(.32,.72,0,1)";
+var EASE_SOFT = "cubic-bezier(.65,0,.35,1)";
+var CardFold = (function(){
+  var running = [];
+  function clip(px){ return "inset(-40px 0 " + px + "px 0 round 16px)"; }
+  /* Lage der Kopf-Elemente relativ zur Karte (unabhängig vom Scrollen). */
+  function headSpots(card){
+    var m = new Map(), cr = card.getBoundingClientRect();
+    card.querySelectorAll(".ex-head > *").forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if(r.width || r.height) m.set(el, { x:r.left - cr.left, y:r.top - cr.top, display:getComputedStyle(el).display });
+    });
+    return m;
+  }
+  /* Alles, was unter der Karte liegt: die Karten darunter und was der Liste folgt. */
+  function below(card){
+    var out = [], el;
+    for(el = card.nextElementSibling; el; el = el.nextElementSibling) out.push(el);
+    if(card.parentNode) for(el = card.parentNode.nextElementSibling; el; el = el.nextElementSibling) out.push(el);
+    return out;
+  }
+  function settleAll(){ running.slice().forEach(function(r){ r.settle(); }); }
+  function run(card, collapse, ms, easing, done){
+    settleAll();
+    var inner = card.querySelector(".ex-more-in"), more = card.querySelector(".ex-more");
+    var opts = { duration:ms, easing:easing, fill:"forwards" };
+    var anims = [], pinned = [];
+    function fade(el, show, part, ease){
+      anims.push(el.animate(show ? [{ opacity:0 }, { opacity:1 }] : [{ opacity:1 }, { opacity:0 }],
+        { duration:ms * part, easing:ease || "ease", fill:"forwards" }));
+    }
+
+    var h0 = card.offsetHeight, s0 = headSpots(card);
+    card.classList.toggle("is-collapsed", collapse);
+    var h1 = card.offsetHeight, s1 = headSpots(card);
+    var d = Math.abs(h1 - h0);
+    if(collapse) card.classList.remove("is-collapsed"); /* nur zum Messen umgeschaltet */
+
+    /* Kopf-Elemente: offen = Lage A, zu = Lage B. */
+    var open = collapse ? s0 : s1, shut = collapse ? s1 : s0;
+    open.forEach(function(a, el){
+      var b = shut.get(el);
+      if(b){
+        var dx = b.x - a.x, dy = b.y - a.y;
+        if(!dx && !dy) return;
+        var moved = "translate(" + dx + "px, " + dy + "px)";
+        anims.push(el.animate(collapse ? [{ transform:"none" }, { transform:moved }] : [{ transform:moved }, { transform:"none" }], opts));
+      } else {
+        /* Nur offen sichtbar (Pausenuhr, Info): aus- bzw. einblenden. */
+        fade(el, !collapse, 0.5);
+      }
+    });
+    /* Nur zugeklappt sichtbar (Wiederholungen im Kopf): stehen während der
+       Bewegung schon bzw. noch an ihrem Platz und blenden ein bzw. aus. */
+    shut.forEach(function(b, el){
+      if(open.has(el)) return;
+      var s = el.style;
+      s.position = "absolute"; s.margin = "0"; s.display = b.display;
+      s.left = (b.x - card.clientLeft) + "px"; s.top = (b.y - card.clientTop) + "px";
+      pinned.push(el);
+      fade(el, collapse, 0.5);
+    });
+
+    if(!collapse){
+      if(more) more.inert = false;
+      anims.unshift(card.animate([{ clipPath:clip(d) }, { clipPath:clip(0) }], opts));
+      below(card).forEach(function(el){ anims.push(el.animate([{ transform:"translateY(" + (-d) + "px)" }, { transform:"none" }], opts)); });
+      if(inner) anims.push(inner.animate([{ opacity:0, transform:"translateY(-10px)" }, { opacity:1, transform:"none" }], { duration:ms * 0.9, easing:easing, fill:"forwards" }));
+    } else {
+      if(more) more.inert = true;
+      anims.unshift(card.animate([{ clipPath:clip(0) }, { clipPath:clip(d) }], opts));
+      below(card).forEach(function(el){ anims.push(el.animate([{ transform:"none" }, { transform:"translateY(" + (-d) + "px)" }], opts)); });
+      /* Inhalt bleibt länger sichtbar und blendet gleichmäßig aus. */
+      if(inner) anims.push(inner.animate([{ opacity:1, transform:"none" }, { opacity:0, transform:"translateY(-6px)" }], { duration:ms * 0.8, easing:"cubic-bezier(.4,0,.6,1)", fill:"forwards" }));
+    }
+
+    var r = {
+      collapse: collapse,
+      live: true,
+      /* Sofort in den Endzustand: Klasse setzen, alle Bewegungen und Hilfsstile weg. */
+      settle: function(){
+        if(!r.live) return;
+        r.live = false;
+        var i = running.indexOf(r);
+        if(i >= 0) running.splice(i, 1);
+        if(collapse) card.classList.add("is-collapsed");
+        anims.forEach(function(a){ a.cancel(); });
+        pinned.forEach(function(el){ ["position", "margin", "display", "left", "top"].forEach(function(p){ el.style.removeProperty(p); }); if(!el.getAttribute("style")) el.removeAttribute("style"); });
+        if(done) done();
+      }
+    };
+    running.push(r);
+    anims[0].onfinish = function(){ r.settle(); };
+    return r;
+  }
+  /* Vorwärmen: beide Zustände einmal berechnen und dieselben Bewegungsarten
+     unsichtbar abspielen, damit das erste echte Antippen nicht stockt.
+     Nur auf sichtbaren Seiten sinnvoll. */
+  function warmUp(list){
+    if(!list || !list.isConnected || !list.offsetParent) return false;
+    /* Läuft schon ein echtes Klappen, ist Vorwärmen überflüssig und würde stören. */
+    if(!Element.prototype.animate || reducedMotion() || running.length) return true;
+    var cards = list.querySelectorAll(".ex");
+    cards.forEach(function(c){
+      var was = c.classList.contains("is-collapsed");
+      c.classList.toggle("is-collapsed", !was); void c.offsetHeight; c.classList.toggle("is-collapsed", was);
+    });
+    void list.offsetHeight;
+    var o = { duration:120, easing:"linear" };
+    cards.forEach(function(c){
+      c.animate([{ clipPath:clip(0) }, { clipPath:clip(0.5) }], o);
+      c.animate([{ transform:"translateY(0)" }, { transform:"translateY(.01px)" }], o);
+      var inner = c.querySelector(".ex-more-in");
+      if(inner) inner.animate([{ opacity:1 }, { opacity:0.999 }], o);
+      c.querySelectorAll(".ex-head > *").forEach(function(el){ el.animate([{ transform:"none" }, { transform:"translate(.01px,0)" }], o); });
+    });
+    return true;
+  }
+  return { run:run, settleAll:settleAll, warmUp:warmUp };
+})();
+
 function buildExercise(ex, idx){
   if(ex.empty) return buildEmptyExerciseSlot(ex, idx);
   var d = drafts[ex.id] || {};
@@ -2669,13 +2798,30 @@ function buildExercise(ex, idx){
     void card.offsetWidth;
     phase = "gold"; card.classList.add("is-celebrating");
     phaseTimer = setTimeout(function(){
+      phaseTimer = null;
       phase = "closing"; more.inert = true; card.classList.add("is-closing");
-      phaseTimer = setTimeout(function(){
+      function closed(){
+        if(phase !== "closing") return;
+        if(phaseTimer) clearTimeout(phaseTimer);
         phaseTimer = null; phase = null;
         syncCollapse();
         card.classList.remove("is-celebrating", "is-closing");
-      }, 600);
+      }
+      /* Zuklappen wie von Hand, nur ruhiger; ohne Animation nach 0,6 s direkt. */
+      if(canFold()) fold = CardFold.run(card, true, 600, EASE_SOFT, closed);
+      else phaseTimer = setTimeout(closed, 600);
     }, 1000);
+  }
+  /* Laufendes Klappen dieser Karte (oder null) und der gerade gezeigte Zustand. */
+  var fold = null;
+  function canFold(){ return !reducedMotion() && !!card.animate && !!card.offsetParent; }
+  function shownCollapsed(){ return fold && fold.live ? fold.collapse : card.classList.contains("is-collapsed"); }
+  function applyCollapse(collapsed){
+    if(collapsed === shownCollapsed()) return;
+    /* Antippen während des Klappens: sauber in den neuen Zustand springen. */
+    if(fold && fold.live){ CardFold.settleAll(); card.classList.toggle("is-collapsed", collapsed); return; }
+    if(canFold()) fold = CardFold.run(card, collapsed, 480, EASE_GLIDE);
+    else card.classList.toggle("is-collapsed", collapsed);
   }
   function syncCollapse(){
     var done = draftState() === "done";
@@ -2686,21 +2832,23 @@ function buildExercise(ex, idx){
     doneSum.textContent = (w != null ? (ex.bodyweight ? "+" : "") + fmtKg(w) + " kg" : "") + (info ? " " + info.gly : "");
     var collapsed = openCards[ex.id] === false || (done && openCards[ex.id] !== true);
     var autoCollapse = collapsed && done && openCards[ex.id] === undefined && !card.classList.contains("is-collapsed");
-    if(phase){ if(autoCollapse) collapsed = false; else stopCelebration(); }
-    else if(celebrate && autoCollapse && !reducedMotion() && card.isConnected){ startCelebration(); collapsed = false; }
+    /* Während des Goldrahmens bzw. des Zuklappens danach bestimmt die Feier den Zustand. */
+    var celebrating = false;
+    if(phase){ if(autoCollapse){ collapsed = false; celebrating = true; } else stopCelebration(); }
+    else if(celebrate && autoCollapse && !reducedMotion() && card.isConnected){ startCelebration(); collapsed = false; celebrating = true; }
     celebrate = false;
     doneSum.className = "ex-sum " + (cur.t || "none") + (done ? "" : " is-sug");
     if(done && wasDone === false){ pop(doneSum, [{ transform:"scale(.6)", opacity:0 }, { transform:"none", opacity:1 }]); pop(check, [{ transform:"scale(.5)" }, { transform:"none" }]); buzz(12); }
     wasDone = done;
     card.classList.toggle("is-done", done);
-    card.classList.toggle("is-collapsed", collapsed);
     doneSum.hidden = !(done || (collapsed && parseKg(cur.w) != null));
     doneSum.setAttribute("aria-expanded", collapsed ? "false" : "true");
     doneSum.setAttribute("aria-label", ex.n + ": " + doneSum.textContent + (collapsed ? " — aufklappen" : " — zuklappen"));
+    if(!celebrating) applyCollapse(collapsed);
     more.inert = collapsed || phase === "closing";
   }
   function toggleOpen(){
-    openCards[ex.id] = card.classList.contains("is-collapsed");
+    openCards[ex.id] = shownCollapsed();
     syncCollapse();
   }
   /* Bestätigt (Haken oder Gewicht + Tendenz) → Karte klappt zu. */
@@ -3372,6 +3520,7 @@ function commitDay(day, date, entries, count){
 
   var view = document.querySelector('.view[data-view="' + day.id + '"]');
   if(view){
+    CardFold.settleAll();
     day.ex.forEach(function(e){
       if(e.empty) return;
       var card = view.querySelector('.ex[data-ex="' + CSS.escape(e.id) + '"]');
@@ -4243,6 +4392,7 @@ function findByName(name){
 
 /** Ersetzt die Übung im Slot. Gibt bei Problemen eine Meldung zurück, sonst null. */
 function swapExercise(dayId, oldId, rawName){
+  CardFold.settleAll();
   var name = String(rawName || "").trim().replace(/\s+/g, " ");
   if(!name) return "Bitte einen Namen für die neue Übung eingeben.";
   if(name.length > 40) return "Der Name ist zu lang (maximal 40 Zeichen).";
@@ -5786,6 +5936,17 @@ function showTab(id,options){
   ui.tab = id;if(DAYS.some(function(d){return d.id===id;}))ui.lastTrainingTab=id;saveUi();
   if(options.history!==false)updateNavigation(id);
   if(id === "progress" && progressKey() !== renderedProgress){ renderProgress(); renderLog(); renderedProgress = progressKey(); }
+  if(dayById(id)) warmFold(id);
+}
+/* Klappen vorwärmen, wenn ein Trainingstag zum ersten Mal sichtbar ist (unsichtbar bringt es nichts). Einmal je Liste. */
+var warmedLists = new WeakSet();
+function warmFold(id){
+  var list = document.querySelector('.view[data-view="' + CSS.escape(id) + '"] .ex-list');
+  if(!list || warmedLists.has(list)) return;
+  warmedLists.add(list);
+  function warm(){ if(ui.tab !== id || !CardFold.warmUp(list)) warmedLists.delete(list); }
+  if(window.requestIdleCallback) window.requestIdleCallback(warm, { timeout:600 });
+  else setTimeout(warm, 200);
 }
 /* Fortschritt nur neu zeichnen, wenn Daten, Auswahl, Breite, Farben oder Konto anders sind:
    spart beim Bereichswechsel den teuersten Aufbau und damit das Stocken am Anfang. */
@@ -5970,6 +6131,7 @@ function refreshOverview(){
 }
 
 function rebuildAll(){
+  CardFold.settleAll();
   var main = document.getElementById("main");
   while(main.firstChild) main.removeChild(main.firstChild);
   if(PLANS.length)main.appendChild(buildOverviewView());
