@@ -3560,6 +3560,9 @@ function saveConfirmed(day){
 }
 
 function commitDay(day, date, entries, count){
+  /* Funken zuerst: das Zurücksetzen der Karten verschiebt den Knopf. */
+  var saveBtn = document.getElementById("save-" + day.id);
+  if(saveBtn && window.Glitter && !reducedMotion()) Glitter.sparks(saveBtn);
   var existing = null;
   for(var i=0;i<sessions.length;i++){
     if(sessions[i].dayId === day.id && sessions[i].date === date){ existing = sessions[i]; break; }
@@ -3614,8 +3617,6 @@ function commitDay(day, date, entries, count){
   updateSaveBar(day.id);
   renderProgress();
   buzz(20);
-  var saveBtn = document.getElementById("save-" + day.id);
-  if(saveBtn && window.Glitter && !reducedMotion()) Glitter.sparks(saveBtn);
   showSaveWindow({
     date: date, kg: totalMovedKg(entries), count: count,
     total: day.ex.filter(function(e){ return !e.empty; }).length
