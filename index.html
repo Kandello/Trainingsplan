@@ -2236,7 +2236,9 @@ function wireMenu(){
    wächst eine schmale Linie von oben Mitte im Uhrzeigersinn am Bildschirm-
    rand entlang; ist das Rechteck geschlossen, folgen ein leiser Ton und
    1 s Vibration. Zeitbasis ist der Endzeitpunkt (ui.restTimer), damit
-   Sperren, App-Wechsel und Neuladen nichts verschieben.
+   Sperren, App-Wechsel und Neuladen nichts verschieben. In der Android-Hülle
+   stellt Start einen Systemwecker (RestAlarm), der Ton und Vibration selbst
+   abspielt; die Seite gibt dort kein eigenes Signal.
    ============================================================ */
 const REST_PRESETS = [90, 120, 150, 180];
 const REST_MIN = 15, REST_MAX = 600;
@@ -2264,6 +2266,14 @@ var NativeShell = (function(){
 
 var RestTimer = (function(){
   var tickId = null, overlay = null, audio = null, sheetEx = null, sheetValue = 90;
+  var REST_ALARM_ID = 1;
+
+  /* ---- Wecker der Android-Hülle ---- */
+  function alarmed(){ return NativeShell.active() && NativeShell.has("RestAlarm"); }
+  function alarm(method, options){
+    if(!alarmed()) return;
+    NativeShell.call("RestAlarm", method, options).catch(function(e){ console.warn("RestAlarm." + method, e); });
+  }
 
   function state(){ var t = ui.restTimer; return t && t.exId && t.endAt ? t : null; }
   function restOf(exId){ var e = POOL[exId]; return e && e.rest ? e.rest : null; }
@@ -2437,6 +2447,7 @@ var RestTimer = (function(){
     unlockAudio();
     ui.restTimer = { exId:exId, endAt:Date.now() + sec * 1000, total:sec };
     persist();
+    alarm("schedule", { id:REST_ALARM_ID, at:ui.restTimer.endAt });
     showLine(ui.restTimer);
     run();
     paintAll();
@@ -2444,6 +2455,7 @@ var RestTimer = (function(){
   }
   function stop(){
     ui.restTimer = null; persist();
+    alarm("cancel", { id:REST_ALARM_ID });
     clearInterval(tickId); tickId = null;
     hideLine(false);
     paintAll();
@@ -2453,7 +2465,7 @@ var RestTimer = (function(){
     ui.restTimer = null; persist();
     clearInterval(tickId); tickId = null;
     hideLine(true);
-    signal();
+    if(!alarmed()) signal();
     paintAll();
     WakeLock.update();
   }
@@ -2473,6 +2485,7 @@ var RestTimer = (function(){
       if(Date.now() - t.endAt < 10 * 60 * 1000) finish(); else stop();
       return;
     }
+    alarm("schedule", { id:REST_ALARM_ID, at:t.endAt });
     showLine(t); run(); paintAll();
   }
   return { button:button, start:start, stop:stop, tick:tick, resume:resume, wire:wire, openSheet:openSheet,
