@@ -1,12 +1,15 @@
 package de.kandello.minmax;
 
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+
+    private EdgeBackSwipe edgeBack;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,5 +33,22 @@ public class MainActivity extends BridgeActivity {
                 setEnabled(true);
             }
         });
+        // Wischen vom linken Rand = Zurück, auch bei Drei-Knopf-Navigation.
+        // Nur wenn die Seite einen Schritt zurück kann; schließt nie die App.
+        edgeBack = new EdgeBackSwipe(getWindow().getDecorView(), new EdgeBackSwipe.Back() {
+            @Override public boolean canGoBack() {
+                WebView wv = bridge != null ? bridge.getWebView() : null;
+                return wv != null && wv.canGoBack();
+            }
+            @Override public void goBack() {
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (edgeBack != null && edgeBack.onTouch(ev, e -> super.dispatchTouchEvent(e))) return true;
+        return super.dispatchTouchEvent(ev);
     }
 }
