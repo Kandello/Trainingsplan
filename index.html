@@ -2242,6 +2242,26 @@ const REST_PRESETS = [90, 120, 150, 180];
 const REST_MIN = 15, REST_MAX = 600;
 function fmtRest(sec){ sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
 
+/* Brücke zur Android-Hülle (MinMax-App). Capacitor fügt window.Capacitor nur
+   dort ein; im Browser und am PC ist active() false und nichts ändert sich. */
+var NativeShell = (function(){
+  function cap(){ return window.Capacitor; }
+  function active(){
+    var c = cap();
+    return !!(c && typeof c.getPlatform === "function" && c.getPlatform() === "android" && typeof c.nativePromise === "function");
+  }
+  function has(plugin){
+    var c = cap();
+    return !!(active() && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(function(p){ return p && p.name === plugin; }));
+  }
+  function call(plugin, method, options){
+    if(!active()) return Promise.reject(new Error("no-shell"));
+    try{ return Promise.resolve(cap().nativePromise(plugin, method, options || {})); }
+    catch(e){ return Promise.reject(e); }
+  }
+  return { active:active, has:has, call:call };
+})();
+
 var RestTimer = (function(){
   var tickId = null, overlay = null, audio = null, sheetEx = null, sheetValue = 90;
 
