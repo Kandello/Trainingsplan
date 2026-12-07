@@ -3377,8 +3377,9 @@ function confirmedEntry(exId){
   if(!isLogged(exId)) return null;
   var d = drafts[exId];
   var w = parseKg(d.w);
-  /* Bodyweight-Übungen: ein leeres Feld heisst "nur Körpergewicht" — 0. */
-  if(w == null && POOL[exId].bodyweight) w = 0;
+  /* Bodyweight-Übungen: ein leeres Feld heisst "nur Körpergewicht" — 0.
+     Sonst gilt ohne Gewicht das Gewicht vom Training davor. */
+  if(w == null) w = POOL[exId].bodyweight ? 0 : lastWeight(exId);
   return { w:w, t:d.t };
 }
 
@@ -3397,6 +3398,13 @@ function openEntriesOf(day){
   });
 }
 function countOpen(day){ return openEntriesOf(day).length; }
+/** Übernommene Vorschläge (blau) mit Gewicht, aber ohne Haken. */
+function pendingSuggestionsOf(day){
+  return day.ex.filter(function(e){
+    var d = drafts[e.id];
+    return !e.empty && d && d.auto && parseKg(d.w) != null && !isLogged(e.id);
+  });
+}
 
 function updateSaveBar(dayId){
   var day = DAYS.filter(function(d){ return d.id === dayId; })[0];
@@ -3410,7 +3418,7 @@ function updateSaveBar(dayId){
   var discard = document.getElementById("discard-" + dayId);
   if(discard) discard.disabled = !hasTrainingInput(dayId);
   var open = countOpen(day);
-  btn.disabled = n === 0 && open === 0;
+  btn.disabled = n === 0 && open === 0 && pendingSuggestionsOf(day).length === 0;
   btn.textContent = n === 0 ? "Einheit speichern" : "Einheit speichern (" + n + ")";
   if(hint){
     hint.textContent = (n || open)
@@ -3482,7 +3490,13 @@ function openDayHistory(day){
       list.forEach(function(s){
         var e = s.entries[id], info = e && TRENDS.find(function(t){ return t.t === e.t; });
         var td = h("td");
-        if(e){ td.appendChild(document.createTextNode(((POOL[id] || {}).bodyweight ? "+" : "") + fmtKg(e.w))); if(info) td.appendChild(h("span", { class:"dh-t " + e.t, text:info.gly })); }
+        /* Alte Einträge ohne Gewicht: Gewicht vom Training davor statt 0. */
+        var w = e ? e.w : null;
+        if(e && typeof w !== "number"){
+          var before = historyOf(id).filter(function(x){ return x.date < s.date; });
+          w = (POOL[id] || {}).bodyweight ? 0 : before.length ? before[before.length - 1].w : null;
+        }
+        if(e){ td.appendChild(document.createTextNode(((POOL[id] || {}).bodyweight ? "+" : "") + (w == null ? "–" : fmtKg(w)))); if(info) td.appendChild(h("span", { class:"dh-t " + e.t, text:info.gly })); }
         tr.appendChild(td);
       });
       tb.appendChild(tr);
@@ -3648,7 +3662,37 @@ function oddText(e, d){
   var info = TRENDS.find(function(t){ return t.t === d.t; });
   return info ? info.gly + " " + info.label : "\u25CF Halten";
 }
+/** Speichern: zuerst nach nicht abgehakten Vorschlägen fragen, damit sie
+    nicht stumm wegfallen (z. B. „Halten“ ohne Änderung). */
 function saveDay(day){
+  var pending = pendingSuggestionsOf(day);
+  if(!pending.length){ saveDayChecked(day); return; }
+  var list = h("ul", { class:"odd-list" });
+  pending.forEach(function(e){
+    list.appendChild(h("li", { class:"odd" }, [
+      h("span", { class:"odd-name", text:e.n }),
+      h("span", { class:"odd-pct", text:drafts[e.id].w + " kg" })
+    ]));
+  });
+  askConfirm({
+    title: pending.length === 1 ? "1 Übung nicht abgehakt" : pending.length + " Übungen nicht abgehakt",
+    lead: "Übernommene Gewichte mitspeichern? Ohne Tendenz gilt „Halten“.",
+    node: list,
+    okLabel: "Mitspeichern",
+    cancelLabel: "Zurück"
+  }).then(function(ok){
+    if(!ok) return;
+    pending.forEach(function(e){
+      var d = drafts[e.id];
+      if(!d.t) d.t = "hold";
+      delete d.auto; delete d.sug;
+      d.ok = true;
+    });
+    saveDrafts();
+    saveDayChecked(day);
+  });
+}
+function saveDayChecked(day){
   var open = openEntriesOf(day);
   if(open.length){
     var list = h("ul", { class:"odd-list" });
