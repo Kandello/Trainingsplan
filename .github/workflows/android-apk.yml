@@ -26,6 +26,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Firebase-Datei vorhanden?
+        run: |
+          # Ohne sie stürzt die App beim Start ab (Anmelde-Baustein).
+          test -s android-app/android/app/google-services.json || { echo "android-app/android/app/google-services.json fehlt"; exit 1; }
+
       - name: Pakete und Capacitor
         working-directory: android-app
         run: |

@@ -81,6 +81,9 @@ const plain=o=>JSON.parse(JSON.stringify(o));
   const c=clock(a);const warn=a.w.console.warn;a.w.console.warn=()=>{};
   a.get(`setSpec('${exercise}',{rest:90})`);q(a,exercise).click();await a.settle();
   assert.equal(a.get('ui.restTimer.endAt'),c.now+90000,'Timer still runs after a bridge error');
+  const vib=[];a.w.navigator.vibrate=v=>{vib.push(v);return true;};
+  c.now+=90000;a.get('RestTimer.tick()');await a.settle();
+  assert.deepEqual(vib,[1000],'Without a native alarm the web signal is the fallback');
   a.w.console.warn=warn;a.dom.window.close();
  }
  console.log('PASS: rest timer (schedule on start, cancel, replace, no web signal in the shell, no late signal, reschedule after reload, fallback without plugin, bridge errors)');

@@ -2266,14 +2266,21 @@ var NativeShell = (function(){
 
 var RestTimer = (function(){
   var tickId = null, overlay = null, audio = null, sheetEx = null, sheetValue = 90;
-  var REST_ALARM_ID = 1;
+  var REST_ALARM_ID = 1, failedAt = null;
 
   /* ---- Wecker der Android-Hülle ---- */
   function alarmed(){ return NativeShell.active() && NativeShell.has("RestAlarm"); }
   function alarm(method, options){
     if(!alarmed()) return;
-    NativeShell.call("RestAlarm", method, options).catch(function(e){ console.warn("RestAlarm." + method, e); });
+    if(method === "schedule") failedAt = null;
+    NativeShell.call("RestAlarm", method, options).catch(function(e){
+      // Wecker nicht gesetzt: Die Seite signalisiert dann selbst (Rückfall).
+      if(method === "schedule") failedAt = options.at;
+      console.warn("RestAlarm." + method, e);
+    });
   }
+  /** Signalisiert der Wecker der Hülle dieses Pausenende? */
+  function nativeSignals(endAt){ return alarmed() && failedAt !== endAt; }
 
   function state(){ var t = ui.restTimer; return t && t.exId && t.endAt ? t : null; }
   function restOf(exId){ var e = POOL[exId]; return e && e.rest ? e.rest : null; }
@@ -2462,10 +2469,11 @@ var RestTimer = (function(){
     WakeLock.update();
   }
   function finish(){
+    var endAt = ui.restTimer && ui.restTimer.endAt;
     ui.restTimer = null; persist();
     clearInterval(tickId); tickId = null;
     hideLine(true);
-    if(!alarmed()) signal();
+    if(!nativeSignals(endAt)) signal();
     paintAll();
     WakeLock.update();
   }
