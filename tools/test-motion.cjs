@@ -21,7 +21,7 @@ const record={date:'2026-09-30',dayId:'total',entries:{[exercise]:{w:50,t:'hold'
  drag(160);assert.equal(spec.hasAttribute('open'),false,'Long drag closes');
  // Logging an exercise gives a short haptic tick; saving a longer one.
  const i=doc.querySelector(`[data-ex="${exercise}"] .wfield input`);i.value='52';i.dispatchEvent(new a.w.Event('input',{bubbles:true}));
- doc.querySelector(`[data-ex="${exercise}"] .seg button[data-t="up"]`).click();doc.querySelector(`[data-ex="${exercise}"] .ex-confirm`).click();
+ doc.querySelector(`[data-ex="${exercise}"] .seg button[data-t="up"]`).click();i.dispatchEvent(new a.w.Event('change',{bubbles:true}));
  assert.deepEqual(vib,[12]);
  assert.ok(doc.querySelector('#summary-progress-total .summary-segment.is-new'),'The newly filled segment animates');
  const sum=doc.getElementById('summary-title-total');
@@ -39,7 +39,7 @@ const record={date:'2026-09-30',dayId:'total',entries:{[exercise]:{w:50,t:'hold'
  const b=await run({local:[record]});const bd=b.w.document;
  b.get('showTab("total")');
  const bi=bd.querySelector(`[data-ex="${exercise}"] .wfield input`);bi.value='52';bi.dispatchEvent(new b.w.Event('input',{bubbles:true}));
- bd.querySelector(`[data-ex="${exercise}"] .ex-confirm`).click();
+ bi.dispatchEvent(new b.w.Event('change',{bubbles:true}));
  const host=bd.querySelector('#summary-title-total .summary-n');
  assert.equal(host.textContent,'1');assert.equal(host.firstElementChild,null,'Plain text before number-flow is defined');
  b.get('customElements.define("number-flow",class extends HTMLElement{update(v){(this.calls=this.calls||[]).push([v,this.animated]);this.textContent=String(v);}})');
@@ -49,7 +49,7 @@ const record={date:'2026-09-30',dayId:'total',entries:{[exercise]:{w:50,t:'hold'
  assert.equal(JSON.stringify(nf.calls),'[[1,null]]','Upgrade shows the current value without animating');
  assert.equal(bd.getElementById('summary-title-total').textContent,'1 von 7 bestätigt');
  const second=b.get('DAYS.filter(function(d){return d.id==="total"})[0].ex.filter(function(e){return !e.empty&&e.bodyweight})[0].id');
- bd.querySelector(`[data-ex="${second}"] .ex-confirm`).click();
+ bd.querySelector(`[data-ex="${second}"] .seg button[data-t="hold"]`).click();
  assert.equal(host.firstElementChild,nf,'Same element keeps rolling');
  assert.equal(JSON.stringify(nf.calls[1]),'[2,true]','Next change rolls');
  b.dom.window.close();

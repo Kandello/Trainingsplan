@@ -14,7 +14,7 @@ const doc=a=>a.w.document;
  assert.equal(a.get(`totalMovedKg({})`),0);
 
  // Speichern: Fenster erscheint erst nach 350 ms.
- type(a,exercise,'50');q(a,exercise,'.ex-confirm').click();
+ type(a,exercise,'50');q(a,exercise,'.wfield input').dispatchEvent(new a.w.Event('change',{bubbles:true}));
  a.get('saveDay(DAYS.filter(function(d){return d.id==="total"})[0])');
  const win=doc(a).getElementById('save-window');
  assert.ok(win,'#save-window exists');
@@ -33,8 +33,8 @@ const doc=a=>a.w.document;
  assert.equal(win.classList.contains('on'),false,'Tap closes');
 
  // Körpergewicht: kein NaN.
- type(a,secondExercise,'40');q(a,secondExercise,'.ex-confirm').click();
- q(a,'tb-pullups','.ex-confirm').click();
+ type(a,secondExercise,'40');q(a,secondExercise,'.wfield input').dispatchEvent(new a.w.Event('change',{bubbles:true}));
+ q(a,'tb-pullups','.seg button[data-t="hold"]').click();
  a.get('saveDay(DAYS.filter(function(d){return d.id==="total"})[0])');
  await wait(450);
  const kg=win.querySelector('.save-kg').textContent;

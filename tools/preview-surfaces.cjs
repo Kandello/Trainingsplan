@@ -24,7 +24,7 @@ async function visit(browser,url,width,look,styled){
  try{
   await p.goto(url);await measure('overview',['.day-tile','.app-header button']);await box('.day-tile');assert.equal(await p.locator('.tabbar').isVisible(),false);
   await p.locator('[data-overview-day="total"]').click();await measure('training',['#panel-total .ex','#panel-total .wfield','#panel-total .spec-chip','#panel-total .btn-primary','.tabbar']);await box('#panel-total .ex');
-  if(styled){assert.equal(await p.locator('#panel-total .wfield').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');assert.equal(await p.locator('#panel-total .ex-confirm').first().evaluate(e=>e.classList.contains('is-on')),true,'Weight + trend is logged');}
+  if(styled){assert.equal(await p.locator('#panel-total .wfield').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');assert.equal(await p.locator('#panel-total .wfield').first().evaluate(e=>e.classList.contains('is-done')),true,'Weight + trend is logged');}
   await p.locator('#panel-total .ex:not(.is-collapsed) .spec-chip').first().click();await measure('prescription',['#spec-dialog','#spec-dialog input']);await finish('#spec-dialog');await p.keyboard.press('Escape');
   await p.locator('#panel-total .ex-swap').first().click();await measure('swap',['#swap-dialog','#swap-dialog button','#swap-dialog input']);await finish('#swap-dialog');await p.locator('#swap-cancel').click();
   await p.evaluate(()=>window.__test("drafts={};saveDrafts();refreshFromData()"));assert.equal(await p.locator('#save-total').isDisabled(),true);assert.equal(await p.locator('#discard-total').isDisabled(),true);

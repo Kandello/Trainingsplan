@@ -161,7 +161,7 @@ function helpers(){
   const gold=await page.evaluate(async()=>{
    const card=T.card(2),input=card.querySelector('.wfield input');
    input.value='40';input.dispatchEvent(new Event('input',{bubbles:true}));
-   const t0=performance.now();card.querySelector('.ex-confirm').click();
+   const t0=performance.now();card.querySelector('.seg button[data-t="hold"]').click();input.dispatchEvent(new Event('change',{bubbles:true}));
    const r={celebrating:card.classList.contains('is-celebrating')};
    await T.until(()=>card.classList.contains('is-closing'),3000);r.closingAt=performance.now()-t0;
    r.foldAnims=card.getAnimations().length;
@@ -180,7 +180,7 @@ function helpers(){
   const saved=await page.evaluate(async()=>{
    const card=T.card(3),input=card.querySelector('.wfield input');
    input.value='30';input.dispatchEvent(new Event('input',{bubbles:true}));
-   card.querySelector('.ex-confirm').click();
+   card.querySelector('.seg button[data-t="hold"]').click();input.dispatchEvent(new Event('change',{bubbles:true}));
    const r={celebrating:card.classList.contains('is-celebrating')};
    await new Promise(res=>setTimeout(res,150));
    const seen=[];
@@ -191,7 +191,7 @@ function helpers(){
    await new Promise(res=>setTimeout(res,2000));
    mo.disconnect();
    r.seen=seen;
-   r.cards=T.cards().map(c=>({cls:c.className,value:c.querySelector('.wfield input').value,inert:c.querySelector('.ex-more').inert,on:c.querySelector('.ex-confirm').classList.contains('is-on')}));
+   r.cards=T.cards().map(c=>({cls:c.className,value:c.querySelector('.wfield input').value,inert:c.querySelector('.ex-more').inert,on:c.querySelector('.wfield').classList.contains('is-done')}));
    r.running=document.getAnimations().filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('.ex-list')).length;
    r.left=T.leftovers();
    return r;
@@ -205,20 +205,20 @@ function helpers(){
   });
   assert.equal(saved.running,0,'no animations left in the list');assert.deepEqual(saved.left,[]);
 
-  // 7) Schmale Bildschirme: die Reihe Gewicht | ▼●▲ | Check passt ganz in die Karte; zugeklappt bleibt der Name einzeilig.
+  // 7) Schmale Bildschirme: die Reihe Gewicht | ▼●▲ passt ganz in die Karte; zugeklappt bleibt der Name einzeilig.
   for(const width of [360,375]){
    await page.setViewportSize({width,height:800});
    await page.waitForTimeout(100);
    const fit=await page.evaluate(()=>T.cards().map(c=>{
-    const b=c.querySelector('.ex-body'),cr=c.getBoundingClientRect(),kr=c.querySelector('.ex-confirm').getBoundingClientRect(),st=getComputedStyle(c);
-    return {over:b.scrollWidth-b.clientWidth,inside:kr.left>=cr.left&&kr.right<=cr.right-parseFloat(st.borderRightWidth)-parseFloat(st.paddingRight)+0.5&&kr.width===48};
+    const b=c.querySelector('.ex-body'),cr=c.getBoundingClientRect(),kr=c.querySelector('.seg').getBoundingClientRect(),st=getComputedStyle(c);
+    return {over:b.scrollWidth-b.clientWidth,inside:kr.left>=cr.left&&kr.right<=cr.right-parseFloat(st.borderRightWidth)-parseFloat(st.paddingRight)+0.5};
    }));
-   fit.forEach((f,i)=>{assert.ok(f.over<=0,width+'px: .ex-body of card '+i+' overflows by '+f.over+'px');assert.equal(f.inside,true,width+'px: check button of card '+i+' fully inside the card');});
+   fit.forEach((f,i)=>{assert.ok(f.over<=0,width+'px: .ex-body of card '+i+' overflows by '+f.over+'px');assert.equal(f.inside,true,width+'px: trend buttons of card '+i+' fully inside the card');});
   }
   const head=await page.evaluate(async()=>{
    const card=T.cards().find(c=>c.querySelector('.ex-name').textContent.length>=15),input=card.querySelector('.wfield input');
    input.value='47,5';input.dispatchEvent(new Event('input',{bubbles:true}));
-   card.querySelector('.ex-confirm').click();
+   card.querySelector('.seg button[data-t="hold"]').click();input.dispatchEvent(new Event('change',{bubbles:true}));
    await T.until(()=>card.classList.contains('is-collapsed'),4000);await T.idle();
    const name=card.querySelector('.ex-name'),reps=card.querySelector('.ex-head-reps'),sum=card.querySelector('.ex-sum'),cr=card.getBoundingClientRect();
    const nr=name.getBoundingClientRect(),rr=reps.getBoundingClientRect(),sr=sum.getBoundingClientRect();
@@ -248,7 +248,7 @@ function helpers(){
      /* Gewicht Zeichen für Zeichen tippen: die Schrift des Namens bleibt gleich. */
      const typed=[fs()];
      for(const v of ['4','47','47,','47,5']){input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));await frame();typed.push(fs());}
-     card.querySelector('.ex-confirm').click();
+     card.querySelector('.seg button[data-t="hold"]').click();input.dispatchEvent(new Event('change',{bubbles:true}));
      const r={typed,openFs:fs(),openH:hgt(),sizes:new Set(),foldH:[]};
      /* Zuklappen nach dem Goldrahmen: jedes Bild mitschreiben. */
      while(!card.classList.contains('is-collapsed')){r.sizes.add(fs());if(card.classList.contains('is-closing'))r.foldH.push(hgt());await frame();}

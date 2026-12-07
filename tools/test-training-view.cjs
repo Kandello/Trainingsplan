@@ -20,8 +20,8 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  q(a,exercise,'.suggest').click();
  assert.equal(a.get(`drafts['${exercise}'].w`),'50');assert.equal(a.get(`isLogged('${exercise}')`),false,'A taken suggestion needs a trend');
  // Weight + trend logs the exercise and collapses the card.
- q(a,exercise,'.seg button[data-t="up"]').click();q(a,exercise,'.ex-confirm').click();
- assert.equal(a.get(`isLogged('${exercise}')`),true);assert.equal(q(a,exercise,'.ex-confirm').classList.contains('is-on'),true,'Green indicator');
+ q(a,exercise,'.seg button[data-t="up"]').click();q(a,exercise,'.wfield input').dispatchEvent(new a.w.Event('change',{bubbles:true}));
+ assert.equal(a.get(`isLogged('${exercise}')`),true);assert.equal(q(a,exercise,'.wfield').classList.contains('is-done'),true,'Green indicator');
  // First 1 s gold frame around the open card, then 0.6 s folding, then collapsed.
  assert.equal(q(a,exercise).classList.contains('is-celebrating'),true,'Gold frame runs first');
  assert.equal(q(a,exercise).classList.contains('is-collapsed'),false,'Card stays open during the gold frame');
@@ -40,7 +40,7 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  // Trend first, then weight: collapses when the field is left, not while typing.
  q(a,secondExercise,'.seg button[data-t="hold"]').click();q(a,secondExercise,'.wfield input').focus();type(a,secondExercise,'6');
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),false,'The card stays open while typing');
- type(a,secondExercise,'60',true);q(a,secondExercise,'.ex-confirm').click();assert.equal(a.get(`isLogged('${secondExercise}')`),true);
+ type(a,secondExercise,'60',true);q(a,secondExercise,'.wfield input').dispatchEvent(new a.w.Event('change',{bubbles:true}));assert.equal(a.get(`isLogged('${secondExercise}')`),true);
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),false,'Gold frame first after leaving the field');
  await new Promise(r=>setTimeout(r,2050));
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),true);
@@ -55,7 +55,7 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  assert.equal(q(a,pull,'.ex-sum').hidden,true,'Open unconfirmed card has no pill');
  type(a,pull,'');
  // Body weight: the trend alone confirms.
- q(a,pull,'.seg button[data-t="up"]').click();q(a,pull,'.ex-confirm').click();assert.equal(a.get(`confirmedEntry('${pull}').w`),0);
+ q(a,pull,'.seg button[data-t="up"]').click();q(a,pull,'.seg button[data-t="hold"]').click();assert.equal(a.get(`saveEntry('${pull}').w`),0);
  assert.equal(a.w.document.getElementById('summary-title-total').textContent,'3 von 7 bestätigt');
  // Red ✕ discards everything, undo restores it.
  const discard=a.w.document.getElementById('discard-total');assert.equal(discard.disabled,false);
@@ -71,17 +71,15 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  assert.equal(q(a,exercise,'.wfield input').placeholder,'52,5','The new suggestion follows the saved trend');
  a.dom.window.close();
 
- // Untouched suggestions are not saved; a weight without trend is asked for.
+ // Untouched suggestions are saved with the previous weight (not dropped);
+ // a weight without trend is saved as hold, without asking.
  const b=await run({local:history});b.get('showTab("total")');
  b.w.document.getElementById('prefill-total').click();
- assert.equal(b.get('countOpen(dayById("total"))'),0,'Taken-over suggestions alone are not incomplete');
  type(b,secondExercise,'61');
  b.get('saveDay(dayById("total"))');await b.settle();
- assert.equal(b.w.document.getElementById('confirm-dialog').open,true,'Weight without trend asks before saving');
- assert.match(b.w.document.getElementById('confirm-dlg-body').textContent,/AnySquat/);
- b.w.document.getElementById('confirm-yes').click();await b.settle();
+ assert.equal(b.w.document.getElementById('confirm-dialog').open,false,'No question');
  const saved=JSON.parse(b.get(`JSON.stringify(findSession("total",todayISO()))`));
- assert.deepEqual(Object.keys(saved.entries),[secondExercise],'Only the touched exercise is saved');
+ assert.deepEqual(Object.keys(saved.entries).sort(),[exercise,secondExercise].sort(),'Confirmed suggestion and touched exercise are saved');
  assert.deepEqual(saved.entries[secondExercise],{w:61,t:'hold'});
  assert.equal(b.get('hasTrainingInput("total")'),false);
  // One button edits sets and repetitions together.
@@ -96,5 +94,5 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  assert.equal(q(b,exercise,'.ex-head .ex-name + .ex-head-reps').textContent,q(b,exercise,'.ex-tags .spec-chip').textContent);
  assert.equal(q(b,exercise,'.ex-head-reps').textContent,'3×8–10');
  b.dom.window.close();
- console.log('PASS: trend suggestion/step, weight+trend logging, green indicator, incomplete-save prompt, combined sets/reps, collapsible cards, body weight, discard with undo, reset after saving');
+ console.log('PASS: trend suggestion/step, weight+trend logging, green indicator, save without asking, combined sets/reps, collapsible cards, body weight, discard with undo, reset after saving');
 })().catch(e=>{console.error(e);process.exitCode=1;});
