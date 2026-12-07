@@ -12,10 +12,11 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    env:
-      MINMAX_VERSION_CODE: ${{ 100 + github.run_number }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Versionsnummer
+        run: echo "MINMAX_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:
