@@ -1,0 +1,68 @@
+# Baut die Android-App (MinMax) auf Knopfdruck und hängt die signierte APK an ein Release.
+# Starten: GitHub → Actions → "Android-APK bauen" → Run workflow.
+# Braucht die Geheimnisse ANDROID_KEYSTORE_B64 und ANDROID_KEYSTORE_PASSWORD.
+name: Android-APK bauen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      MINMAX_VERSION_CODE: ${{ 100 + github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Firebase-Datei vorhanden?
+        run: |
+          # Ohne sie stürzt die App beim Start ab (Anmelde-Baustein).
+          test -s android-app/android/app/google-services.json || { echo "android-app/android/app/google-services.json fehlt"; exit 1; }
+
+      - name: Pakete und Capacitor
+        working-directory: android-app
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Schlüssel bereitlegen
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_B64" ]; then echo "Geheimnis ANDROID_KEYSTORE_B64 fehlt"; exit 1; fi
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/minmax.jks"
+
+      - name: APK bauen
+        working-directory: android-app/android
+        env:
+          MINMAX_KEYSTORE: ${{ runner.temp }}/minmax.jks
+          MINMAX_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/MinMax-$MINMAX_VERSION_CODE.apk"
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-v$MINMAX_VERSION_CODE" "$RUNNER_TEMP/MinMax-$MINMAX_VERSION_CODE.apk" \
+            --title "MinMax Android $MINMAX_VERSION_CODE" \
+            --notes "APK herunterladen und installieren. Daten bleiben bei Updates erhalten." \
+            --target "$GITHUB_SHA"
+
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/minmax.jks"

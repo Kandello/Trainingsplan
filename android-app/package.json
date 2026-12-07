@@ -1,0 +1,19 @@
+{
+  "name": "minmax-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android-Hülle für MinMax: lädt die Web-App und stellt den Pausen-Wecker.",
+  "scripts": {
+    "chime": "node scripts/make-chime.cjs",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.0.0",
+    "@capacitor/core": "9.0.0",
+    "@capacitor-firebase/authentication": "8.7.0",
+    "firebase": "12.19.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.0.0"
+  }
+}

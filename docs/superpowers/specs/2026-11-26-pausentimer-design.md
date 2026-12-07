@@ -41,3 +41,5 @@ lang), Satz-Zählung („Satz fertig“), Vorwarnung bei 10 s.
   Ton/Vibration kommen dann erst beim Zurückkehren. Durch Wake Lock bleibt die
   App im Training im Vordergrund. Ein garantierter Hintergrund-Alarm bräuchte
   Server-Push und ist bewusst nicht vorgesehen.
+- Aufgehoben für die Android-App: siehe
+  `2026-12-02-hintergrund-alarm-design.md` (Systemwecker in der Android-Hülle).

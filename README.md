@@ -117,6 +117,28 @@ Die App ist eine statische Seite ohne Build-Schritt.
 Service Worker und Google-Anmeldung brauchen HTTPS oder `localhost` — über
 GitHub Pages ist das gegeben.
 
+## Android-App
+
+Auf dem Handy läuft MinMax am besten als Android-App. Sie zeigt dieselbe
+Web-App, kann aber das Pausenende auch bei gesperrtem Bildschirm oder in einer
+anderen App melden: Ton (nur wenn das Handy nicht lautlos ist) und 1 s Vibration
+(immer).
+
+- **Installieren:** Auf GitHub unter *Releases* die neueste Datei
+  `MinMax-….apk` am Handy herunterladen und öffnen. Android fragt einmal, ob
+  der Browser Apps installieren darf: erlauben.
+- **Aktualisieren:** Änderungen an der Web-App kommen wie bisher automatisch an.
+  Eine neue APK gibt es nur, wenn sich die App selbst ändert. Neue APK einfach
+  über die alte installieren; Daten bleiben erhalten.
+- **Umstieg von der Chrome-Web-App:** Vorher dort prüfen, dass der Sync-Punkt
+  grün ist. Sonst unter Daten eine Datensicherung herunterladen und in der App
+  wieder einspielen. Danach in der App oben rechts anmelden. Die Web-App in
+  Chrome kann bleiben oder gelöscht werden.
+- **Falls Signale ausbleiben:** Einstellungen → Apps → MinMax → Akku →
+  „Nicht eingeschränkt“.
+- **Bauen:** siehe `android-app/README.md`; fertige Versionen baut GitHub unter
+  *Actions* → „Android-APK bauen“.
+
 ## Geräte-Sync einrichten
 
 MinMax enthält die öffentliche Konfiguration des bestehenden Projekts bereits.

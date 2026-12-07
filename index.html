@@ -2236,14 +2236,51 @@ function wireMenu(){
    wächst eine schmale Linie von oben Mitte im Uhrzeigersinn am Bildschirm-
    rand entlang; ist das Rechteck geschlossen, folgen ein leiser Ton und
    1 s Vibration. Zeitbasis ist der Endzeitpunkt (ui.restTimer), damit
-   Sperren, App-Wechsel und Neuladen nichts verschieben.
+   Sperren, App-Wechsel und Neuladen nichts verschieben. In der Android-Hülle
+   stellt Start einen Systemwecker (RestAlarm), der Ton und Vibration selbst
+   abspielt; die Seite gibt dort kein eigenes Signal.
    ============================================================ */
 const REST_PRESETS = [90, 120, 150, 180];
 const REST_MIN = 15, REST_MAX = 600;
 function fmtRest(sec){ sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
 
+/* Brücke zur Android-Hülle (MinMax-App). Capacitor fügt window.Capacitor nur
+   dort ein; im Browser und am PC ist active() false und nichts ändert sich. */
+var NativeShell = (function(){
+  function cap(){ return window.Capacitor; }
+  function active(){
+    var c = cap();
+    return !!(c && typeof c.getPlatform === "function" && c.getPlatform() === "android" && typeof c.nativePromise === "function");
+  }
+  function has(plugin){
+    var c = cap();
+    return !!(active() && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(function(p){ return p && p.name === plugin; }));
+  }
+  function call(plugin, method, options){
+    if(!active()) return Promise.reject(new Error("no-shell"));
+    try{ return Promise.resolve(cap().nativePromise(plugin, method, options || {})); }
+    catch(e){ return Promise.reject(e); }
+  }
+  return { active:active, has:has, call:call };
+})();
+
 var RestTimer = (function(){
   var tickId = null, overlay = null, audio = null, sheetEx = null, sheetValue = 90;
+  var REST_ALARM_ID = 1, failedAt = null;
+
+  /* ---- Wecker der Android-Hülle ---- */
+  function alarmed(){ return NativeShell.active() && NativeShell.has("RestAlarm"); }
+  function alarm(method, options){
+    if(!alarmed()) return;
+    if(method === "schedule") failedAt = null;
+    NativeShell.call("RestAlarm", method, options).catch(function(e){
+      // Wecker nicht gesetzt: Die Seite signalisiert dann selbst (Rückfall).
+      if(method === "schedule") failedAt = options.at;
+      console.warn("RestAlarm." + method, e);
+    });
+  }
+  /** Signalisiert der Wecker der Hülle dieses Pausenende? */
+  function nativeSignals(endAt){ return alarmed() && failedAt !== endAt; }
 
   function state(){ var t = ui.restTimer; return t && t.exId && t.endAt ? t : null; }
   function restOf(exId){ var e = POOL[exId]; return e && e.rest ? e.rest : null; }
@@ -2417,6 +2454,7 @@ var RestTimer = (function(){
     unlockAudio();
     ui.restTimer = { exId:exId, endAt:Date.now() + sec * 1000, total:sec };
     persist();
+    alarm("schedule", { id:REST_ALARM_ID, at:ui.restTimer.endAt });
     showLine(ui.restTimer);
     run();
     paintAll();
@@ -2424,16 +2462,18 @@ var RestTimer = (function(){
   }
   function stop(){
     ui.restTimer = null; persist();
+    alarm("cancel", { id:REST_ALARM_ID });
     clearInterval(tickId); tickId = null;
     hideLine(false);
     paintAll();
     WakeLock.update();
   }
   function finish(){
+    var endAt = ui.restTimer && ui.restTimer.endAt;
     ui.restTimer = null; persist();
     clearInterval(tickId); tickId = null;
     hideLine(true);
-    signal();
+    if(!nativeSignals(endAt)) signal();
     paintAll();
     WakeLock.update();
   }
@@ -2453,6 +2493,7 @@ var RestTimer = (function(){
       if(Date.now() - t.endAt < 10 * 60 * 1000) finish(); else stop();
       return;
     }
+    alarm("schedule", { id:REST_ALARM_ID, at:t.endAt });
     showLine(t); run(); paintAll();
   }
   return { button:button, start:start, stop:stop, tick:tick, resume:resume, wire:wire, openSheet:openSheet,
@@ -5953,9 +5994,24 @@ const Sync = (function(){
        zurück, auf jedem Browser-Engine gleichermaßen (bestätigt an einem
        echten Android-Gerät: Redirect blieb dauerhaft ergebnislos, Popup
        meldete sofort erfolgreich an). Redirect bleibt der Rückfall für den
-       Fall, dass ein Browser Popups grundsätzlich blockiert. */
+       Fall, dass ein Browser Popups grundsätzlich blockiert.
+       In der Android-Hülle gibt es kein Popup: Das Handy-Konto liefert über
+       FirebaseAuthentication ein Google-Token, das Firebase hier annimmt. */
     signIn: async function(){
       if(!M) return;
+      if(NativeShell.active() && NativeShell.has("FirebaseAuthentication")){
+        var tok;
+        try {
+          var r = await NativeShell.call("FirebaseAuthentication", "signInWithGoogle", { skipNativeAuth:true });
+          tok = r && r.credential && r.credential.idToken;
+          if(!tok) throw new Error("Kein Anmelde-Token vom Handy erhalten.");
+          await M.F.signInWithCredential(M.auth, M.F.GoogleAuthProvider.credential(tok));
+        } catch(e){
+          if(/cancel/i.test(String((e && (e.message || e.code)) || ""))) return;
+          set("error", { error:describe(e) });
+        }
+        return;
+      }
       var REDIRECT_TIMEOUT_MS = 12000;
       var TIMEOUT_MSG = "Zeitüberschreitung — Google war über dieses Netzwerk nicht erreichbar. Bitte prüfen: aktives VPN, oder unter Einstellungen → Netzwerk & Internet → Privates DNS auf \"Automatisch\" stellen.";
       try {
@@ -5975,6 +6031,8 @@ const Sync = (function(){
       if(!M) return;
       if(unsub){ unsub(); unsub = null; }
       if(unsubPlan){ unsubPlan(); unsubPlan = null; }
+      if(NativeShell.active() && NativeShell.has("FirebaseAuthentication"))
+        NativeShell.call("FirebaseAuthentication", "signOut").catch(function(){});
       try { await M.F.signOut(M.auth); } catch(e){failure(e);if(context())subscribe();}
     },
     storageChanged: function(){stop();uid=null;location.reload();},

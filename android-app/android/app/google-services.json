@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "833112401239",
+    "project_id": "minmax-workouttracker",
+    "storage_bucket": "minmax-workouttracker.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:833112401239:android:e71a4c0e35b5a223f7ca12",
+        "android_client_info": {
+          "package_name": "de.kandello.minmax"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "833112401239-09vru7qhnjg461llndhl5v1qvh06qtnq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "de.kandello.minmax",
+            "certificate_hash": "1cfade810674a03d20cc5117af56a9f64ab0e529"
+          }
+        },
+        {
+          "client_id": "833112401239-ro3o9qlj7pislpg1hke3788j53cguud3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "de.kandello.minmax",
+            "certificate_hash": "450877e9ea71dde5bcc187462a9e07e99d56ece9"
+          }
+        },
+        {
+          "client_id": "833112401239-esdg0qpi9squas224vp6vfsadormu25m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbN-tVuRvImsx_05JHIIKScETKfJpeRV8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "833112401239-esdg0qpi9squas224vp6vfsadormu25m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
