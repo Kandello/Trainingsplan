@@ -12,7 +12,7 @@ const prev={date:'2026-10-01',dayId:'total',entries:{[exercise]:{w:45,t:'hold'},
   const up={date:'2026-10-01',dayId:'total',entries:{[exercise]:{w:45,t:'hold'},[secondExercise]:{w:60,t:'up'}}};
   const a=await run({local:[up]});a.get('showTab("total")');
   a.w.document.getElementById('prefill-total').click();
-  q(a,exercise,'.ex-confirm').click();
+  q(a,exercise,'.wfield input').dispatchEvent(new a.w.Event('change',{bubbles:true}));
   a.w.document.getElementById('save-total').click();await a.settle();
   assert.equal(dlg(a).open,false,'No question');
   const s=a.get('sessions.find(s=>s.date!=="2026-10-01")');

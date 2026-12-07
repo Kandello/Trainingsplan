@@ -1,5 +1,6 @@
 // Zwei App-Instanzen (z. B. Home-Bildschirm-App im Hintergrund und neu
 // gestartete Instanz) teilen sich localStorage. Eine im Hintergrund
+const q=(a,id,sel)=>a.w.document.querySelector(`[data-ex="${id}"]${sel?' '+sel:''}`);
 // eingefrorene Instanz darf nach dem Speichern in der anderen Instanz keine
 // veralteten Entwürfe zurückschreiben und muss beim Zurückkehren den
 // aktuellen Stand zeigen.
@@ -9,7 +10,7 @@ function type(a,id,value){const i=a.w.document.querySelector(`[data-ex="${id}"] 
 function click(a,id,sel){a.w.document.querySelector(`[data-ex="${id}"] ${sel}`).click();}
 (async()=>{
  const a=await run({local:[record]});a.get('showTab("total")');
- type(a,exercise,'52');click(a,exercise,'.ex-confirm');click(a,exercise,'.seg button[data-t="up"]');
+ type(a,exercise,'52');q(a,exercise,'.wfield input').dispatchEvent(new a.w.Event('change',{bubbles:true}));click(a,exercise,'.seg button[data-t="up"]');
  const profileKey=a.get('store.metaKey').replace('meta','profile.google-user');
  const before=a.w.localStorage.getItem(profileKey);
  // Simulate the other instance: it saved the workout, so its drafts are gone.
@@ -28,7 +29,7 @@ function click(a,id,sel){a.w.document.querySelector(`[data-ex="${id}"] ${sel}`).
  a.dom.window.close();
 
  // Returning to a frozen instance reloads before the person can tap anything.
- const b=await run({local:[record]});b.get('showTab("total")');type(b,exercise,'52');click(b,exercise,'.ex-confirm');
+ const b=await run({local:[record]});b.get('showTab("total")');type(b,exercise,'52');q(b,exercise,'.wfield input').dispatchEvent(new b.w.Event('change',{bubbles:true}));
  const key=b.get('store.metaKey').replace('meta','profile.google-user');
  const saved=JSON.parse(b.w.localStorage.getItem(key));saved.values['trainingsplan.v1.drafts']={};
  saved.values['trainingsplan.v1.sessions']=[record,{date:'2026-10-02',dayId:'total',entries:{[exercise]:{w:52,t:'down'}}}];
@@ -46,22 +47,15 @@ function click(a,id,sel){a.w.document.querySelector(`[data-ex="${id}"] ${sel}`).
  type(b,exercise,'40');assert.equal(JSON.parse(b.w.localStorage.getItem(key)).values['trainingsplan.v1.drafts'][exercise].w,'40');
  b.dom.window.close();
 
- // Unconfirmed entries with a chosen trend are not silently discarded.
+ // Entries without Enter but with a chosen trend are saved, not discarded.
  const c=await run({local:[record]});c.get('showTab("total")');
- type(c,exercise,'52');click(c,exercise,'.ex-confirm');
+ type(c,exercise,'52');q(c,exercise,'.wfield input').dispatchEvent(new c.w.Event('change',{bubbles:true}));
  click(c,secondExercise,'.seg button[data-t="up"]');type(c,secondExercise,'30');
  c.get('saveDay(dayById("total"))');await c.settle();
- assert.equal(c.w.document.getElementById('confirm-dialog').open,true,'Saving asks about the unconfirmed trend');
- c.w.document.getElementById('confirm-yes').click();await c.settle();
+ assert.equal(c.w.document.getElementById('confirm-dialog').open,false,'Saving does not ask');
  const today=c.get('todayISO()');const s=c.get(`JSON.stringify(findSession("total","${today}"))`);
  assert.equal(JSON.parse(s).entries[secondExercise].t,'up','The confirmed trend is saved');
  assert.equal(c.get('hasTrainingInput("total")'),false);
  c.dom.window.close();
- // Cancelling keeps everything for a later decision.
- const d=await run({local:[record]});d.get('showTab("total")');
- click(d,secondExercise,'.seg button[data-t="up"]');type(d,secondExercise,'30');type(d,exercise,'52');click(d,exercise,'.ex-confirm');
- d.get('saveDay(dayById("total"))');await d.settle();d.w.document.getElementById('confirm-no').click();await d.settle();
- assert.equal(d.get(`drafts['${secondExercise}'].t`),'up');assert.equal(d.get(`findSession("total","${d.get('todayISO()')}")`),null);
- d.dom.window.close();
- console.log('PASS: stale instances reload instead of resurrecting saved drafts; visibility/storage refresh; unconfirmed trends are confirmed or kept');
+ console.log('PASS: stale instances reload instead of resurrecting saved drafts; visibility/storage refresh; trends without Enter are saved');
 })().catch(e=>{console.error(e);process.exitCode=1;});

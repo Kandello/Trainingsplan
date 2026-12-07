@@ -434,22 +434,6 @@ body.is-reordering{-webkit-user-select:none;user-select:none}
 .wfield.is-done .unit,.wfield.is-done .wfield-prefix{color:var(--good-text);opacity:.75}
 .wfield.is-done{border-color:color-mix(in srgb, var(--good) 55%, transparent)}
 
-/* Check-Knopf: Kontur = offen, grün gefüllt = eingeloggt. */
-.ex-confirm{
-  flex:0 0 auto;width:48px;height:48px;border-radius:50%;
-  display:grid;place-items:center;color:var(--muted);position:relative;overflow:hidden;
-  border:1.5px solid var(--border);background:var(--surface-1);cursor:pointer;
-  transition:border-color .12s,color .12s;
-}
-.ex-confirm svg{width:22px;height:22px;position:relative;z-index:1}
-.ex-confirm path{stroke-dasharray:1;stroke-dashoffset:0}
-/* Grüner Kreis wächst von innen; beim Zurücknehmen verschwindet er sofort. */
-.ex-confirm::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--good);transform:scale(0)}
-.ex-confirm:active{transform:scale(.95)}
-.ex-confirm.is-on{border-color:var(--good);color:#fff}
-.ex-confirm.is-on::before{transform:scale(1);transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
-@media (prefers-reduced-motion:reduce){.ex-confirm.is-on::before{transition:none}}
-
 /* ---------- Mini history ---------- */
 /* Verlauf der letzten Trainings, direkt unter dem Übungsnamen */
 .hist{
@@ -1143,7 +1127,6 @@ dialog.sheet .dlg-inner{padding-top:12px}
 .wfield{width:116px}
 .seg{flex:0 0 auto;width:auto}
 .ex .seg button{flex:0 0 46px;width:46px;min-width:46px;min-height:48px}
-.ex-confirm{margin-left:auto}
 @media(max-width:399px){.wfield{width:104px}}
 /* Unter 380 px: 104 + 3×46 + 2 + 48 passen nur mit 5 px Abstand in die Zeile (302 px bei 360 px). */
 @media(max-width:379px){.ex-body{gap:5px}}
@@ -2873,13 +2856,6 @@ function buildExercise(ex, idx){
   field.appendChild(input);
   field.appendChild(h("span", { class:"unit", text:"kg" }));
 
-  /* Check-Knopf: loggt die Übung ein (grün) oder nimmt es zurück. */
-  var check = h("button", { type:"button", class:"ex-confirm", "aria-pressed":"false", "aria-label":"Eintragen — " + ex.n });
-  var ci = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
-    "stroke-width":"2.6", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" });
-  svg("path", { d:"M4 12.5l5.5 5.5L20 7", pathLength:"1" }, ci);
-  check.appendChild(ci);
-
   /** "empty" | "sug" (blau, unvollständig) | "done" (grün, eingeloggt) */
   function draftState(){
     var cur = drafts[ex.id];
@@ -2892,8 +2868,6 @@ function buildExercise(ex, idx){
     field.classList.toggle("has-val", hasW);
     field.classList.toggle("is-sug",  hasW && state === "sug");
     field.classList.toggle("is-done", hasW && state === "done");
-    check.classList.toggle("is-on", state === "done");
-    check.setAttribute("aria-pressed", state === "done" ? "true" : "false");
     syncCollapse();
   }
   var wasDone = null;
@@ -2964,28 +2938,24 @@ function buildExercise(ex, idx){
     if(canFold()) fold = CardFold.run(card, collapsed, 480, EASE_GLIDE, folded, head);
     else { head(); card.classList.toggle("is-collapsed", collapsed); }
   }
-  /* Haken wird beim Einloggen neu gezogen (nicht beim Aufbau, nicht ohne Animation). */
-  function drawTick(){
-    var path = check.querySelector("path");
-    if(!path || !path.animate || reducedMotion()) return;
-    try{ path.animate([{ strokeDashoffset:1 }, { strokeDashoffset:0 }], { duration:380, delay:90, easing:EASE_SOFT, fill:"backwards" }); }catch(e){}
-  }
   function syncCollapse(){
     var done = draftState() === "done";
     var cur = drafts[ex.id] || {};
+    /* Zugeklappt wird erst mit eingeloggtem Gewicht UND Tendenz. */
+    var complete = done && !!cur.t;
     var info = TRENDS.find(function(t){ return t.t === cur.t; });
     var w = parseKg(cur.w);
     if(w == null && ex.bodyweight) w = 0;
     doneSum.textContent = (w != null ? (ex.bodyweight ? "+" : "") + fmtKg(w) + " kg" : "") + (info ? " " + info.gly : "");
-    var collapsed = openCards[ex.id] === false || (done && openCards[ex.id] !== true);
-    var autoCollapse = collapsed && done && openCards[ex.id] === undefined && !card.classList.contains("is-collapsed");
+    var collapsed = openCards[ex.id] === false || (complete && openCards[ex.id] !== true);
+    var autoCollapse = collapsed && complete && openCards[ex.id] === undefined && !card.classList.contains("is-collapsed");
     /* Während des Goldrahmens bzw. des Zuklappens danach bestimmt die Feier den Zustand. */
     var celebrating = false;
     if(phase){ if(autoCollapse){ collapsed = false; celebrating = true; } else stopCelebration(); }
     else if(celebrate && autoCollapse && !reducedMotion() && card.isConnected){ startCelebration(); collapsed = false; celebrating = true; }
     celebrate = false;
     doneSum.className = "ex-sum " + (cur.t || "none") + (done ? "" : " is-sug");
-    if(done && wasDone === false){ pop(doneSum, [{ transform:"scale(.6)", opacity:0 }, { transform:"none", opacity:1 }]); pop(check, [{ transform:"scale(.82)" }, { transform:"none" }]); drawTick(); buzz(12); }
+    if(done && wasDone === false){ pop(doneSum, [{ transform:"scale(.6)", opacity:0 }, { transform:"none", opacity:1 }]); buzz(12); }
     wasDone = done;
     card.classList.toggle("is-done", done);
     var hideSum = !(done || (collapsed && parseKg(cur.w) != null));
@@ -3057,12 +3027,16 @@ function buildExercise(ex, idx){
     if(fold && fold.live) fold.settle();
     fold = null;
     wasDone = false;
-    [check, check.querySelector("path"), doneSum].forEach(function(el){
+    [doneSum].forEach(function(el){
       if(el && el.getAnimations) el.getAnimations().forEach(function(a){ a.cancel(); });
     });
   };
-  /* Bestätigt (Haken oder Gewicht + Tendenz) → Karte klappt zu. */
-  function confirmed(){ delete openCards[ex.id]; celebrate = true; }
+  /* Gewicht eingeloggt und Tendenz gewählt → Goldrahmen, Karte klappt zu. */
+  function confirmed(){
+    var cur = drafts[ex.id];
+    if(!isLogged(ex.id) || !cur || !cur.t) return;
+    delete openCards[ex.id]; celebrate = true;
+  }
   syncCheck();
 
   input.addEventListener("input", function(){
@@ -3074,7 +3048,7 @@ function buildExercise(ex, idx){
       try { input.setSelectionRange(pos - (before.length - clean.length), pos - (before.length - clean.length)); } catch(e){}
     }
     var entry = drafts[ex.id] || (drafts[ex.id] = {});
-    delete entry.auto; delete entry.sug; delete entry.only;
+    delete entry.auto; delete entry.sug; delete entry.only; delete entry.ok;
     entry.w = clean;
     if(!clean && !entry.t) delete drafts[ex.id];
     saveDrafts();
@@ -3082,13 +3056,17 @@ function buildExercise(ex, idx){
     updateSaveBar(DAY_OF_EX[ex.id].id);
   });
 
-  /* Während der Eingabe bleibt die Karte offen; erst beim Verlassen des
-     Feldes klappt eine eingeloggte Übung zu. */
+  /* Während der Eingabe bleibt die Karte offen. Enter bzw. Verlassen des
+     Feldes loggt ein gültiges Gewicht ein (grün); mit Tendenz klappt sie zu. */
   input.addEventListener("focus", function(){ openCards[ex.id] = true; if(phase) syncCollapse(); });
   input.addEventListener("change", function(){
-    if(!isLogged(ex.id)) return;
+    var entry = drafts[ex.id];
+    if(!entry || entry.auto || parseKg(entry.w) == null) return;
+    entry.ok = true;
+    saveDrafts();
     confirmed();
     syncCheck();
+    updateSaveBar(DAY_OF_EX[ex.id].id);
   });
   input.addEventListener("keydown", function(e){ if(e.key === "Enter") input.blur(); });
   card.querySelector(".ex-head").addEventListener("click", function(e){
@@ -3111,10 +3089,12 @@ function buildExercise(ex, idx){
       var entry = drafts[ex.id] || (drafts[ex.id] = {});
       var next = entry.t === tr.t ? null : tr.t;
       entry.t = next;
-      delete entry.auto; delete entry.sug; delete entry.only;
-      /* Die Tendenz wählt nur aus; eingeloggt wird per Check. */
-      if(!next) delete entry.ok;
+      delete entry.only;
+      /* Körpergewicht ohne Zusatzgewicht: die Tendenz loggt ein (+0 kg).
+         Sonst bleibt das Gewicht, wie es ist (ein Vorschlag bleibt blau). */
+      if(ex.bodyweight && !entry.w){ if(next) entry.ok = true; else delete entry.ok; }
       if(!entry.w && !next) delete drafts[ex.id];
+      if(next) confirmed();
       saveDrafts();
       syncCheck();
       seg.querySelectorAll("button").forEach(function(o){
@@ -3138,44 +3118,6 @@ function buildExercise(ex, idx){
   });
   body.appendChild(seg);
 
-  check.addEventListener("click", function(){
-    var entry = drafts[ex.id];
-    if(isLogged(ex.id)){
-      delete entry.ok;
-      openCards[ex.id] = true;
-      stopCelebration();
-    } else {
-      entry = drafts[ex.id] || (drafts[ex.id] = {});
-      if(parseKg(entry.w) == null && !entry.only){
-        var s = suggestionOf(ex.id);
-        if(s){
-          input.value = fmtKg(s.w);
-          entry.w = input.value;
-          delete entry.auto; delete entry.sug; delete entry.only;
-        } else if(!ex.bodyweight){
-          if(!entry.w && !entry.t) delete drafts[ex.id];
-          input.focus();
-          return;
-        }
-      }
-      if(!entry.t){
-        entry.t = "hold";
-        seg.querySelectorAll("button").forEach(function(o){
-          var on = o.getAttribute("data-t") === "hold";
-          o.setAttribute("aria-checked", on ? "true" : "false");
-          o.tabIndex = on ? 0 : -1;
-        });
-      }
-      /* Bestätigt ist kein übernommener Vorschlag mehr. */
-      delete entry.auto; delete entry.sug;
-      entry.ok = true;
-      confirmed();
-    }
-    saveDrafts();
-    syncCheck();
-    updateSaveBar(DAY_OF_EX[ex.id].id);
-  });
-  body.appendChild(check);
 
   return card;
 }
@@ -3362,48 +3304,43 @@ function beginReorderDrag(handle, card, ex, pointerId, initialClientY){
 /* ============================================================
    8. Trainingstag-Ansicht
    ============================================================ */
-/** Eingeloggt: per Check bestätigt (ok), Tendenz gewählt und Gewicht eingetragen
-    (bei Körpergewicht genügt die Tendenz). `only` = bewusst nur die Tendenz gespeichert. */
+/** Eingeloggt (grün): Gewicht mit Enter bzw. Verlassen des Feldes bestätigt (ok).
+    Bei Körpergewicht genügt die Tendenz (+0 kg). Die Tendenz ist sonst optional. */
 function isLogged(exId){
   var e = POOL[exId];
   if(!e || e.empty) return false;
   var d = drafts[exId];
-  if(!d || !d.t || d.ok !== true) return false;
-  return parseKg(d.w) != null || !!e.bodyweight || !!d.only;
+  if(!d || d.ok !== true || d.auto) return false;
+  return parseKg(d.w) != null || (!!e.bodyweight && !d.w);
 }
 
-/** Was aus einem Entwurf in die Einheit wandert — oder null. */
-function confirmedEntry(exId){
-  if(!isLogged(exId)) return null;
-  var d = drafts[exId];
-  var w = parseKg(d.w);
-  /* Bodyweight-Übungen: ein leeres Feld heisst "nur Körpergewicht" — 0.
-     Sonst gilt ohne Gewicht das Gewicht vom Training davor. */
-  if(w == null) w = POOL[exId].bodyweight ? 0 : lastWeight(exId);
-  return { w:w, t:d.t };
+/** Was beim Speichern aus einem Entwurf in die Einheit wandert — oder null.
+    Fehlt die Tendenz: Halten. Fehlt das Gewicht (leer oder nur übernommener
+    Vorschlag): das Gewicht vom Training davor. */
+function saveEntry(exId){
+  var e = POOL[exId], d = drafts[exId];
+  if(!e || e.empty || !d || !(d.w || d.t)) return null;
+  /* Selbst getipptes Gewicht gilt auch, wenn Enter noch fehlte. Körpergewicht
+     mit leerem Feld heißt "nur Körpergewicht" (+0 kg). */
+  var w = d.auto ? null : parseKg(d.w);
+  if(w == null && e.bodyweight && !d.w && !d.auto) w = 0;
+  if(w == null){
+    var last = lastWeight(exId);
+    w = last != null ? last : (e.bodyweight ? 0 : null);
+  }
+  if(w == null && !d.t) return null;
+  return { w:w, t:d.t || "hold" };
 }
 
 function countFilled(day){
   var n = 0;
-  day.ex.forEach(function(e){ if(confirmedEntry(e.id)) n++; });
+  day.ex.forEach(function(e){ if(isLogged(e.id)) n++; });
   return n;
 }
-
-/** Selbst eingetragen, aber unvollständig (Gewicht ohne Tendenz oder
-    umgekehrt). Übernommene, unberührte Vorschläge zählen nicht. */
-function openEntriesOf(day){
-  return day.ex.filter(function(e){
-    var d = drafts[e.id];
-    return !e.empty && d && !d.auto && !isLogged(e.id) && (parseKg(d.w) != null || !!d.t);
-  });
-}
-function countOpen(day){ return openEntriesOf(day).length; }
-/** Übernommene Vorschläge (blau) mit Gewicht, aber ohne Haken. */
-function pendingSuggestionsOf(day){
-  return day.ex.filter(function(e){
-    var d = drafts[e.id];
-    return !e.empty && d && d.auto && parseKg(d.w) != null && !isLogged(e.id);
-  });
+function countSavable(day){
+  var n = 0;
+  day.ex.forEach(function(e){ if(saveEntry(e.id)) n++; });
+  return n;
 }
 
 function updateSaveBar(dayId){
@@ -3417,14 +3354,13 @@ function updateSaveBar(dayId){
   updateTrainingSummary(day,n);
   var discard = document.getElementById("discard-" + dayId);
   if(discard) discard.disabled = !hasTrainingInput(dayId);
-  var open = countOpen(day);
-  btn.disabled = n === 0 && open === 0 && pendingSuggestionsOf(day).length === 0;
-  btn.textContent = n === 0 ? "Einheit speichern" : "Einheit speichern (" + n + ")";
+  var m = countSavable(day);
+  btn.disabled = m === 0;
+  btn.textContent = m === 0 ? "Einheit speichern" : "Einheit speichern (" + m + ")";
   if(hint){
-    hint.textContent = (n || open)
+    hint.textContent = (n || m)
       ? n + " von " + day.ex.filter(function(e){ return !e.empty; }).length + " Übungen eingeloggt."
-        + (open ? " " + open + " unvollständig." : "")
-      : "Gewicht eintragen, Tendenz wählen und mit dem Haken eintragen.";
+      : "Gewicht eintragen und mit Enter bestätigen, Tendenz wählen.";
   }
   if(pre){
     var hasAny = day.ex.some(function(e){ return lastWeight(e.id) != null; });
@@ -3657,65 +3593,16 @@ function outlierNode(list){
 /** Unvollständige Übungen gehen nicht still verloren: Gewicht ohne Tendenz
     wird auf Nachfrage als „Halten“ gespeichert, Tendenz ohne Gewicht als
     reine Tendenz. */
-function oddText(e, d){
-  if(parseKg(d.w) == null && !e.bodyweight) return "ohne Gewicht";
-  var info = TRENDS.find(function(t){ return t.t === d.t; });
-  return info ? info.gly + " " + info.label : "\u25CF Halten";
-}
-/** Speichern: Nicht abgehakte, übernommene Vorschläge (blau) fallen nicht weg,
-    sondern werden ohne Nachfrage mit dem Gewicht vom Training davor gespeichert
-    (Tendenz „Halten“, falls keine gewählt). */
-function saveDay(day){
-  pendingSuggestionsOf(day).forEach(function(e){
-    var d = drafts[e.id], last = lastWeight(e.id);
-    if(last != null) d.w = fmtKg(last);
-    if(!d.t) d.t = "hold";
-    delete d.auto; delete d.sug;
-    d.ok = true;
-  });
-  saveDrafts();
-  saveDayChecked(day);
-}
-function saveDayChecked(day){
-  var open = openEntriesOf(day);
-  if(open.length){
-    var list = h("ul", { class:"odd-list" });
-    open.forEach(function(e){
-      var d = drafts[e.id];
-      list.appendChild(h("li", { class:"odd" }, [
-        h("span", { class:"odd-name", text:e.n }),
-        h("span", { class:"odd-pct", text:oddText(e, d) })
-      ]));
-    });
-    askConfirm({
-      title: open.length === 1 ? "Übung unvollständig" : open.length + " Übungen unvollständig",
-      lead: "Fehlende Tendenz wird als „Halten“ gespeichert.",
-      node: list,
-      okLabel: "Speichern",
-      cancelLabel: "Zurück"
-    }).then(function(ok){
-      if(!ok) return;
-      open.forEach(function(e){
-        var d = drafts[e.id];
-        if(!d) return;
-        if(!d.t) d.t = "hold";
-        if(parseKg(d.w) == null && !e.bodyweight) d.only = true;
-        d.ok = true;
-      });
-      saveDrafts();
-      saveConfirmed(day);
-    });
-    return;
-  }
-  saveConfirmed(day);
-}
+/** Speichern ohne Nachfrage: alle Übungen mit Eingabe wandern in die Einheit
+    (fehlende Tendenz = Halten, fehlendes Gewicht = Gewicht vom Training davor). */
+function saveDay(day){ saveConfirmed(day); }
 
 function saveConfirmed(day){
   var date = todayISO();
   var entries = {};
   var count = 0;
   day.ex.forEach(function(e){
-    var entry = confirmedEntry(e.id);
+    var entry = saveEntry(e.id);
     if(!entry) return;
     entries[e.id] = entry;
     count++;
@@ -3786,8 +3673,6 @@ function commitDay(day, date, entries, count){
       var inp = card.querySelector("input");
       inp.value = "";
       inp.closest(".wfield").classList.remove("has-val", "is-sug", "is-done");
-      var chk = card.querySelector(".ex-confirm");
-      if(chk){ chk.classList.remove("is-on"); chk.setAttribute("aria-pressed", "false"); }
       delete openCards[e.id];
       card.classList.remove("is-done", "is-collapsed");
       var sum = card.querySelector(".ex-sum");

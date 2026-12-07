@@ -186,10 +186,10 @@ if(require.main===module)(async()=>{
  const first=overview.w.document.querySelector(`[data-ex="${exercise}"]`);
  first.querySelector('input').value='50';first.querySelector('input').dispatchEvent(new overview.w.Event('input'));
  assert.equal(summary(),'0 von 7 bestätigt','Typed values are not confirmed');
- first.querySelector('.seg button[data-t="up"]').click();assert.equal(summary(),'0 von 7 bestätigt','Trend only selects');first.querySelector('.ex-confirm').click();assert.equal(summary(),'1 von 7 bestätigt');
+ first.querySelector('.seg button[data-t="up"]').click();assert.equal(summary(),'0 von 7 bestätigt','Trend only selects');first.querySelector('input').dispatchEvent(new overview.w.Event('change'));assert.equal(summary(),'1 von 7 bestätigt');
  const second=overview.w.document.querySelector(`[data-ex="${secondExercise}"]`);
  second.querySelector('input').value='12,5';second.querySelector('input').dispatchEvent(new overview.w.Event('input'));
- second.querySelector('.seg button[data-t="hold"]').click();second.querySelector('.ex-confirm').click();assert.equal(summary(),'2 von 7 bestätigt');
+ second.querySelector('.seg button[data-t="hold"]').click();second.querySelector('input').dispatchEvent(new overview.w.Event('change'));assert.equal(summary(),'2 von 7 bestätigt');
  overview.w.document.getElementById('save-total').click();assert.equal(summary(),'0 von 7 bestätigt');
  assert.equal(Object.keys(overview.get('sessions[0].entries')).length,2);overview.dom.window.close();
  const exercises={},base=[];
