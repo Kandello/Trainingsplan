@@ -5986,9 +5986,24 @@ const Sync = (function(){
        zurück, auf jedem Browser-Engine gleichermaßen (bestätigt an einem
        echten Android-Gerät: Redirect blieb dauerhaft ergebnislos, Popup
        meldete sofort erfolgreich an). Redirect bleibt der Rückfall für den
-       Fall, dass ein Browser Popups grundsätzlich blockiert. */
+       Fall, dass ein Browser Popups grundsätzlich blockiert.
+       In der Android-Hülle gibt es kein Popup: Das Handy-Konto liefert über
+       FirebaseAuthentication ein Google-Token, das Firebase hier annimmt. */
     signIn: async function(){
       if(!M) return;
+      if(NativeShell.active() && NativeShell.has("FirebaseAuthentication")){
+        var tok;
+        try {
+          var r = await NativeShell.call("FirebaseAuthentication", "signInWithGoogle", { skipNativeAuth:true });
+          tok = r && r.credential && r.credential.idToken;
+          if(!tok) throw new Error("Kein Anmelde-Token vom Handy erhalten.");
+          await M.F.signInWithCredential(M.auth, M.F.GoogleAuthProvider.credential(tok));
+        } catch(e){
+          if(/cancel/i.test(String((e && (e.message || e.code)) || ""))) return;
+          set("error", { error:describe(e) });
+        }
+        return;
+      }
       var REDIRECT_TIMEOUT_MS = 12000;
       var TIMEOUT_MSG = "Zeitüberschreitung — Google war über dieses Netzwerk nicht erreichbar. Bitte prüfen: aktives VPN, oder unter Einstellungen → Netzwerk & Internet → Privates DNS auf \"Automatisch\" stellen.";
       try {
@@ -6008,6 +6023,8 @@ const Sync = (function(){
       if(!M) return;
       if(unsub){ unsub(); unsub = null; }
       if(unsubPlan){ unsubPlan(); unsubPlan = null; }
+      if(NativeShell.active() && NativeShell.has("FirebaseAuthentication"))
+        NativeShell.call("FirebaseAuthentication", "signOut").catch(function(){});
       try { await M.F.signOut(M.auth); } catch(e){failure(e);if(context())subscribe();}
     },
     storageChanged: function(){stop();uid=null;location.reload();},

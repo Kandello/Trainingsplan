@@ -84,4 +84,48 @@ const plain=o=>JSON.parse(JSON.stringify(o));
   a.w.console.warn=warn;a.dom.window.close();
  }
  console.log('PASS: rest timer (schedule on start, cancel, replace, no web signal in the shell, no late signal, reschedule after reload, fallback without plugin, bridge errors)');
+
+ // ---- sign-in ----
+ const withCredential=a=>{
+  const got=[];
+  a.w.MockFirebase.GoogleAuthProvider.credential=t=>({token:t});
+  a.w.MockFirebase.signInWithCredential=async(auth,c)=>{got.push(plain(c));await a.changeAuth('google-user');};
+  return got;
+ };
+ {
+  const a=await run({signedOut:true,setup:fake()});const got=withCredential(a);
+  a.w.__answers['FirebaseAuthentication.signInWithGoogle']={credential:{idToken:'tok'}};
+  await a.get('Sync.signIn()');await a.settle();
+  assert.equal(a.calls.popups,0,'No popup in the shell');
+  assert.deepEqual(got,[{token:'tok'}],'Firebase gets the phone account token');
+  assert.deepEqual(plain(a.w.__native.find(c=>c[1]==='signInWithGoogle')),['FirebaseAuthentication','signInWithGoogle',{skipNativeAuth:true}]);
+  assert.equal(a.get('Sync.state.status'),'ready');
+  a.w.__native.length=0;await a.get('Sync.signOut()');await a.settle();
+  assert.ok(a.w.__native.some(c=>c[0]==='FirebaseAuthentication'&&c[1]==='signOut'),'Signing out also signs out natively');
+  assert.equal(a.get('Sync.state.status'),'signed-out');
+  a.dom.window.close();
+ }
+ {
+  const a=await run({signedOut:true,setup:fake(undefined,'android',{'FirebaseAuthentication.signInWithGoogle':{message:'activity is cancelled by the user.'}})});
+  const got=withCredential(a);
+  await a.get('Sync.signIn()');await a.settle();
+  assert.equal(a.get('Sync.state.status'),'signed-out','Cancelling the account picker is no error');
+  assert.equal(got.length,0);assert.equal(a.calls.popups,0);
+  a.dom.window.close();
+ }
+ {
+  const a=await run({signedOut:true,setup:fake(undefined,'android',{'FirebaseAuthentication.signInWithGoogle':{message:'network'}})});
+  withCredential(a);
+  await a.get('Sync.signIn()');await a.settle();
+  assert.equal(a.get('Sync.state.status'),'error');
+  a.dom.window.close();
+ }
+ {
+  // Old APK without the auth plugin: popup as in the browser.
+  const a=await run({signedOut:true,setup:fake(['RestAlarm'])});
+  await a.get('Sync.signIn()');await a.settle();
+  assert.equal(a.calls.popups,1);assert.equal(a.get('Sync.state.status'),'ready');
+  a.dom.window.close();
+ }
+ console.log('PASS: sign-in (phone account in the shell, cancel stays signed out, errors shown, native sign-out, popup fallback)');
 })().then(()=>process.exit(0),e=>{console.error(e);process.exit(1);});
