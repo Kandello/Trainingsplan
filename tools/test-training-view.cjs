@@ -71,15 +71,13 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  assert.equal(q(a,exercise,'.wfield input').placeholder,'52,5','The new suggestion follows the saved trend');
  a.dom.window.close();
 
- // Untouched suggestions are asked for before saving (not dropped silently);
- // a weight without trend is asked for too.
+ // Untouched suggestions are saved with the previous weight (not dropped);
+ // a weight without trend is asked for.
  const b=await run({local:history});b.get('showTab("total")');
  b.w.document.getElementById('prefill-total').click();
  assert.equal(b.get('countOpen(dayById("total"))'),0,'Taken-over suggestions alone are not incomplete');
  type(b,secondExercise,'61');
  b.get('saveDay(dayById("total"))');await b.settle();
- assert.match(b.w.document.getElementById('confirm-dlg-body').textContent,/LyingLegCurl/,'Unchecked suggestion is listed');
- b.w.document.getElementById('confirm-yes').click();await b.settle();
  assert.equal(b.w.document.getElementById('confirm-dialog').open,true,'Weight without trend asks before saving');
  assert.match(b.w.document.getElementById('confirm-dlg-body').textContent,/AnySquat/);
  b.w.document.getElementById('confirm-yes').click();await b.settle();

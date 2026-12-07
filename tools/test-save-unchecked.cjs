@@ -3,34 +3,30 @@
 const assert=require('node:assert/strict'),{run,exercise,secondExercise}=require('./test.cjs');
 const q=(a,id,sel)=>a.w.document.querySelector(`[data-ex="${id}"]${sel?' '+sel:''}`);
 const dlg=a=>a.w.document.getElementById('confirm-dialog');
-const yes=a=>a.w.document.getElementById('confirm-yes'),no=a=>a.w.document.getElementById('confirm-no');
+const yes=a=>a.w.document.getElementById('confirm-yes');
 const prev={date:'2026-10-01',dayId:'total',entries:{[exercise]:{w:45,t:'hold'},[secondExercise]:{w:60,t:'hold'}}};
 (async()=>{
  {
-  // Vorschläge übernommen, eine Übung abgehakt, eine nicht: Speichern fragt nach.
-  const a=await run({local:[prev]});a.get('showTab("total")');
+  // Vorschläge übernommen, eine Übung abgehakt, eine nicht: ohne Nachfrage speichern,
+  // die nicht abgehakte mit dem Gewicht vom Training davor.
+  const up={date:'2026-10-01',dayId:'total',entries:{[exercise]:{w:45,t:'hold'},[secondExercise]:{w:60,t:'up'}}};
+  const a=await run({local:[up]});a.get('showTab("total")');
   a.w.document.getElementById('prefill-total').click();
   q(a,exercise,'.ex-confirm').click();
-  const save=a.w.document.getElementById('save-total');
-  save.click();await a.settle();
-  assert.equal(dlg(a).open,true,'Unchecked suggestions trigger a question');
-  assert.match(a.w.document.getElementById('confirm-dlg-body').textContent,new RegExp(a.get(`POOL['${secondExercise}'].n`)));
-  no(a).click();await a.settle();
-  assert.equal(a.get('sessions.length'),1,'"Zurück" saves nothing');
-  save.click();await a.settle();yes(a).click();await a.settle();
+  a.w.document.getElementById('save-total').click();await a.settle();
+  assert.equal(dlg(a).open,false,'No question');
   const s=a.get('sessions.find(s=>s.date!=="2026-10-01")');
-  assert.deepEqual(JSON.parse(JSON.stringify(s.entries[secondExercise])),{w:60,t:'hold'},'Unchecked suggestion saved as hold');
+  assert.deepEqual(JSON.parse(JSON.stringify(s.entries[secondExercise])),{w:60,t:'hold'},'Unchecked suggestion saved with previous weight as hold');
   assert.deepEqual(JSON.parse(JSON.stringify(s.entries[exercise])),{w:45,t:'hold'});
   a.dom.window.close();
  }
  {
-  // Nur übernommene Vorschläge, nichts abgehakt: Speichern ist möglich und fragt.
+  // Nur übernommene Vorschläge, nichts abgehakt: Speichern ist möglich, ohne Nachfrage.
   const a=await run({local:[prev]});a.get('showTab("total")');
   a.w.document.getElementById('prefill-total').click();
   const save=a.w.document.getElementById('save-total');
   assert.equal(save.disabled,false,'Save is enabled with only suggestions');
-  save.click();await a.settle();assert.equal(dlg(a).open,true);
-  yes(a).click();await a.settle();
+  save.click();await a.settle();assert.equal(dlg(a).open,false);
   assert.equal(Object.keys(a.get('sessions.find(s=>s.date!=="2026-10-01").entries')).length,2);
   a.dom.window.close();
  }
@@ -54,5 +50,5 @@ const prev={date:'2026-10-01',dayId:'total',entries:{[exercise]:{w:45,t:'hold'},
   assert.equal(cells[0],'45','Shows previous weight instead of 0');
   a.dom.window.close();
  }
- console.log('PASS: unchecked suggestions ask before saving, missing weight takes the previous one (save and history)');
+ console.log('PASS: unchecked suggestions saved without asking (previous weight), missing weight takes the previous one (save and history)');
 })().then(()=>process.exit(0),e=>{console.error(e);process.exit(1);});

@@ -3662,35 +3662,19 @@ function oddText(e, d){
   var info = TRENDS.find(function(t){ return t.t === d.t; });
   return info ? info.gly + " " + info.label : "\u25CF Halten";
 }
-/** Speichern: zuerst nach nicht abgehakten Vorschlägen fragen, damit sie
-    nicht stumm wegfallen (z. B. „Halten“ ohne Änderung). */
+/** Speichern: Nicht abgehakte, übernommene Vorschläge (blau) fallen nicht weg,
+    sondern werden ohne Nachfrage mit dem Gewicht vom Training davor gespeichert
+    (Tendenz „Halten“, falls keine gewählt). */
 function saveDay(day){
-  var pending = pendingSuggestionsOf(day);
-  if(!pending.length){ saveDayChecked(day); return; }
-  var list = h("ul", { class:"odd-list" });
-  pending.forEach(function(e){
-    list.appendChild(h("li", { class:"odd" }, [
-      h("span", { class:"odd-name", text:e.n }),
-      h("span", { class:"odd-pct", text:drafts[e.id].w + " kg" })
-    ]));
+  pendingSuggestionsOf(day).forEach(function(e){
+    var d = drafts[e.id], last = lastWeight(e.id);
+    if(last != null) d.w = fmtKg(last);
+    if(!d.t) d.t = "hold";
+    delete d.auto; delete d.sug;
+    d.ok = true;
   });
-  askConfirm({
-    title: pending.length === 1 ? "1 Übung nicht abgehakt" : pending.length + " Übungen nicht abgehakt",
-    lead: "Übernommene Gewichte mitspeichern? Ohne Tendenz gilt „Halten“.",
-    node: list,
-    okLabel: "Mitspeichern",
-    cancelLabel: "Zurück"
-  }).then(function(ok){
-    if(!ok) return;
-    pending.forEach(function(e){
-      var d = drafts[e.id];
-      if(!d.t) d.t = "hold";
-      delete d.auto; delete d.sug;
-      d.ok = true;
-    });
-    saveDrafts();
-    saveDayChecked(day);
-  });
+  saveDrafts();
+  saveDayChecked(day);
 }
 function saveDayChecked(day){
   var open = openEntriesOf(day);
