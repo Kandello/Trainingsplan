@@ -14,6 +14,9 @@ def minmaxKeystore = System.getenv("MINMAX_KEYSTORE")
 def minmaxKeystorePassword = System.getenv("MINMAX_KEYSTORE_PASSWORD")
 
 android {
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     namespace = "de.kandello.minmax"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
@@ -56,6 +59,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.robolectric:robolectric:4.16"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }
