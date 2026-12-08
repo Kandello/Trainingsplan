@@ -1122,6 +1122,13 @@ dialog.sheet .dlg-inner{padding-top:12px}
 .ex-tags .spec-chip,.ex-tags .suggest{min-height:30px}
 .ex-tags .spec-chip::before,.ex-tags .suggest::before{inset:1px 0}
 .ex.is-done .tag-col:has(.suggest){display:none}
+/* Pfeil beim Wischen nach links auf dem Startbildschirm */
+.swipe-forward{position:fixed;right:0;top:50%;z-index:60;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:#f4f7fb;color:#5b6b7d;box-shadow:0 2px 10px rgba(0,0,0,.25);opacity:0;pointer-events:none;
+  transform:translate(44px,-50%);transition:opacity .15s,background-color .12s,color .12s}
+.swipe-forward svg{width:22px;height:22px}
+.swipe-forward.is-on{opacity:1}
+.swipe-forward.is-ready{background:#2d69ad;color:#fff}
 .ex-body{flex-wrap:nowrap}
 .ex-line{flex:0 0 auto;width:auto}
 .wfield{width:116px}
@@ -1574,7 +1581,9 @@ function restoreStartView(){
   if(!Object.prototype.hasOwnProperty.call(ui,'activeTraining')&&hasTrainingInput(ui.lastTrainingTab)){
     running=ui.activeTraining={planId:activePlanId,dayId:ui.lastTrainingTab,scrollY:0};ui.tab=running.dayId;
   }
-  if(running&&running.planId===activePlanId&&dayById(running.dayId)&&ui.tab!=='overview'){ui.tab=running.dayId;pendingTrainingScroll=running.scrollY||0;return;}
+  // Nur ein Training mit ungespeicherten Eingaben öffnet sich beim Start wieder;
+  // bloß geöffnet (oder gespeichert) startet die App auf dem Startbildschirm.
+  if(running&&running.planId===activePlanId&&dayById(running.dayId)&&hasTrainingInput(running.dayId)&&ui.tab!=='overview'){ui.tab=running.dayId;pendingTrainingScroll=running.scrollY||0;return;}
   ui.tab='overview';
 }
 function rememberTrainingPosition(){
@@ -6267,6 +6276,79 @@ function stepBack(){
    angelegt wurden, nicht als "zurück möglich" — direkt nach dem Start gäbe es
    sonst kein Zurück. true = einen Schritt zurückgegangen, false = nichts mehr. */
 window.minmaxBack=function(){return stepBack();};
+/** Ziel für "vorwärts" vom Startbildschirm: das laufende Training (mit
+    ungespeicherten Eingaben), sonst das zuletzt geöffnete. */
+function forwardTrainingId(){
+  var a=ui.activeTraining;
+  if(a&&a.planId===activePlanId&&dayById(a.dayId)&&hasTrainingInput(a.dayId))return a.dayId;
+  var running=DAYS.filter(function(d){return hasTrainingInput(d.id);})[0];
+  if(running)return running.id;
+  return dayById(ui.lastTrainingTab)?ui.lastTrainingTab:null;
+}
+/* Startbildschirm: Wischen von rechts nach links öffnet dieses Training.
+   Überall auf dem Startbildschirm (nicht nur am Rand: dort liegt bei
+   Gestensteuerung Androids eigenes Zurück), deutlich waagerecht, weit genug. */
+(function(){
+  var START = 10, TRIGGER = 80, swipe = null, cue = null;
+  function scrollsSideways(el){
+    for(; el && el !== document.body; el = el.parentElement){
+      if(el.scrollWidth > el.clientWidth + 1){ var o = getComputedStyle(el).overflowX; if(o === "auto" || o === "scroll") return true; }
+    }
+    return false;
+  }
+  function show(dx, y){
+    if(!cue){
+      cue = h("div", { class:"swipe-forward", "aria-hidden":"true" });
+      var ic = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", "stroke-width":"2.6", "stroke-linecap":"round", "stroke-linejoin":"round" });
+      svg("path", { d:"M9 5l7 7-7 7" }, ic);
+      cue.appendChild(ic);
+      document.body.appendChild(cue);
+    }
+    var p = Math.min(1, dx / TRIGGER);
+    cue.style.top = y + "px";
+    cue.style.transform = "translate(" + Math.round(44 - p * 52) + "px,-50%)";
+    if(p >= 1 && !cue.classList.contains("is-ready")) buzz(10);
+    cue.classList.add("is-on");
+    cue.classList.toggle("is-ready", p >= 1);
+  }
+  function hide(){ if(cue){ cue.classList.remove("is-on", "is-ready"); cue.style.transform = ""; } }
+  function point(e){ var t = e.changedTouches && e.changedTouches[0]; return t ? { x:t.clientX, y:t.clientY } : null; }
+  document.addEventListener("touchstart", function(e){
+    swipe = null;
+    if(ui.tab !== "overview" || !PLANS.length || !e.touches || e.touches.length !== 1) return;
+    if(document.querySelector("dialog[open]")) return;
+    var t = e.target;
+    if(t && t.closest && t.closest('input,textarea,select')) return;
+    if(scrollsSideways(t)) return;
+    if(!forwardTrainingId()) return;
+    swipe = { x:e.touches[0].clientX, y:e.touches[0].clientY, dx:0, live:false };
+  }, { passive:true });
+  document.addEventListener("touchmove", function(e){
+    if(!swipe) return;
+    var pt = point(e);
+    if(!pt) return;
+    var dx = swipe.x - pt.x, dy = pt.y - swipe.y;
+    if(!swipe.live){
+      if(Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ swipe = null; hide(); return; }
+      if(dx < START) return;
+      swipe.live = true;
+    }
+    swipe.dx = dx;
+    if(e.cancelable) e.preventDefault();
+    show(Math.max(0, dx), pt.y);
+  }, { passive:false });
+  document.addEventListener("touchend", function(e){
+    if(!swipe) return;
+    var s = swipe, pt = point(e);
+    swipe = null;
+    hide();
+    if(pt) s.dx = s.x - pt.x;
+    if(!s.live || s.dx < TRIGGER) return;
+    var id = forwardTrainingId();
+    if(id && ui.tab === "overview") goTo(id);
+  });
+  document.addEventListener("touchcancel", function(){ swipe = null; hide(); });
+})();
 window.addEventListener('popstate',function(event){
   var s=currentNavigation(event.state);
   if(s&&s.depth>=navDepth){navDepth=s.depth;return;} // vorwärts: nichts tun
