@@ -23,7 +23,6 @@ import org.robolectric.annotation.Config;
 public class EdgeBackSwipeTest {
     private EdgeBackSwipe swipe;
     private int backs;
-    private boolean canGoBack = true;
     private final List<Integer> page = new ArrayList<>();
     private float d;
     private long t0;
@@ -33,10 +32,7 @@ public class EdgeBackSwipeTest {
         View host = new FrameLayout(a);
         a.setContentView(host);
         d = host.getResources().getDisplayMetrics().density;
-        swipe = new EdgeBackSwipe(host, new EdgeBackSwipe.Back() {
-            @Override public boolean canGoBack() { return canGoBack; }
-            @Override public void goBack() { backs++; }
-        });
+        swipe = new EdgeBackSwipe(host, () -> backs++);
         t0 = SystemClock.uptimeMillis();
     }
 
@@ -93,10 +89,10 @@ public class EdgeBackSwipeTest {
         assertEquals(0, backs);
     }
 
-    @Test public void neverClosesTheApp() {
-        canGoBack = false;
-        path(new float[][]{{4, 400}, {60, 400}, {130, 400}});
-        assertEquals(0, backs);
+    @Test public void worksRightAfterStart() {
+        // Kein Abfragen des Verlaufs beim Aufsetzen: sofort nach dem Start bereit.
+        path(new float[][]{{2, 300}, {50, 300}, {120, 300}});
+        assertEquals(1, backs);
     }
 
     @Test public void swipingBackLeftCancels() {

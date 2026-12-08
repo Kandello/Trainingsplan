@@ -27,7 +27,7 @@ import androidx.core.view.WindowInsetsCompat;
  * Wischen erkannt ist, bekommt die Seite ein Abbrechen und scrollt nicht mit.
  */
 final class EdgeBackSwipe {
-    interface Back { boolean canGoBack(); void goBack(); }
+    interface Back { void goBack(); }
 
     static final float EDGE_DP = 32f, START_DP = 12f, TRIGGER_DP = 80f, SLOPE_DP = 14f;
     static final long HOLD_MS = 350;
@@ -52,7 +52,7 @@ final class EdgeBackSwipe {
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 reset();
-                tracking = ev.getX() <= leftInset() + EDGE_DP * density && back.canGoBack();
+                tracking = ev.getX() <= leftInset() + EDGE_DP * density;
                 downX = ev.getX();
                 downY = ev.getY();
                 downAt = ev.getEventTime();
@@ -84,7 +84,7 @@ final class EdgeBackSwipe {
                 if (!swiping) { tracking = false; return false; }
                 boolean go = ev.getX() - downX >= TRIGGER_DP * density;
                 reset();
-                if (go && back.canGoBack()) back.goBack();
+                if (go) back.goBack();
                 return true;
             case MotionEvent.ACTION_CANCEL:
             case MotionEvent.ACTION_POINTER_DOWN:

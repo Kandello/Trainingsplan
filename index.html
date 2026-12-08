@@ -6252,15 +6252,21 @@ function stepBack(){
     var dialog=focused||dialogs[dialogs.length-1];
     if(dialog.id==='studio-dialog'){
       var back=document.getElementById('studio-back');
-      if(back&&!back.disabled){back.click();return;}
-      if(!PLANS.length)return; // Startbildschirm ohne Plan bleibt offen
+      if(back&&!back.disabled){back.click();return true;}
+      if(!PLANS.length)return true; // Startbildschirm ohne Plan bleibt offen
     }
     var cancel=new Event('cancel',{cancelable:true});
     if(dialog.dispatchEvent(cancel)){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}
-    return;
+    return true;
   }
-  if(PLANS.length&&ui.tab!=='overview')goTo('overview',{history:false});
+  if(PLANS.length&&ui.tab!=='overview'){goTo('overview',{history:false});return true;}
+  return false;
 }
+/* Android-Hülle: Zurück-Taste und Randwischen rufen das direkt auf, statt über
+   den Verlauf zu gehen. Chromium zählt Verlaufseinträge, die ohne Antippen
+   angelegt wurden, nicht als "zurück möglich" — direkt nach dem Start gäbe es
+   sonst kein Zurück. true = einen Schritt zurückgegangen, false = nichts mehr. */
+window.minmaxBack=function(){return stepBack();};
 window.addEventListener('popstate',function(event){
   var s=currentNavigation(event.state);
   if(s&&s.depth>=navDepth){navDepth=s.depth;return;} // vorwärts: nichts tun

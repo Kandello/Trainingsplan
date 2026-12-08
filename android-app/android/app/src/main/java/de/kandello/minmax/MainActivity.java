@@ -17,33 +17,55 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RestAlarmPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        // Zurück-Taste wie im Browser: ein Schritt im Verlauf der Seite. Die Web-App
-        // legt dort Wachen an und geht damit zur Übersicht bzw. schließt Fenster.
-        // Nur ohne Verlauf schließt die Taste die App.
+        // Zurück-Taste: zuerst direkt in der Web-App einen Schritt zurück
+        // (Fenster schließen, zur Übersicht). Nicht über den Verlauf: Chromium
+        // zählt Einträge, die ohne Antippen angelegt wurden, nicht als
+        // "zurück möglich" - direkt nach dem Start gäbe es sonst keins.
+        // Ältere Seite ohne minmaxBack bzw. nichts mehr zu tun: wie bisher
+        // über den Verlauf, ohne Verlauf schließt die Taste die App.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                WebView wv = bridge != null ? bridge.getWebView() : null;
-                if (wv != null && wv.canGoBack()) {
-                    wv.goBack();
-                    return;
-                }
-                setEnabled(false);
-                getOnBackPressedDispatcher().onBackPressed();
-                setEnabled(true);
+                webBack(handled -> {
+                    if (handled) return;
+                    WebView wv = webView();
+                    if (wv != null && wv.canGoBack()) {
+                        wv.goBack();
+                        return;
+                    }
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                });
             }
         });
         // Wischen vom linken Rand = Zurück, auch bei Drei-Knopf-Navigation.
-        // Nur wenn die Seite einen Schritt zurück kann; schließt nie die App.
-        edgeBack = new EdgeBackSwipe(getWindow().getDecorView(), new EdgeBackSwipe.Back() {
-            @Override public boolean canGoBack() {
-                WebView wv = bridge != null ? bridge.getWebView() : null;
-                return wv != null && wv.canGoBack();
-            }
-            @Override public void goBack() {
-                getOnBackPressedDispatcher().onBackPressed();
-            }
-        });
+        // Schließt nie die App.
+        edgeBack = new EdgeBackSwipe(getWindow().getDecorView(), () -> webBack(handled -> {
+            if (handled || !webHasNoBack) return;
+            WebView wv = webView();
+            if (wv != null && wv.canGoBack()) wv.goBack();
+        }));
+    }
+
+    private interface Result { void done(boolean handled); }
+
+    /** true nach dem Aufruf: die Seite kennt minmaxBack nicht (ältere Version). */
+    private boolean webHasNoBack;
+
+    private WebView webView() { return bridge != null ? bridge.getWebView() : null; }
+
+    /** Ruft window.minmaxBack() der Web-App auf; handled = einen Schritt zurück. */
+    private void webBack(Result result) {
+        WebView wv = webView();
+        if (wv == null) { webHasNoBack = true; result.done(false); return; }
+        wv.evaluateJavascript(
+            "typeof window.minmaxBack==='function'?String(window.minmaxBack()):'none'",
+            value -> {
+                String v = value == null ? "" : value;
+                webHasNoBack = v.contains("none") || !(v.contains("true") || v.contains("false"));
+                result.done(v.contains("true"));
+            });
     }
 
     @Override
