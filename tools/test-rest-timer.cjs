@@ -16,7 +16,10 @@ const q=(a,id,sel)=>a.w.document.querySelector(`[data-ex="${id}"] ${sel}`);
  assert.equal(dlg.open,false);
  assert.equal(a.get(`exSpec['${exercise}'].rest`),105,'The chosen time is stored per exercise');
  assert.equal(a.get(`POOL['${exercise}'].rest`),105);
- assert.equal(a.get('ui.restTimer.exId'),exercise);assert.equal(a.get('ui.restTimer.endAt'),now+105000);
+ assert.ok(!a.get('ui.restTimer'),'Saving a time does not start the clock');
+ assert.equal(btn().querySelector('.rest-txt').textContent,'1:45');
+ // Only a short tap on the clock starts it.
+ btn().click();assert.equal(a.get('ui.restTimer.exId'),exercise);assert.equal(a.get('ui.restTimer.endAt'),now+105000);
  assert.equal(btn().classList.contains('is-running'),true);assert.equal(btn().querySelector('.rest-txt').textContent,'1:45');
  const edge=a.w.document.querySelector('.rest-edge');assert.ok(edge&&edge.classList.contains('is-on'),'Edge line is shown');
  assert.ok(edge.querySelector('path').getAttribute('d').startsWith('M'+(a.w.innerWidth/2)+' 2.5 H'),'Starts at the top centre, clockwise');
@@ -30,9 +33,10 @@ const q=(a,id,sel)=>a.w.document.querySelector(`[data-ex="${id}"] ${sel}`);
  btn().click();assert.equal(a.get('ui.restTimer.total'),105);assert.equal(dlg.open,false);
  now+=105000;a.get('RestTimer.tick()');
  assert.deepEqual(vib,[1000]);assert.equal(a.get('ui.restTimer'),null);assert.equal(btn().classList.contains('is-running'),false);
- // A preset saves and starts at once; a second exercise replaces the running pause.
- a.get(`RestTimer.openSheet('${secondExercise}')`);a.w.document.querySelectorAll('.rest-preset')[1].click();
- assert.equal(a.get(`exSpec['${secondExercise}'].rest`),120);assert.equal(a.get('ui.restTimer.exId'),secondExercise);
+ // A preset only saves and leaves a running pause alone; a second clock replaces it.
+ btn().click();a.get(`RestTimer.openSheet('${secondExercise}')`);a.w.document.querySelectorAll('.rest-preset')[1].click();
+ assert.equal(a.get(`exSpec['${secondExercise}'].rest`),120);assert.equal(a.get('ui.restTimer.exId'),exercise);
+ q(a,secondExercise,'.rest-btn').click();assert.equal(a.get('ui.restTimer.exId'),secondExercise);
  btn().click();assert.equal(a.get('ui.restTimer.exId'),exercise,'Only one pause runs at a time');
  assert.equal(q(a,secondExercise,'.rest-btn').classList.contains('is-running'),false);
  // The stored time travels with the plan to the cloud.
@@ -47,5 +51,5 @@ const q=(a,id,sel)=>a.w.document.querySelector(`[data-ex="${id}"] ${sel}`);
  const bv=[];b.w.navigator.vibrate=v=>{bv.push(v);return true;};b.w.Date.now=()=>now+200000;b.get('RestTimer.resume()');
  assert.deepEqual(bv,[1000]);assert.equal(b.get('ui.restTimer'),null);
  b.dom.window.close();
- console.log('PASS: per-exercise rest time (synced), setting sheet, one-tap start, countdown on clock, cancel, end vibration only, single timer, resume after reload, late signal');
+ console.log('PASS: per-exercise rest time (synced), setting sheet, save without start, one-tap start, countdown on clock, cancel, end vibration only, single timer, resume after reload, late signal');
 })().then(()=>process.exit(0),e=>{console.error(e);process.exit(1);});

@@ -1340,7 +1340,7 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
       <output id="rest-value" aria-live="polite">1:30</output>
       <button type="button" class="rest-step" id="rest-plus" aria-label="15 Sekunden mehr">+15</button>
     </div>
-    <button type="button" class="btn-primary rest-start" id="rest-start">Start</button>
+    <button type="button" class="btn-primary rest-start" id="rest-start">Speichern</button>
   </div>
 </dialog>
 
@@ -2224,7 +2224,8 @@ function wireMenu(){
    5b. Pausentimer
    ------------------------------------------------------------
    Pausendauer je Übung (exSpec[id].rest, mit dem Konto synchronisiert).
-   Uhrsymbol antippen startet, gedrückt halten stellt ein. Läuft die Pause,
+   Uhrsymbol antippen startet, gedrückt halten stellt ein (speichert nur, startet
+   nicht). Läuft die Pause,
    wächst eine schmale Linie von oben Mitte im Uhrzeigersinn am Bildschirm-
    rand entlang; ist das Rechteck geschlossen, folgen ein leiser Ton und
    1 s Vibration. Zeitbasis ist der Endzeitpunkt (ui.restTimer), damit
@@ -2338,7 +2339,7 @@ var RestTimer = (function(){
     box.replaceChildren();
     REST_PRESETS.forEach(function(sec){
       var p = h("button", { type:"button", class:"rest-preset" + (sec === restOf(exId) ? " is-current" : ""), text:fmtRest(sec),
-        "aria-label":fmtRest(sec) + " Minuten speichern und starten" });
+        "aria-label":fmtRest(sec) + " Minuten speichern" });
       p.addEventListener("click", function(){ choose(sec); });
       box.appendChild(p);
     });
@@ -2356,7 +2357,7 @@ var RestTimer = (function(){
     sec = Math.min(REST_MAX, Math.max(REST_MIN, sec));
     setSpec(exId, { rest:sec });
     closeSheet();
-    start(exId, sec);
+    paintAll();
   }
   function wire(){
     var dlg = document.getElementById("rest-dialog");
