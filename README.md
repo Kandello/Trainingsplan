@@ -53,7 +53,8 @@ unberührte übernommene Vorschläge werden nicht gespeichert.
 
 Pausentimer: Das Uhrsymbol im Kartenkopf startet die Pause mit der je Übung
 gespeicherten Dauer (mit dem Konto synchronisiert); gedrückt halten öffnet die
-Einstellung (1:00 / 1:30 / 2:00 / 3:00, ±15 s). Eine schmale Linie mit
+Einstellung (1:30 / 2:00 / 2:30 / 3:00, ±15 s); Wählen speichert nur, die Uhr
+startet erst durch kurzes Antippen. Eine schmale Linie mit
 dezentem Blauverlauf wächst von oben Mitte im Uhrzeigersinn um den Bildschirm;
 ist sie geschlossen, folgen ein leiser Ton und 1 s Vibration. Das Uhrsymbol
 zeigt die Restzeit, Antippen bricht ab. Die Pause läuft über Endzeitpunkt und
