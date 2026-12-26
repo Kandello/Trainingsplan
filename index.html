@@ -2159,39 +2159,76 @@ function goTo(id, opts){
     delete root.dataset.vt;
   });
 }
-/** Bottom-Sheets: Griff oben, nach unten ziehen schliesst. */
+/** Bottom-Sheets: nach unten ziehen schliesst. Mit dem Finger von überall
+    (sobald nichts mehr nach oben zu scrollen ist), mit der Maus am Griff.
+    Finger laufen über Touch-Ereignisse: Zeiger-Ereignisse bricht der Browser
+    beim ersten Zug mit pointercancel ab, weil er selbst scrollen will. */
 function wireSheets(){
   document.querySelectorAll("dialog.sheet").forEach(function(dlg){
     if(dlg.querySelector(".sheet-grip")) return;
     dlg.insertBefore(h("div", { class:"sheet-grip", "aria-hidden":"true" }), dlg.firstChild);
-    var startY = null, dy = 0, t0 = 0, id = null;
-    dlg.addEventListener("pointerdown", function(e){
-      var r = dlg.getBoundingClientRect();
-      if(e.clientY - r.top > 48 || e.target.closest("input,select,textarea")) return;
-      startY = e.clientY; dy = 0; t0 = Date.now(); id = e.pointerId;
-      try{ dlg.setPointerCapture(id); }catch(ignore){}
+    var start = null, dy = 0;
+    function begin(x, y, target){ start = { x:x, y:y, t:Date.now(), target:target, live:false }; dy = 0; }
+    function drag(y){
+      start.live = true;
+      dy = Math.max(0, y - start.y);
       dlg.classList.add("is-dragging");
-    });
-    dlg.addEventListener("pointermove", function(e){
-      if(startY === null) return;
-      dy = Math.max(0, e.clientY - startY);
       dlg.style.transform = "translateY(" + dy + "px)";
-    });
-    function end(){
-      if(startY === null) return;
-      var fast = dy > 30 && dy / Math.max(1, Date.now() - t0) > 0.6;
-      startY = null;
+    }
+    function end(cancelled){
+      if(!start) return;
+      var live = start.live, fast = dy > 30 && dy / Math.max(1, Date.now() - start.t) > 0.6;
+      start = null;
       dlg.classList.remove("is-dragging");
-      if(dy > 90 || fast){
-        if(dlg.dispatchEvent(new Event("cancel", { cancelable:true }))){
-          if(typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open");
-        }
-      }
+      if(live && !cancelled && (dy > 90 || fast)) closeSheetDialog(dlg);
       dlg.style.transform = "";
     }
-    dlg.addEventListener("pointerup", end);
-    dlg.addEventListener("pointercancel", end);
+    function scrolled(el){
+      for(; el; el = el.parentElement){
+        if(el.scrollTop > 0) return true;
+        if(el === dlg) return false;
+      }
+      return false;
+    }
+    dlg.addEventListener("touchstart", function(e){
+      start = null;
+      if(e.touches.length !== 1 || e.target === dlg && e.touches[0].clientY < dlg.getBoundingClientRect().top) return;
+      if(e.target.closest("input,select,textarea")) return;
+      begin(e.touches[0].clientX, e.touches[0].clientY, e.target);
+    }, { passive:true });
+    dlg.addEventListener("touchmove", function(e){
+      if(!start) return;
+      var t = e.touches[0];
+      if(!start.live){
+        var mx = t.clientX - start.x, my = t.clientY - start.y;
+        if(!mx && !my) return;
+        /* Nur ein Zug nach unten gehört dem Fenster; sonst scrollt der Browser. */
+        if(my <= Math.abs(mx) || scrolled(start.target)){ start = null; return; }
+      }
+      if(e.cancelable) e.preventDefault();
+      drag(t.clientY);
+    }, { passive:false });
+    dlg.addEventListener("touchend", function(){ end(false); });
+    dlg.addEventListener("touchcancel", function(){ end(true); });
+    dlg.addEventListener("pointerdown", function(e){
+      if(e.pointerType === "touch") return;
+      if(e.clientY - dlg.getBoundingClientRect().top > 48 || e.target.closest("input,select,textarea")) return;
+      begin(e.clientX, e.clientY, e.target);
+      try{ dlg.setPointerCapture(e.pointerId); }catch(ignore){}
+    });
+    dlg.addEventListener("pointermove", function(e){ if(start && e.pointerType !== "touch") drag(e.clientY); });
+    dlg.addEventListener("pointerup", function(e){ if(e.pointerType !== "touch") end(false); });
+    dlg.addEventListener("pointercancel", function(e){ if(e.pointerType !== "touch") end(true); });
   });
+  /* Der Verlauf ist nur zum Ansehen: Tippen daneben schliesst ihn. */
+  var hist = document.getElementById("dayhist-dialog");
+  hist.addEventListener("click", function(e){
+    if(e.target === hist && e.clientY < hist.getBoundingClientRect().top) closeSheetDialog(hist);
+  });
+}
+function closeSheetDialog(dlg){
+  if(!dlg.dispatchEvent(new Event("cancel", { cancelable:true }))) return;
+  if(typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open");
 }
 
 /* Menü: Pläne, Farben, Sync, Daten. Jeder Eintrag schliesst das Menü. */
@@ -3463,7 +3500,7 @@ function buildDayView(day){
     : "Noch kein Training erfasst";
   var histBtn = h("button", { class:"day-hist-btn", type:"button", title:"Verlauf", "aria-label":"Verlauf " + day.name });
   var hsv = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", "stroke-width":"1.9", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" });
-  svg("path", { d:"M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3.5 2" }, hsv);
+  svg("path", { d:"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" }, hsv);
   histBtn.appendChild(hsv);
   histBtn.addEventListener("click", function(){ openDayHistory(day); });
   view.appendChild(h("div", { class:"day-head" }, [
