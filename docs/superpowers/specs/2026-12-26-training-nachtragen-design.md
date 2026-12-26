@@ -5,7 +5,7 @@ Ein Training, das nicht in der App protokolliert wurde, später für seinen Tag
 speichern, damit Kalender, Verlauf und Vorschläge stimmen.
 
 ## Ablauf
-1. Hauptbildschirm: neuer Button "Nachtragen" (Icon Kalender mit Plus) neben
+1. Hauptbildschirm: neuer kleiner Button nur mit Icon (Kalender mit Plus) neben
    "Fortschritt".
 2. Fenster: Datum (vorbelegt: gestern, keine Zukunft) und Trainingstag des
    aktiven Plans.
