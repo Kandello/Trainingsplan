@@ -9,17 +9,16 @@ speichern, damit Kalender, Verlauf und Vorschläge stimmen.
    "Fortschritt".
 2. Fenster: Datum (vorbelegt: gestern, keine Zukunft) und Trainingstag des
    aktiven Plans.
-3. Zwei Wege:
-   - "Wie letztes Mal": speichert sofort Gewichte und Tendenzen des letzten
-     Trainings dieses Tages vor dem gewählten Datum.
-   - "Gewichte eintragen": Liste der Übungen mit denselben Werten
-     vorausgefüllt, Gewicht und Tendenz änderbar, dann speichern. Ein leeres
-     Feld wird nicht gespeichert.
+3. Darunter eine Zeile "Gewichte - wie am <Datum>". Ein Knopf "Eintragen"
+   speichert Gewichte und Tendenzen des letzten Trainings dieses Tages vor dem
+   gewählten Datum.
+4. Antippen der Zeile klappt die Übungen auf; Gewicht und Tendenz sind dort
+   änderbar, derselbe Knopf speichert. Ein leeres Feld wird nicht gespeichert.
 
 ## Regeln (Vorschlag von Claude)
 - Gibt es für Datum und Trainingstag schon eine Einheit, wird nichts
   überschrieben; Hinweis: im Trainings-Log korrigieren.
-- Ohne früheres Training ist "Wie letztes Mal" gesperrt.
+- Ohne früheres Training ist die Liste offen und leer.
 - Ein laufendes Training und seine Eingaben bleiben unberührt.
 - Gespeichert und synchronisiert wird wie jede normale Einheit.
 - Auffällige Gewichte lösen dieselbe Rückfrage aus wie beim normalen Speichern.
