@@ -78,6 +78,11 @@ Fortschritt lässt sich der Zeitraum (3 M, 6 M, 1 J, Alle) wählen; bei einer
 Einzelübung stehen Bestwert und Veränderung im Zeitraum unter dem Titel, der
 Bestwert ist im Diagramm markiert.
 
+Nachtragen: Das Kalender-Plus neben „Fortschritt“ öffnet die Trainingstage in
+warmer Farbe. Ein Tag zeigt die Übungen mit den Werten des letzten Trainings vor
+dem gewählten Datum (voreingestellt gestern); „Speichern“ steht oben und unten.
+Vorhandene Einheiten und das laufende Training bleiben unberührt.
+
 Bewegung: Seitenwechsel laufen mit View Transitions (die Tageskachel wächst
 zur Tagesansicht), Dialoge kommen als Bottom-Sheets von unten und schliessen
 per Ziehen am Griff. Eingeloggte Übungen, Fortschrittssegmente und Hinweise
@@ -91,7 +96,7 @@ das Neuladen.
 
 Prüfungen: `node tools/test.cjs`, `node tools/test-sdk.cjs`, `node tools/test-motion.cjs`, `node tools/test-overview-menu.cjs`,
 `node tools/test-training-view.cjs`, `node tools/test-rest-timer.cjs`,
-`node tools/test-round2.cjs`, `node tools/test-studio.cjs` und `node tools/test-stale-instance.cjs`.
+`node tools/test-round2.cjs`, `node tools/test-studio.cjs` und `node tools/test-stale-instance.cjs`, `node tools/test-backfill.cjs`.
 Kontotrennung: `node tools/test-accounts.cjs`; Browser-/Mehrtab-Prüfung:
 `node tools/preview-accounts.cjs`. Der echte lokale Regeltest läuft mit
 `node tools/run-account-rules.cjs` (Firebase CLI und Java 21; ausschließlich

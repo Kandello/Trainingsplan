@@ -949,6 +949,35 @@ dialog.sheet .dlg-inner{padding:18px 16px 16px}
 .range-chip{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface-1);font-size:13px;font-weight:650;color:var(--text-2)}
 .range-chip[aria-checked="true"]{background:var(--text-1);color:#fff;border-color:var(--text-1)}
 
+/* Training nachtragen: Kopie der Startseite, warm statt blau, damit klar ist, wo man ist. */
+.overview-buttons{display:flex;gap:8px}
+.overview-backfill{justify-content:center;width:44px;padding:0}
+.overview-progress.overview-backfill svg{width:22px;height:22px}
+#backfill-dialog{box-sizing:border-box;position:fixed;inset:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;margin:0;padding:0;border:0;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(160deg,#5a3d1c,#2b1c0c);color:#fff}
+.bf-inner{box-sizing:border-box;max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
+.bf-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.bf-back,.bf-save{min-height:44px;border-radius:12px;font-weight:700;font-size:14px}
+.bf-back{padding:0 14px;border:1px solid #ffffff66;background:transparent;color:#fff}
+.bf-save{padding:0 22px;border:0;background:#ffd58a;color:#2b1c0c}
+.bf-save:disabled{opacity:.45}
+.bf-save.is-bottom{display:block;width:100%;min-height:52px;margin-top:14px;font-size:16px}
+#backfill-dialog h2{margin:6px 0 4px;font-size:28px;letter-spacing:-.03em;color:#fff}
+.bf-sub{margin:0 0 18px;font-size:14px;color:#f3e3c8}
+.bf-date{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-weight:700}
+.bf-date input{min-height:44px;padding:0 12px;border:0;border-radius:12px;background:#fff8ec;color:#2b1c0c;font:inherit}
+.bf-note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff1d6;color:#5a2d00;font-size:13px}
+#backfill-dialog .day-tile{background:#fff6e6;border-color:#e8cf9f;color:#2b1c0c}
+#backfill-dialog .day-tile-arrow{color:#9a6412}
+#backfill-dialog .day-tile-rel{color:#2b1c0c}
+#backfill-dialog .day-tile-last{color:#6b5232}
+.bf-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;padding:10px 12px;border-radius:14px;background:#fff6e6;color:#2b1c0c}
+.bf-name{flex:1 1 100%;font-weight:700;font-size:14px}
+.bf-kg{display:flex;align-items:center;gap:6px;font-size:13px}
+.bf-kg input{width:84px;min-height:44px;border:1px solid #e0c48d;border-radius:10px;background:#fff;color:#2b1c0c;text-align:center;font:inherit;font-weight:700}
+.bf-trends{display:flex;gap:6px;margin-left:auto}
+.bf-trends button{width:44px;height:44px;border:1px solid #e0c48d;border-radius:10px;background:#fff;color:#6b5232}
+.bf-trends button[aria-checked="true"]{background:#5a3d1c;border-color:#5a3d1c;color:#fff}
+
 #menu-dialog .sync-chip{max-width:none}
 .day-tile,.day-tile:is(*){min-height:132px}
 @media(max-width:380px){.day-tile{min-height:124px}}
@@ -1328,6 +1357,10 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
     <h2 id="dayhist-title">Verlauf</h2>
     <div id="dayhist-body"></div>
   </div>
+</dialog>
+
+<dialog id="backfill-dialog" aria-labelledby="bf-title">
+  <div class="bf-inner" id="backfill-body"></div>
 </dialog>
 
 <dialog id="rest-dialog" class="sheet" aria-labelledby="rest-dlg-title">
@@ -3601,7 +3634,7 @@ function discardDay(day){
 const OUTLIER_LIMIT = 0.30;
 
 /** Findet Eingaben, die stark vom letzten erfassten Gewicht abweichen — meist Tippfehler. */
-function findOutliers(entries){
+function findOutliers(entries, reference){
   var out = [];
   Object.keys(entries).forEach(function(id){
     var w = entries[id].w;
@@ -3610,7 +3643,7 @@ function findOutliers(entries){
        Abweichung ist hier kein sinnvolles Signal (0→5 kg wäre schon +∞ %,
        2,5→5 kg +100 %, beides normale Steigerungen, kein Tippfehler). */
     if(POOL[id] && POOL[id].bodyweight) return;
-    var last = lastWeight(id);
+    var last = (reference || lastWeight)(id);
     if(last == null || last <= 0) return;
     var rel = Math.abs(w - last) / last;
     if(rel > OUTLIER_LIMIT){
@@ -3673,6 +3706,164 @@ function saveConfirmed(day){
     return;
   }
   commitDay(day, date, entries, count);
+}
+
+/* ============================================================
+   8b. Training nachtragen
+   Eigene Eingaben, getrennt von den Entwürfen des laufenden Trainings.
+   ============================================================ */
+/* dayId null = Auswahl der Trainingstage. edited: von Hand Geändertes je Übung,
+   bleibt beim Datumswechsel stehen. */
+var backfill = null;
+
+function yesterdayISO(){
+  var d = new Date(); d.setDate(d.getDate() - 1);
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+/** Letztes Gewicht einer Übung vor dem Datum. */
+function weightBefore(exId, date){
+  var hist = historyOf(exId).filter(function(x){ return x.date < date; });
+  return hist.length ? hist[hist.length-1].w : null;
+}
+/** Feldwerte einer Übung: von Hand geändert, sonst aus dem letzten Training
+    dieses Tages vor dem gewählten Datum. */
+function backfillValue(exId){
+  if(backfill.edited[exId]) return backfill.edited[exId];
+  var last = null;
+  sessions.forEach(function(s){
+    if(s.dayId === backfill.dayId && s.date < backfill.date && s.entries && Object.keys(s.entries).length
+      && (!last || s.date > last.date)) last = s;
+  });
+  var e = last && last.entries[exId];
+  if(!e) return { w:"", t:"hold" };
+  var w = typeof e.w === "number" ? e.w : weightBefore(exId, backfill.date);
+  return { w:w == null ? "" : fmtKg(w), t:e.t || "hold" };
+}
+
+function openBackfill(){
+  var dlg = document.getElementById("backfill-dialog");
+  backfill = { owner:store.owner, dayId:null, date:yesterdayISO(), edited:{} };
+  renderBackfill();
+  if(typeof dlg.showModal === "function"){ if(!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
+}
+function closeBackfill(){
+  var dlg = document.getElementById("backfill-dialog");
+  if(typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open");
+}
+/** Zurück: aus der Liste zur Auswahl, von der Auswahl zur Startseite. */
+function backfillBack(){
+  if(backfill && backfill.dayId){ backfill.dayId = null; backfill.edited = {}; renderBackfill(); }
+  else closeBackfill();
+}
+document.getElementById("backfill-dialog").addEventListener("cancel", function(e){
+  e.preventDefault(); backfillBack();
+});
+
+function renderBackfill(){
+  var box = document.getElementById("backfill-body");
+  var day = backfill.dayId && dayById(backfill.dayId);
+  var back = h("button", { class:"bf-back", type:"button", text:"‹ Zurück" });
+  back.addEventListener("click", backfillBack);
+  var bar = h("div", { class:"bf-bar" }, [ back ]);
+  box.replaceChildren(bar);
+  if(!day){
+    box.appendChild(h("h2", { id:"bf-title", text:"Training nachtragen" }));
+    box.appendChild(h("p", { class:"bf-sub", text:"Wähle deinen Trainingstag." }));
+    var grid = h("div", { class:"day-overview-grid" });
+    DAYS.forEach(function(d){
+      var last = lastSessionOf(d.id);
+      var tile = h("button", { type:"button", class:"day-tile", "data-backfill-day":d.id });
+      var arrow = svg("svg", { class:"day-tile-arrow", viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" });
+      svg("path", { d:"M5 12h14m-6-6 6 6-6 6" }, arrow);
+      tile.appendChild(arrow);
+      tile.appendChild(h("strong", { class:"day-tile-name", text:d.name }));
+      tile.appendChild(h("span", { class:"day-tile-last" }, [
+        h("span", { class:"day-tile-rel", text:last ? relDay(last.date) : "Noch nie" }),
+        h("span", { class:"day-tile-date", text:last ? DF_LONG.format(isoToDate(last.date)) : "–" })
+      ]));
+      tile.addEventListener("click", function(){ backfill.dayId = d.id; renderBackfill(); document.getElementById("backfill-dialog").scrollTop = 0; });
+      grid.appendChild(tile);
+    });
+    box.appendChild(grid);
+    return;
+  }
+
+  var exists = !!findSession(day.id, backfill.date);
+  var valid = !!backfill.date && backfill.date <= todayISO();
+  function saveButton(extra){
+    var b = h("button", { class:"bf-save" + extra, type:"button", text:"Speichern" });
+    b.disabled = exists || !valid;
+    b.addEventListener("click", function(){ saveBackfill(day); });
+    return b;
+  }
+  bar.appendChild(saveButton(""));
+  box.appendChild(h("h2", { id:"bf-title", text:day.name }));
+  var date = h("input", { type:"date", id:"bf-date", max:todayISO() });
+  date.value = backfill.date;
+  date.addEventListener("change", function(){ backfill.date = date.value; renderBackfill(); });
+  box.appendChild(h("label", { class:"bf-date" }, [ h("span", { text:"Datum" }), date ]));
+  if(exists) box.appendChild(h("p", { class:"bf-note", text:"An diesem Tag ist das Training schon eingetragen. Ändern kannst du es im Trainings-Log unter Fortschritt." }));
+  else if(!valid) box.appendChild(h("p", { class:"bf-note", text:"Bitte ein Datum bis heute wählen." }));
+
+  day.ex.forEach(function(e){
+    if(e.empty) return;
+    var v = backfillValue(e.id);
+    function keep(){ return backfill.edited[e.id] || (backfill.edited[e.id] = { w:v.w, t:v.t }); }
+    var inp = h("input", { type:"text", inputmode:"decimal", autocomplete:"off", "aria-label":"Gewicht " + e.n });
+    inp.value = v.w;
+    inp.addEventListener("input", function(){ inp.value = sanitizeInput(inp.value); keep().w = inp.value; });
+    var trends = h("div", { class:"bf-trends", role:"radiogroup", "aria-label":"Tendenz " + e.n });
+    TRENDS.forEach(function(t){
+      var b = h("button", { type:"button", role:"radio", "data-t":t.t, "aria-label":t.label, "aria-checked":String(v.t === t.t), text:t.gly });
+      b.addEventListener("click", function(){
+        keep().t = t.t;
+        Array.from(trends.children).forEach(function(x){ x.setAttribute("aria-checked", String(x === b)); });
+      });
+      trends.appendChild(b);
+    });
+    box.appendChild(h("div", { class:"bf-row", "data-bf":e.id }, [
+      h("span", { class:"bf-name", text:e.n }),
+      h("label", { class:"bf-kg" }, [ inp, h("span", { text:e.bodyweight ? "kg zusätzlich" : "kg" }) ]),
+      trends
+    ]));
+  });
+  box.appendChild(saveButton(" is-bottom"));
+}
+
+/** Speichert die Liste als Einheit des gewählten Datums. Leere Felder fehlen. */
+function saveBackfill(day){
+  var date = backfill.date, owner = backfill.owner, entries = {}, count = 0;
+  day.ex.forEach(function(e){
+    if(e.empty) return;
+    var v = backfillValue(e.id), w = parseKg(v.w);
+    if(w == null) return;
+    entries[e.id] = { w:w, t:v.t };
+    count++;
+  });
+  if(!count){ toast("Keine Gewichte eingetragen"); return; }
+
+  function commit(){
+    /* Inzwischen anderes Konto, anderer Plan oder schon eingetragen: nichts schreiben. */
+    if(store.owner !== owner || dayById(day.id) !== day || findSession(day.id, date)){ closeBackfill(); return; }
+    var session = { date:date, dayId:day.id, entries:entries };
+    sessions.push(session);
+    saveSessions();
+    Sync.push(session);
+    closeBackfill();
+    refreshFromData();
+    renderLog();
+    buzz(20);
+    showSaveWindow({ date:date, kg:totalMovedKg(entries), count:count,
+      total:day.ex.filter(function(e){ return !e.empty; }).length });
+  }
+  var odd = findOutliers(entries, function(id){ return weightBefore(id, date); });
+  if(!odd.length){ commit(); return; }
+  askConfirm({
+    title: odd.length === 1 ? "Ungewöhnliches Gewicht" : "Ungewöhnliche Gewichte",
+    lead: (odd.length === 1 ? "Ein Wert weicht" : odd.length + " Werte weichen")
+        + " um mehr als " + Math.round(OUTLIER_LIMIT * 100) + " % vom Training davor ab. Stimmt das?",
+    node: outlierNode(odd), okLabel:"Trotzdem speichern", cancelLabel:"Nochmal prüfen"
+  }).then(function(ok){ if(ok) commit(); });
 }
 
 /** Beendet Goldrahmen und Klappen aller Karten unter root sofort. */
@@ -6432,7 +6623,9 @@ function buildOverviewView(){
   head.appendChild(h('h2',{text:'Dein Training'}));
   var actions=h('div',{class:'overview-actions'},[h('p',{text:'Wähle deinen Trainingstag.'})]);
   var progress=h('button',{class:'overview-progress',type:'button',text:'Fortschritt'}),ic=svg('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
-  svg('path',{d:'M4 19h16M6 15l4-5 3 3 5-7'},ic);progress.prepend(ic);progress.addEventListener('click',function(){goTo('progress');});actions.appendChild(progress);head.appendChild(actions);view.appendChild(head);
+  svg('path',{d:'M4 19h16M6 15l4-5 3 3 5-7'},ic);progress.prepend(ic);progress.addEventListener('click',function(){goTo('progress');});var past=h('button',{class:'overview-progress overview-backfill',type:'button','aria-label':'Training nachtragen',title:'Training nachtragen'}),pi=svg('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+  svg('path',{d:'M8 2v4M16 2v4M3 10h18M21 12V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7M18 15v6M15 18h6'},pi);past.appendChild(pi);past.addEventListener('click',openBackfill);
+  actions.appendChild(h('div',{class:'overview-buttons'},[past,progress]));head.appendChild(actions);view.appendChild(head);
   view.appendChild(h('div',{class:'day-overview-grid',id:'day-overview-grid'}));
   view.appendChild(h('div',{class:'train-cal',id:'train-cal'}));return view;
 }
