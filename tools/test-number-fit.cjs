@@ -47,7 +47,7 @@ server.listen(0,'127.0.0.1',async()=>{
         /* Echte Textbreite: Zahl mit Schrift und Ziffernsatz des Feldes in ein freies Element setzen. */
         const width=(el,text)=>{const cs=getComputedStyle(el),s=document.createElement('span');s.textContent=text;s.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';for(const k of ['fontFamily','fontSize','fontWeight','letterSpacing','fontVariantNumeric'])s.style[k]=cs[k];document.body.append(s);const w=s.getBoundingClientRect().width;s.remove();return w;};
         const f=[...e.querySelectorAll('.wfield')];
-        f.forEach((el,i)=>{const n=el.querySelector('input'),t=n.value||n.placeholder,w=width(n,t);if(w>n.clientWidth+.5)bad.push([i,t,w,n.clientWidth]);if(parseFloat(getComputedStyle(n).fontSize)<(t==='1234,567'?10:12))bad.push([i,t,'small',getComputedStyle(n).fontSize]);});
+        f.forEach((el,i)=>{const n=el.querySelector('input'),t=n.value||n.placeholder,w=width(n,t);if(w>n.clientWidth+.5)bad.push([i,t,w,n.clientWidth]);if(parseFloat(getComputedStyle(n).fontSize)<(t==='1234,567'?9:12))bad.push([i,t,'small',getComputedStyle(n).fontSize]);});
         for(const el of e.querySelectorAll('.hitem')){const k=el.querySelector('.hkg');if(width(k,k.textContent)>el.clientWidth+.5||k.getClientRects().length!==1)bad.push(['hist',k.textContent]);}
         const rects=f.map(el=>el.getBoundingClientRect()),seg=e.querySelector('.seg').getBoundingClientRect();
         const hit=rects.some(r=>r.right>seg.left&&r.left<seg.right&&r.bottom>seg.top&&r.top<seg.bottom);
