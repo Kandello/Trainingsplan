@@ -46,8 +46,11 @@ eingeloggt wird erst mit dem runden Haken rechts (ohne Tendenz gilt „Halten“
 ein leeres Feld übernimmt den Vorschlag; Körpergewicht: kein Gewicht nötig).
 Nochmal auf den Haken nimmt das Einloggen zurück. Eingeloggte Karten klappen auf
 eine Zeile zusammen.
-Im Training gibt es weder Kopf- noch Tableiste; die Speicherleiste steht am Ende
-der Liste (Übersicht, rotes ✕ mit 5 s „Rückgängig“, Speichern). Unvollständige
+Im Training gibt es weder Kopf- noch Tableiste. Die Speicherleiste erscheint am
+Ende der Liste, sobald alle Übungen fertig sind (letzter Satz bestätigt oder nach
+dem Gewicht die Tendenz gewählt); ihr ✕ blendet sie nur aus. Vorher stehen dort
+„Einheit speichern“ und „Training verwerfen“ (Rückfrage, 5 s „Rückgängig“) als
+unauffällige Textknöpfe. Unvollständige
 Übungen fragt „Einheit speichern“ nach (fehlende Tendenz = „Halten“);
 unberührte übernommene Vorschläge werden nicht gespeichert.
 
@@ -96,7 +99,7 @@ das Neuladen.
 
 Prüfungen: `node tools/test.cjs`, `node tools/test-sdk.cjs`, `node tools/test-motion.cjs`, `node tools/test-overview-menu.cjs`,
 `node tools/test-training-view.cjs`, `node tools/test-rest-timer.cjs`,
-`node tools/test-round2.cjs`, `node tools/test-studio.cjs` und `node tools/test-stale-instance.cjs`, `node tools/test-backfill.cjs`, `node tools/test-set-weights.cjs`, `node tools/test-number-fit.cjs` (Browser).
+`node tools/test-round2.cjs`, `node tools/test-studio.cjs` und `node tools/test-stale-instance.cjs`, `node tools/test-backfill.cjs`, `node tools/test-set-weights.cjs`, `node tools/test-number-fit.cjs` (Browser), `node tools/test-save-bar.cjs` (Browser).
 Kontotrennung: `node tools/test-accounts.cjs`; Browser-/Mehrtab-Prüfung:
 `node tools/preview-accounts.cjs`. Der echte lokale Regeltest läuft mit
 `node tools/run-account-rules.cjs` (Firebase CLI und Java 21; ausschließlich

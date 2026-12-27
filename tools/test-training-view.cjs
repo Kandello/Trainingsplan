@@ -1,5 +1,5 @@
 // Trainingsansicht: Vorschlag aus Tendenz, Ein-Tipp-Bestätigung, zugeklappte
-// Karten und das rote ✕ zum Verwerfen mit Rückgängig.
+// Karten, Speicherleiste erst am Ende (✕ blendet sie nur aus), Verwerfen mit Rückfrage.
 const assert=require('node:assert/strict'),{run,exercise,secondExercise}=require('./test.cjs');
 const pull='tb-pullups';
 const history=[
@@ -8,6 +8,8 @@ const history=[
 ];
 const q=(a,id,sel)=>a.w.document.querySelector(`[data-ex="${id}"]${sel?' '+sel:''}`);
 function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i.dispatchEvent(new a.w.Event('input',{bubbles:true}));if(commit)i.dispatchEvent(new a.w.Event('change',{bubbles:true}));}
+// Bestätigt die übrigen Sätze mit Enter.
+const finish=(a,id)=>{for(let k=0;k<9&&!a.get(`isFinished('${id}')`);k++)[...a.w.document.querySelectorAll(`[data-ex="${id}"] .wfield input`)].at(-1).dispatchEvent(new a.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));};
 (async()=>{
  const a=await run({local:history});a.get('showTab("total")');
  // Suggestion: last weight + last increase for "up", minus it for "down".
@@ -40,7 +42,7 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  // Trend first, then weight: collapses when the field is left, not while typing.
  q(a,secondExercise,'.seg button[data-t="hold"]').click();q(a,secondExercise,'.wfield input').focus();type(a,secondExercise,'6');
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),false,'The card stays open while typing');
- type(a,secondExercise,'60',true);q(a,secondExercise,'.wfield input').dispatchEvent(new a.w.Event('change',{bubbles:true}));assert.equal(a.get(`isLogged('${secondExercise}')`),true);
+ type(a,secondExercise,'60',true);finish(a,secondExercise);assert.equal(a.get(`isLogged('${secondExercise}')`),true);
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),false,'Gold frame first after leaving the field');
  await new Promise(r=>setTimeout(r,2050));
  assert.equal(q(a,secondExercise).classList.contains('is-collapsed'),true);
@@ -57,14 +59,26 @@ function type(a,id,value,commit){const i=q(a,id,'.wfield input');i.value=value;i
  // Body weight: the trend alone confirms.
  q(a,pull,'.seg button[data-t="up"]').click();q(a,pull,'.seg button[data-t="hold"]').click();assert.equal(a.get(`saveEntry('${pull}').w`),0);
  assert.equal(a.w.document.getElementById('summary-title-total').textContent,'3 von 7 bestätigt');
- // Red ✕ discards everything, undo restores it.
- const discard=a.w.document.getElementById('discard-total');assert.equal(discard.disabled,false);
- discard.click();assert.equal(a.get('hasTrainingInput("total")'),false);assert.equal(a.get('ui.activeTraining'),null);
+ // The save bar waits for the last exercise; until then saving and discarding are quiet links.
+ const el=id=>a.w.document.getElementById(id+'-total');
+ assert.equal(el('bar').hidden,true);assert.equal(el('early').hidden,false);
+ // Discarding asks first; undo restores everything.
+ const answer=async yes=>{el('discard').click();a.w.document.getElementById(yes?'confirm-yes':'confirm-no').click();await a.settle();};
+ await answer(false);assert.equal(a.get('hasTrainingInput("total")'),true,'No keeps the training');
+ await answer(true);assert.equal(a.get('hasTrainingInput("total")'),false);assert.equal(a.get('ui.activeTraining'),null);
  const t=a.w.document.getElementById('toast');assert.equal(t.classList.contains('has-action'),true);
- assert.equal(a.w.document.getElementById('discard-total').disabled,true);
+ assert.equal(el('early').hidden,true);
  t.querySelector('.toast-action').click();
  assert.equal(a.get(`drafts['${exercise}'].w`),'50');assert.equal(a.get('ui.activeTraining.dayId'),'total');
  assert.equal(q(a,exercise).classList.contains('is-collapsed'),true,'Restored confirmed cards are collapsed again');
+ // All exercises finished: the bar appears. ✕ only hides it, nothing is lost.
+ const before=a.get('JSON.stringify(drafts)');
+ a.get(`dayById('total').ex.forEach(e=>{drafts[e.id]=drafts[e.id]||{w:'20',t:'hold',ok:true};});updateSaveBar('total')`);
+ assert.equal(el('bar').hidden,false);assert.equal(el('early').hidden,true);
+ const all=a.get('JSON.stringify(drafts)');el('close').click();
+ assert.equal(a.get('JSON.stringify(drafts)'),all,'✕ keeps every entry');
+ assert.equal(el('bar').hidden,true);assert.equal(el('early').hidden,false,'Saving stays reachable');
+ a.get(`drafts=JSON.parse(${JSON.stringify(before)});updateSaveBar('total')`);
  // Saving resets the cards.
  a.get('saveDay(dayById("total"))');await a.settle();
  assert.equal(q(a,exercise).classList.contains('is-collapsed'),false);assert.equal(q(a,exercise,'.ex-sum').hidden,true);

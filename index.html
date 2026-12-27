@@ -763,6 +763,13 @@ main{padding-top:20px}
 .seg button+button{border-left:1px solid var(--border)}
 .seg button[aria-checked="true"]{background:var(--sunken);box-shadow:none}
 .save-bar{margin-top:18px}
+.save-bar[hidden],.early-row[hidden],.early-row [hidden]{display:none}
+.early-row{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px}
+.early-row button:not(.btn-home){min-height:44px;padding:0 14px;border:0;background:none;color:var(--text-2);font-size:14px;font-weight:600}
+.early-row button.is-danger{color:var(--critical)}
+.has-carbon .early-row button:not(.btn-home){color:#ffffffc7}
+.has-carbon .early-row button.is-danger{color:#ffb0b6}
+.early-row button:disabled{opacity:.45}
 .btn-primary,.btn-confirm-all{min-height:52px;border-radius:14px;font-weight:700}
 .btn-primary{background:var(--text-1);color:#fff;font-size:14px}
 .btn-confirm-all{background:var(--hold);flex-basis:22%;font-size:12px}
@@ -859,10 +866,6 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 
 .save-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:15;margin-top:18px;padding:6px;border:1px solid #ffffff80;border-radius:20px;background:#f0f5f9e8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px #06162840}
 .save-row{align-items:stretch}
-.btn-discard{flex:0 0 52px;min-height:52px;border-radius:14px;display:grid;place-items:center;background:var(--critical);color:#fff;transition:transform .12s,background .15s}
-.btn-discard svg{width:20px;height:20px}
-.btn-discard:active{transform:scale(.95)}
-.btn-discard:disabled{background:#d8c5c8;color:#fff;cursor:default;transform:none}
 .btn-confirm-all{flex-basis:20%}
 .hist.is-empty{display:none}
 body:not(.is-overview) .toast{bottom:calc(env(safe-area-inset-bottom) + 150px)}
@@ -877,7 +880,6 @@ body.is-training .toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 .btn-home{flex:0 0 48px;min-height:52px;border-radius:14px;display:grid;place-items:center;background:var(--surface-1);color:var(--text-1);border:1px solid var(--border);transition:transform .12s}
 .btn-home svg{width:21px;height:21px}
 .btn-home:active{transform:scale(.95)}
-.btn-discard{flex-basis:48px}
 .ex-body{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}
 .ex-line{flex:0 1 auto;min-width:0}
 .seg{flex:0 0 auto;width:auto;margin-left:auto}
@@ -1081,7 +1083,7 @@ dialog.sheet.is-dragging{transition:none}
 .sheet-grip{width:40px;height:5px;margin:8px auto 0;border-radius:99px;background:#172b4426}
 dialog.sheet .dlg-inner{padding-top:12px}
 /* Mikro-Rückmeldungen */
-.seg button,.suggest,.ex-sum,.rest-btn,.btn-primary,.btn-discard,.btn-home,.day-tile,.menu-row,.plan-btn,.range-chip{transition:transform .28s var(--spring),background .15s,color .15s,border-color .15s,box-shadow .15s}
+.seg button,.suggest,.ex-sum,.rest-btn,.btn-primary,.btn-home,.day-tile,.menu-row,.plan-btn,.range-chip{transition:transform .28s var(--spring),background .15s,color .15s,border-color .15s,box-shadow .15s}
 .seg button:active{transform:scale(.9)}
 .day-tile:active{transform:scale(.97)}
 .menu-row:active,.plan-btn:active,.range-chip:active{transform:scale(.97)}
@@ -1354,13 +1356,12 @@ html:not(.box-color) .has-carbon .view .summary-segment.is-filled,html:not(.box-
 html:not(.box-color) .has-carbon .view .prefill{border-radius:20px}
 html:not(.box-color) .has-carbon .view .prefill:active{background:#ffffff29}
 html:not(.box-color) .has-carbon .view .prefill:disabled{color:#ffffffa6}
-html:not(.box-color) .has-carbon .view .save-bar{padding:8px;border-radius:24px}
-html:not(.box-color) .has-carbon .view .save-bar .btn-primary,html:not(.box-color) .has-carbon .view .save-bar .btn-discard,html:not(.box-color) .has-carbon .view .save-bar .btn-home{border:0;border-radius:16px;color:#fff}
+/* bottom:auto – die Leiste steht im Fluss; sonst höbe position:relative sie um die Tastenleiste über die letzte Karte. */
+html:not(.box-color) .has-carbon .view .save-bar{bottom:auto;padding:8px;border-radius:24px}
+html:not(.box-color) .has-carbon .view .save-bar .btn-primary,html:not(.box-color) .has-carbon .view .save-bar .btn-home{border:0;border-radius:16px;color:#fff}
 html:not(.box-color) .has-carbon .view .save-bar .btn-primary:not(:disabled){background:#2d69ad;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
-html:not(.box-color) .has-carbon .view .save-bar .btn-discard:not(:disabled){background:#c23a4a;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
-html:not(.box-color) .has-carbon .view .save-bar .btn-home,html:not(.box-color) .has-carbon .view .save-bar .btn-primary:disabled,html:not(.box-color) .has-carbon .view .save-bar .btn-discard:disabled{background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a}
+html:not(.box-color) .has-carbon .view .save-bar .btn-home,html:not(.box-color) .has-carbon .view .save-bar .btn-primary:disabled{background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a}
 html:not(.box-color) .has-carbon .view .save-bar .btn-primary:disabled{color:#ffffffbf}
-html:not(.box-color) .has-carbon .view .save-bar .btn-discard:disabled{color:#ffffff80}
 </style>
 </head>
 <body>
@@ -3085,7 +3086,9 @@ function buildExercise(ex, idx){
       if(parseKg(b.value) == null) store(weightBeforeSet(i));
       entry.n = Math.max(entry.n || 0, i + 1);
       saveDrafts();
-      syncSets();
+      confirmed();
+      syncCheck();
+      updateSaveBar(DAY_OF_EX[ex.id].id);
     }
     b.addEventListener("change", function(){
       if(parseKg(b.value) != null || i < confirmedSets()) stepFields(commit);
@@ -3094,7 +3097,6 @@ function buildExercise(ex, idx){
       if(e.key !== "Enter") return;
       e.preventDefault();
       stepFields(function(){ b.blur(); commit(); });
-      finishSets();
     });
     sets.push({ el:el, input:b });
     line.appendChild(el);
@@ -3102,12 +3104,6 @@ function buildExercise(ex, idx){
   function confirmedSets(){
     var cur = drafts[ex.id];
     return cur && !cur.auto && parseKg(cur.w) != null ? Math.min(cur.n || 0, setCount) : 0;
-  }
-  /** Nach dem letzten Satz: mit gewählter Tendenz feiern und zuklappen. */
-  function finishSets(){
-    if(confirmedSets() < setCount) return;
-    confirmed();
-    syncCheck();
   }
   function syncSets(){
     var cur = drafts[ex.id] || {}, n = confirmedSets(), shown = Math.min(setCount, n + 1);
@@ -3291,7 +3287,7 @@ function buildExercise(ex, idx){
     else { head(); card.classList.toggle("is-collapsed", collapsed); }
   }
   function syncCollapse(){
-    var done = draftState() === "done";
+    var done = isFinished(ex.id);
     var cur = drafts[ex.id] || {};
     /* Zugeklappt wird erst mit eingeloggtem Gewicht UND Tendenz. */
     var complete = done && !!cur.t;
@@ -3387,7 +3383,7 @@ function buildExercise(ex, idx){
   /* Gewicht eingeloggt und Tendenz gewählt → Goldrahmen, Karte klappt zu. */
   function confirmed(){
     var cur = drafts[ex.id];
-    if(!isLogged(ex.id) || !cur || !cur.t) return;
+    if(!isFinished(ex.id) || !cur || !cur.t) return;
     delete openCards[ex.id]; celebrate = true;
   }
   syncCheck();
@@ -3403,7 +3399,7 @@ function buildExercise(ex, idx){
     var entry = drafts[ex.id] || (drafts[ex.id] = {});
     delete entry.auto; delete entry.sug; delete entry.only; delete entry.ok;
     entry.w = clean;
-    if(!clean){ delete entry.s; delete entry.n; }
+    if(!clean){ delete entry.s; delete entry.n; delete entry.end; }
     if(!clean && !entry.t) delete drafts[ex.id];
     saveDrafts();
     syncCheck();
@@ -3417,7 +3413,6 @@ function buildExercise(ex, idx){
     var entry = drafts[ex.id];
     if(entry && !entry.auto) stepFields(logWeight);
   });
-  var advancing = false;
   function logWeight(){
     var entry = drafts[ex.id];
     if(!entry || parseKg(entry.w) == null) return;
@@ -3425,7 +3420,7 @@ function buildExercise(ex, idx){
     entry.ok = true;
     entry.n = Math.max(entry.n || 0, 1);
     saveDrafts();
-    if(!advancing) confirmed();
+    confirmed();
     syncCheck();
     updateSaveBar(DAY_OF_EX[ex.id].id);
   }
@@ -3436,11 +3431,7 @@ function buildExercise(ex, idx){
     e.preventDefault();
     var cur = drafts[ex.id];
     if(!cur || parseKg(cur.w) == null){ input.blur(); return; }
-    /* Gefeiert und zugeklappt wird erst nach dem letzten Satz. */
-    advancing = true;
     stepFields(function(){ input.blur(); logWeight(); });
-    advancing = false;
-    finishSets();
   });
   card.querySelector(".ex-head").addEventListener("click", function(e){
     if(e.target.closest("button,input,a")) return;
@@ -3469,6 +3460,8 @@ function buildExercise(ex, idx){
       /* Körpergewicht ohne Zusatzgewicht: die Tendenz loggt ein (+0 kg).
          Sonst bleibt das Gewicht, wie es ist (ein Vorschlag bleibt blau). */
       if(ex.bodyweight && !entry.w){ if(next) entry.ok = true; else delete entry.ok; }
+      /* Nach dem Gewicht gewählt: die Übung ist damit abgeschlossen. */
+      if(next && entry.w) entry.end = true; else delete entry.end;
       if(!entry.w && !next) delete drafts[ex.id];
       if(next) confirmed();
       saveDrafts();
@@ -3708,6 +3701,15 @@ function setsText(entry){
   return entry && Array.isArray(entry.s) && entry.s.length ? entry.s.map(fmtKg).join(" / ") : "";
 }
 
+/** Übung fertig: alle Sätze bestätigt — oder nach dem Gewicht die Tendenz gewählt
+    (end), womit offene Sätze das Gewicht davor bekommen. Entwürfe ohne Satzzähler
+    (ältere Version, Körpergewicht nur über die Tendenz) gelten als fertig. */
+function isFinished(exId){
+  if(!isLogged(exId)) return false;
+  var d = drafts[exId];
+  return !d.w || d.n == null || !!d.end || d.n >= (POOL[exId].sets || 1);
+}
+
 /** Was beim Speichern aus einem Entwurf in die Einheit wandert — oder null.
     Fehlt die Tendenz: Halten. Fehlt das Gewicht (leer oder nur übernommener
     Vorschlag): das Gewicht vom Training davor. */
@@ -3732,7 +3734,7 @@ function saveEntry(exId){
 
 function countFilled(day){
   var n = 0;
-  day.ex.forEach(function(e){ if(isLogged(e.id)) n++; });
+  day.ex.forEach(function(e){ if(isFinished(e.id)) n++; });
   return n;
 }
 function countSavable(day){
@@ -3741,6 +3743,8 @@ function countSavable(day){
   return n;
 }
 
+/* Tage, deren fertige Speicherleiste mit ✕ ausgeblendet wurde. */
+var barClosed = {};
 function updateSaveBar(dayId){
   var day = DAYS.filter(function(d){ return d.id === dayId; })[0];
   if(!day) return;
@@ -3754,6 +3758,14 @@ function updateSaveBar(dayId){
   if(discard) discard.disabled = !hasTrainingInput(dayId);
   var m = countSavable(day);
   btn.disabled = m === 0;
+  /* Die Leiste erscheint erst, wenn alle Übungen fertig sind; ✕ blendet sie wieder aus.
+     Bis dahin stehen Speichern und Verwerfen unauffällig unter der Liste. */
+  var total = day.ex.filter(function(e){ return !e.empty; }).length;
+  if(n < total) delete barClosed[dayId];
+  var ready = total > 0 && n >= total && !barClosed[dayId];
+  document.getElementById("bar-" + dayId).hidden = !ready;
+  document.getElementById("early-" + dayId).hidden = ready || !(IS_IOS || hasTrainingInput(dayId));
+  document.getElementById("early-save-" + dayId).disabled = m === 0;
   btn.textContent = m === 0 ? "Einheit speichern" : "Einheit speichern (" + m + ")";
   if(hint){
     hint.textContent = (n || m)
@@ -3906,27 +3918,38 @@ function buildDayView(day){
   var saveBtn = h("button", { class:"btn-primary", type:"button", id:"save-"+day.id, text:"Einheit speichern" });
   saveBtn.addEventListener("click", function(){ saveDay(day); });
 
-  var discardBtn = h("button", { class:"btn-discard", type:"button", id:"discard-"+day.id,
-    title:"Training verwerfen", "aria-label":"Training verwerfen — " + day.name });
-  var di = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
+  /* ✕ schließt nur die Leiste, das Training läuft weiter. */
+  var closeBtn = h("button", { class:"btn-home", type:"button", id:"close-"+day.id,
+    title:"Zurück zum Training", "aria-label":"Zurück zum Training" });
+  var ci = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
     "stroke-width":"2.6", "stroke-linecap":"round", "aria-hidden":"true" });
-  svg("path", { d:"M6 6l12 12M18 6L6 18" }, di);
-  discardBtn.appendChild(di);
-  discardBtn.addEventListener("click", function(){ discardDay(day); });
+  svg("path", { d:"M6 6l12 12M18 6L6 18" }, ci);
+  closeBtn.appendChild(ci);
+  closeBtn.addEventListener("click", function(){ barClosed[day.id] = true; updateSaveBar(day.id); });
 
-  /* Android hat die System-Zurück-Taste, iOS als Home-Bildschirm-App nicht. */
-  var homeBtn = h("button", { class:"btn-home", type:"button", title:"Übersicht", "aria-label":"Zur Übersicht" });
-  homeBtn.hidden = !IS_IOS;
-  var hi = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
-    "stroke-width":"2", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" });
-  (TAB_ICONS.overview || TAB_ICONS.default).forEach(function(d){ svg("path", { d:d }, hi); });
-  homeBtn.appendChild(hi);
-  homeBtn.addEventListener("click", function(){
-    goTo(PLANS.length ? "overview" : "progress");
+  var earlySave = h("button", { type:"button", id:"early-save-"+day.id, text:"Einheit speichern" });
+  earlySave.addEventListener("click", function(){ saveDay(day); });
+  var discardBtn = h("button", { type:"button", class:"is-danger", id:"discard-"+day.id, text:"Training verwerfen" });
+  discardBtn.addEventListener("click", function(){
+    askConfirm({ title:"Training verwerfen?", lead:"Alle Eingaben dieser Einheit werden gelöscht.",
+      okLabel:"Verwerfen", cancelLabel:"Weiter trainieren", danger:true }).then(function(yes){ if(yes) discardDay(day); });
   });
 
-  view.appendChild(h("div", { class:"save-bar" }, [
-    h("div", { class:"save-row" }, [ homeBtn, discardBtn, saveBtn ]),
+  /* Android hat die System-Zurück-Taste, iOS als Home-Bildschirm-App nicht. */
+  function homeButton(){
+    var b = h("button", { class:"btn-home", type:"button", title:"Übersicht", "aria-label":"Zur Übersicht" });
+    b.hidden = !IS_IOS;
+    var hi = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
+      "stroke-width":"2", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" });
+    (TAB_ICONS.overview || TAB_ICONS.default).forEach(function(d){ svg("path", { d:d }, hi); });
+    b.appendChild(hi);
+    b.addEventListener("click", function(){ goTo(PLANS.length ? "overview" : "progress"); });
+    return b;
+  }
+
+  view.appendChild(h("div", { class:"early-row", id:"early-"+day.id }, [ homeButton(), earlySave, discardBtn ]));
+  view.appendChild(h("div", { class:"save-bar", id:"bar-"+day.id }, [
+    h("div", { class:"save-row" }, [ homeButton(), closeBtn, saveBtn ]),
     h("p", { class:"save-hint vh", id:"hint-"+day.id })
   ]));
 
