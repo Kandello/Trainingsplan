@@ -6,6 +6,8 @@ const q=(a,id,sel)=>a.w.document.querySelector(`[data-ex="${id}"]${sel?' '+sel:'
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const type=(a,id,v)=>{const i=q(a,id,'.wfield input');i.value=v;i.dispatchEvent(new a.w.Event('input',{bubbles:true}));};
 const commit=(a,id,v)=>{type(a,id,v);q(a,id,'.wfield input').dispatchEvent(new a.w.Event('change',{bubbles:true}));};
+// Bestätigt die übrigen Sätze mit Enter.
+const finish=(a,id)=>{for(let k=0;k<9&&!a.get(`isFinished('${id}')`);k++)[...a.w.document.querySelectorAll(`[data-ex="${id}"] .wfield input`)].at(-1).dispatchEvent(new a.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));};
 const trend=(a,id,t)=>q(a,id,`.seg button[data-t="${t}"]`).click();
 const logged=(a,id)=>a.get(`isLogged('${id}')`);
 const title=a=>a.w.document.getElementById('summary-title-total').textContent;
@@ -24,7 +26,8 @@ const pull='tb-pullups';
  q(a,exercise,'.wfield input').dispatchEvent(new a.w.Event('change',{bubbles:true}));
  assert.equal(logged(a,exercise),true,'Weight + Enter logs');
  assert.equal(q(a,exercise,'.wfield').classList.contains('is-done'),true,'Field turns green');
- assert.equal(title(a),'1 von 7 bestätigt');
+ assert.equal(title(a),'0 von 7 bestätigt','One set is not the whole exercise');
+ finish(a,exercise);assert.equal(title(a),'1 von 7 bestätigt','Counts after the last set');
  // Ohne Tendenz kein Zuklappen, keine Feier.
  await wait(50);
  assert.equal(q(a,exercise).classList.contains('is-celebrating'),false,'No celebration without trend');
@@ -42,6 +45,8 @@ const pull='tb-pullups';
  assert.equal(q(a,secondExercise).classList.contains('is-celebrating'),false);
  commit(a,secondExercise,'62,5');
  assert.equal(logged(a,secondExercise),true);
+ assert.equal(q(a,secondExercise).classList.contains('is-celebrating'),false,'Waits for the last set');
+ finish(a,secondExercise);
  assert.equal(q(a,secondExercise).classList.contains('is-celebrating'),true);
 
  // Neu tippen nimmt das Grün weg, bis wieder Enter.

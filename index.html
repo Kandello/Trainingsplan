@@ -267,15 +267,15 @@ dialog#color-dialog{width:min(520px,calc(100vw - 24px));--plane:#f9f9f7}
 .color-switch{display:flex;gap:4px;padding:4px;background:var(--sunken);border-radius:12px}
 .color-switch button{flex:1;min-width:0;min-height:44px;padding:6px;border-radius:9px;font-size:13px;font-weight:600}
 .color-switch button[aria-pressed="true"]{background:var(--surface-1);box-shadow:0 1px 4px #00000012}
-.look-preview{background:var(--look-bg);border:1px solid var(--border);border-radius:12px;padding:12px;color:#0b0b0b}
-.look-preview-card{background:var(--look-box);border:1px solid #00000014;border-radius:9px;padding:10px;font-size:13px;font-weight:600}
-.look-values{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:11px;color:#52514e;font-variant-numeric:tabular-nums}
+.look-preview{background:var(--look-bg);border:1px solid var(--border);border-radius:12px;padding:12px;color:#fff}
+.look-preview-card{background:var(--look-box);border:1px solid #ffffff73;border-radius:9px;padding:10px;font-size:13px;font-weight:600}
+.look-values{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:11px;color:#ffffffd9;font-variant-numeric:tabular-nums}
 .color-favorite{margin-top:8px;min-height:44px;width:100%;border:1px solid var(--border);border-radius:9px;font-size:13px;font-weight:600}
 .look-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .look-button{width:100%;padding:6px;border:1.5px solid var(--border);border-radius:11px;text-align:left;min-height:76px}
 .look-button[aria-pressed="true"]{border-color:var(--hold);box-shadow:0 0 0 1px var(--hold)}
 .look-mini{display:block;background:var(--look-bg);padding:8px;border:1px solid #0000000c;border-radius:6px}
-.look-mini span{display:block;height:15px;background:var(--look-box);border:1px solid #00000014;border-radius:3px}
+.look-mini span{display:block;height:15px;background:var(--look-box);border:1px solid #ffffff73;border-radius:3px}
 .look-name{display:block;margin-top:5px;font-size:11.5px;font-weight:600}
 .color-hex-row{display:flex;gap:10px;align-items:center;margin-top:12px}
 .color-candidate{width:48px;height:48px;flex-shrink:0;border:1px solid #00000024;border-radius:10px}
@@ -763,6 +763,13 @@ main{padding-top:20px}
 .seg button+button{border-left:1px solid var(--border)}
 .seg button[aria-checked="true"]{background:var(--sunken);box-shadow:none}
 .save-bar{margin-top:18px}
+.save-bar[hidden],.early-row[hidden],.early-row [hidden]{display:none}
+.early-row{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px}
+.early-row button:not(.btn-home){min-height:44px;padding:0 14px;border:0;background:none;color:var(--text-2);font-size:14px;font-weight:600}
+.early-row button.is-danger{color:var(--critical)}
+.has-carbon .early-row button:not(.btn-home){color:#ffffffc7}
+.has-carbon .early-row button.is-danger{color:#ffb0b6}
+.early-row button:disabled{opacity:.45}
 .btn-primary,.btn-confirm-all{min-height:52px;border-radius:14px;font-weight:700}
 .btn-primary{background:var(--text-1);color:#fff;font-size:14px}
 .btn-confirm-all{background:var(--hold);flex-basis:22%;font-size:12px}
@@ -779,7 +786,7 @@ main{padding-top:20px}
 @media(max-width:399px){.ex-body{flex-direction:column;align-items:stretch}.seg{flex:none;width:100%}.seg button{min-height:44px;flex-direction:row;font-size:11px;gap:5px}}
 @media(min-width:720px){.app-header{padding-left:max(16px,calc((100vw - 688px)/2));padding-right:max(16px,calc((100vw - 688px)/2))}.wfield{width:150px}.seg button{font-size:12px;flex-direction:row;gap:5px}.tabbar{padding-left:max(4px,calc((100vw - 720px)/2));padding-right:max(4px,calc((100vw - 720px)/2))}}
 /* Carbon spans the overview, training and progress; personal card colors remain. */
-body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg,#285d929e,#081c33e8),url('assets/carbon.jpg');background-size:cover;background-position:center 40%;background-attachment:fixed}
+body.has-carbon{background-color:var(--carbon-base,#102d48);background-image:linear-gradient(145deg,var(--carbon-light,#285d929e),var(--carbon-dark,#081c33e8)),url('assets/carbon.jpg');background-blend-mode:normal,var(--carbon-blend,normal);background-size:cover;background-position:center 40%;background-attachment:fixed}
 .has-carbon .app-header{background:transparent;border-bottom-color:transparent}
 .has-carbon .app-header button{backdrop-filter:blur(8px);box-shadow:0 3px 12px #06162826;border-color:#ffffff66}
 .has-carbon .plan-btn,.has-carbon .plan-btn-new,.has-carbon .color-btn,.has-carbon .sync-chip{background:#f0f5f9e8;color:#19344f}
@@ -859,10 +866,6 @@ body.has-carbon{background-color:#102d48;background-image:linear-gradient(145deg
 
 .save-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:15;margin-top:18px;padding:6px;border:1px solid #ffffff80;border-radius:20px;background:#f0f5f9e8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px #06162840}
 .save-row{align-items:stretch}
-.btn-discard{flex:0 0 52px;min-height:52px;border-radius:14px;display:grid;place-items:center;background:var(--critical);color:#fff;transition:transform .12s,background .15s}
-.btn-discard svg{width:20px;height:20px}
-.btn-discard:active{transform:scale(.95)}
-.btn-discard:disabled{background:#d8c5c8;color:#fff;cursor:default;transform:none}
 .btn-confirm-all{flex-basis:20%}
 .hist.is-empty{display:none}
 body:not(.is-overview) .toast{bottom:calc(env(safe-area-inset-bottom) + 150px)}
@@ -877,7 +880,6 @@ body.is-training .toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 .btn-home{flex:0 0 48px;min-height:52px;border-radius:14px;display:grid;place-items:center;background:var(--surface-1);color:var(--text-1);border:1px solid var(--border);transition:transform .12s}
 .btn-home svg{width:21px;height:21px}
 .btn-home:active{transform:scale(.95)}
-.btn-discard{flex-basis:48px}
 .ex-body{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}
 .ex-line{flex:0 1 auto;min-width:0}
 .seg{flex:0 0 auto;width:auto;margin-left:auto}
@@ -981,10 +983,6 @@ dialog.sheet .dlg-inner{padding:18px 16px 16px}
 .bf-date{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-weight:700}
 .bf-date input{min-height:44px;padding:0 12px;border:0;border-radius:12px;background:#fff8ec;color:#2b1c0c;font:inherit}
 .bf-note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff1d6;color:#5a2d00;font-size:13px}
-#backfill-dialog .day-tile{background:#fff6e6;border-color:#e8cf9f;color:#2b1c0c}
-#backfill-dialog .day-tile-arrow{color:#9a6412}
-#backfill-dialog .day-tile-rel{color:#2b1c0c}
-#backfill-dialog .day-tile-last{color:#6b5232}
 .bf-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;padding:10px 12px;border-radius:14px;background:#fff6e6;color:#2b1c0c}
 .bf-name{flex:1 1 100%;font-weight:700;font-size:14px}
 .bf-kg{display:flex;align-items:center;gap:6px;font-size:13px}
@@ -1081,7 +1079,7 @@ dialog.sheet.is-dragging{transition:none}
 .sheet-grip{width:40px;height:5px;margin:8px auto 0;border-radius:99px;background:#172b4426}
 dialog.sheet .dlg-inner{padding-top:12px}
 /* Mikro-Rückmeldungen */
-.seg button,.suggest,.ex-sum,.rest-btn,.btn-primary,.btn-discard,.btn-home,.day-tile,.menu-row,.plan-btn,.range-chip{transition:transform .28s var(--spring),background .15s,color .15s,border-color .15s,box-shadow .15s}
+.seg button,.suggest,.ex-sum,.rest-btn,.btn-primary,.btn-home,.day-tile,.menu-row,.plan-btn,.range-chip{transition:transform .28s var(--spring),background .15s,color .15s,border-color .15s,box-shadow .15s}
 .seg button:active{transform:scale(.9)}
 .day-tile:active{transform:scale(.97)}
 .menu-row:active,.plan-btn:active,.range-chip:active{transform:scale(.97)}
@@ -1296,71 +1294,135 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 }
 </style>
 <style>
-/* Liquid Glass: Übungskarten auf dem Carbon-Hintergrund. Eigene Kartenfarbe (html.box-color) behält die deckende Karte. */
-html:not(.box-color) .has-carbon .view .ex{isolation:isolate;border:0;border-radius:28px;background:linear-gradient(160deg,#ffffff24,#ffffff0d 40%,#ffffff17);box-shadow:inset 0 0 22px #ffffff1f,0 18px 40px -10px #01081499;color:#fff;
-  -webkit-backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08);backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08);
+/* Liquid Glass: Übungskarten auf dem Carbon-Hintergrund. Eigene Farben tönen Glas (--glass-tint) und Carbon, siehe applyTheme. */
+/* Glanz mit Lichtquelle: .glass-light liegt in jeder Kachel hinter dem Inhalt. Lichtfleck und
+   Spiegelung darin wandern mit der Lage der Kachel auf dem Schirm, als wäre das Licht fest im Raum.
+   Es wird nur verschoben (transform), nichts neu gezeichnet: So bleibt das Scrollen flüssig.
+   Ohne scroll-gesteuerte Animationen oder bei „Bewegung reduzieren“ steht das Licht still. */
+html:root{
+  --glass-sheen:linear-gradient(165deg,#ffffff1f,#ffffff08 38%,#ffffff05 70%,#ffffff1f);
+  --glass-shine:radial-gradient(75% 62px at 30% -14px,#ffffff61,#ffffff1a 55%,#fff0),linear-gradient(112deg,#fff0 43%,#ffffff1f 53%,#ffffff0d 66%,#fff0 66.5%),var(--glass-sheen);
+  --glass-edge:inset 0 1px 1px #ffffff8c,inset 0 -14px 20px -16px #ffffff73,inset 0 0 18px #ffffff17;
+  --glass-rim:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%)}
+.glass-light{display:none}
+.has-carbon .glass-light{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;border-radius:inherit;pointer-events:none}
+.glass-light::before,.glass-light::after{content:"";position:absolute;top:0}
+.glass-light::before{left:-60%;width:220%;height:100%;background:linear-gradient(112deg,#fff0 44%,#ffffff24 49%,#ffffff0f 55.5%,#fff0 55.8%)}
+.glass-light::after{left:-30%;width:160%;height:62px;background:radial-gradient(48% 62px at 50% -14px,#ffffff66,#ffffff1c 55%,#fff0)}
+@keyframes glass-streak{from{transform:translateX(-17%)}to{transform:translateX(17%)}}
+@keyframes glass-spot{from{transform:translateX(-24%)}to{transform:translateX(24%)}}
+@keyframes glass-sweep{from{transform:translateX(-40%)}to{transform:none}}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    :has(>.glass-light){view-timeline:--tile}
+    .glass-light::before{animation:glass-streak linear both;animation-timeline:--tile}
+    .glass-light::after{animation:glass-spot linear both;animation-timeline:--tile}
+    /* Passt die Startseite ganz auf den Schirm, gleitet das Licht stattdessen einmal beim Öffnen über die Kacheln. */
+    :is(.day-tile,.train-cal)>.glass-light::before{animation:glass-sweep 1.4s cubic-bezier(.22,1,.36,1) both,glass-streak linear both;animation-timeline:auto,--tile}
+    .day-tile:nth-child(2)>.glass-light::before{animation-delay:.08s,0s}.day-tile:nth-child(3)>.glass-light::before{animation-delay:.16s,0s}.day-tile:nth-child(n+4)>.glass-light::before{animation-delay:.24s,0s}
+  }
+}
+/* Kacheln mit wanderndem Licht tragen selbst nur den Grundschimmer. */
+html:root .has-carbon :has(>.glass-light){--glass-shine:var(--glass-sheen);isolation:isolate}
+html:root .has-carbon .view .ex{isolation:isolate;border:0;border-radius:28px;background:var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),0 18px 40px -10px #01081499;color:#fff;
+  -webkit-backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);
   --text-1:#fff;--text-2:#e3eefb;--muted:#c3d6ea;--border:#ffffff2e;--sunken:#ffffff1f;--good:#86eab0;--good-text:#86eab0;--critical:#ff9aa5;--hold:#a9d4ff;--suggest:#a9d4ff}
-html:not(.box-color) .has-carbon .view .ex::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-html:not(.box-color) .has-carbon .view .ex.ex-empty{border:1px dashed #ffffff73}
-html:not(.box-color) .has-carbon .view .ex.ex-empty::before{display:none}
-html:not(.box-color) .has-carbon .view .ex.is-done{box-shadow:inset 0 0 0 1.5px #86eab08c,inset 0 0 22px #ffffff1f,0 18px 40px -10px #01081499}
-html:not(.box-color) .has-carbon .view .ex.is-dragging{box-shadow:inset 0 0 22px #ffffff1f,0 22px 44px -8px #010814cc}
-html:not(.box-color) .has-carbon .view .ex.is-done .idx-dot{background:#16814a;color:#fff;border-radius:7px}
-html:not(.box-color) .has-carbon .view .ex .ex-name,html:not(.box-color) .has-carbon .view .ex .idx-dot,html:not(.box-color) .has-carbon .view .ex .ex-swap,html:not(.box-color) .has-carbon .view .ex .studio-icon,html:not(.box-color) .has-carbon .view .ex .tag-lbl,html:not(.box-color) .has-carbon .view .ex .ex-plan{color:#fff}
-html:not(.box-color) .has-carbon .view .ex .studio-icon:hover{background:#ffffff1f}
+html:root .has-carbon .view .ex::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:var(--glass-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:root .has-carbon .view .ex.ex-empty{border:1px dashed #ffffff73}
+html:root .has-carbon .view .ex.ex-empty::before{display:none}
+html:root .has-carbon .view .ex.is-done{box-shadow:inset 0 0 0 1.5px #86eab08c,var(--glass-edge),0 18px 40px -10px #01081499}
+html:root .has-carbon .view .ex.is-dragging{box-shadow:inset 0 0 22px #ffffff1f,0 22px 44px -8px #010814cc}
+html:root .has-carbon .view .ex.is-done .idx-dot{background:#16814a;color:#fff;border-radius:7px}
+html:root .has-carbon .view .ex .ex-name,html:root .has-carbon .view .ex .idx-dot,html:root .has-carbon .view .ex .ex-swap,html:root .has-carbon .view .ex .studio-icon,html:root .has-carbon .view .ex .tag-lbl,html:root .has-carbon .view .ex .ex-plan{color:#fff}
+html:root .has-carbon .view .ex .studio-icon:hover{background:#ffffff1f}
 /* Frühere Gewichte: kleine, nicht antippbare Quadrate. */
-html:not(.box-color) .has-carbon .view .ex .hist{margin:2px 0 0;padding:0;min-height:0;background:none;border:0;box-shadow:none}
-html:not(.box-color) .has-carbon .view .ex .hist .hist-vals{gap:6px;margin-left:28px}
-html:not(.box-color) .has-carbon .view .ex .hist .hitem{box-sizing:border-box;flex:0 1 42px;width:42px;height:42px;min-width:0;max-width:42px;padding:0;flex-direction:column;justify-content:center;align-items:center;gap:1px;border-radius:10px;border:0;background:#ffffff1f;box-shadow:none;pointer-events:none}
-html:not(.box-color) .has-carbon .view .ex .hist .hdate{font-size:9px;line-height:1.1;color:#cfe0f2}
-html:not(.box-color) .has-carbon .view .ex .hist .hkg{font-size:13px;line-height:1.1;font-weight:700;color:#fff}
+html:root .has-carbon .view .ex .hist{margin:2px 0 0;padding:0;min-height:0;background:none;border:0;box-shadow:none}
+html:root .has-carbon .view .ex .hist .hist-vals{gap:6px;margin-left:28px}
+html:root .has-carbon .view .ex .hist .hitem{box-sizing:border-box;flex:0 1 42px;width:42px;height:42px;min-width:0;max-width:42px;padding:0;flex-direction:column;justify-content:center;align-items:center;gap:1px;border-radius:10px;border:0;background:#ffffff1f;box-shadow:none;pointer-events:none}
+html:root .has-carbon .view .ex .hist .hdate{font-size:9px;line-height:1.1;color:#cfe0f2}
+html:root .has-carbon .view .ex .hist .hkg{font-size:13px;line-height:1.1;font-weight:700;color:#fff}
 /* Antippbares: leicht in das Glas eingelassen. */
-html:not(.box-color) .has-carbon .view .ex .ex-tags{margin:8px 0 8px 28px;gap:16px}
-html:not(.box-color) .has-carbon .view .ex .tag-col{gap:8px}
-html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip::before,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest::before,html:not(.box-color) .has-carbon .view .ex .ex-sum::before,html:not(.box-color) .has-carbon .view .ex .rest-btn::before{display:none}
-html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest,html:not(.box-color) .has-carbon .view .ex .ex-sum,html:not(.box-color) .has-carbon .view .ex .wfield,html:not(.box-color) .has-carbon .view .ex .seg button,html:not(.box-color) .has-carbon .view .ex .rest-btn{border:0;background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a;color:#fff}
-html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest{min-height:28px;height:28px;padding:0 9px;border-radius:8px;font-size:13px;font-weight:600}
-html:not(.box-color) .has-carbon .view .ex .ex-head .ex-sum{min-height:30px;height:30px;margin:0;padding:0 9px;border-radius:8px}
-html:not(.box-color) .has-carbon .view .ex .ex-sum,html:not(.box-color) .has-carbon .view .ex .ex-sum.up{color:#86eab0}
-html:not(.box-color) .has-carbon .view .ex .ex-sum.is-sug{color:#a9d4ff}
-html:not(.box-color) .has-carbon .view .ex .wfield{width:76px;height:32px;padding:0 8px;gap:4px;border-radius:9px}
-html:not(.box-color) .has-carbon .view .ex .wfield:focus-within{background:#04142a59;box-shadow:inset 0 0 0 1.5px #a9d4ff}
-html:not(.box-color) .has-carbon .view .ex .wfield input{font-size:16px;font-weight:600;color:#fff}
-html:not(.box-color) .has-carbon .view .ex .wfield input::placeholder{color:#ffffff73}
-html:not(.box-color) .has-carbon .view .ex .wfield .unit,html:not(.box-color) .has-carbon .view .ex .wfield .wfield-prefix{color:#ffffffb3}
-html:not(.box-color) .has-carbon .view .ex .wfield.is-sug input{color:#a9d4ff}
-html:not(.box-color) .has-carbon .view .ex .wfield.is-done input{color:#86eab0}
+html:root .has-carbon .view .ex .ex-tags{margin:8px 0 8px 28px;gap:16px}
+html:root .has-carbon .view .ex .tag-col{gap:8px}
+html:root .has-carbon .view .ex .ex-tags .spec-chip::before,html:root .has-carbon .view .ex .ex-tags .suggest::before,html:root .has-carbon .view .ex .ex-sum::before,html:root .has-carbon .view .ex .rest-btn::before{display:none}
+html:root .has-carbon .view .ex .ex-tags .spec-chip,html:root .has-carbon .view .ex .ex-tags .suggest,html:root .has-carbon .view .ex .ex-sum,html:root .has-carbon .view .ex .wfield,html:root .has-carbon .view .ex .seg button,html:root .has-carbon .view .ex .rest-btn{border:0;background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a;color:#fff}
+html:root .has-carbon .view .ex .ex-tags .spec-chip,html:root .has-carbon .view .ex .ex-tags .suggest{min-height:28px;height:28px;padding:0 9px;border-radius:8px;font-size:13px;font-weight:600}
+html:root .has-carbon .view .ex .ex-head .ex-sum{min-height:30px;height:30px;margin:0;padding:0 9px;border-radius:8px}
+html:root .has-carbon .view .ex .ex-sum,html:root .has-carbon .view .ex .ex-sum.up{color:#86eab0}
+html:root .has-carbon .view .ex .ex-sum.is-sug{color:#a9d4ff}
+html:root .has-carbon .view .ex .wfield{width:76px;height:32px;padding:0 8px;gap:4px;border-radius:9px}
+html:root .has-carbon .view .ex .wfield:focus-within{background:#04142a59;box-shadow:inset 0 0 0 1.5px #a9d4ff}
+html:root .has-carbon .view .ex .wfield input{font-size:16px;font-weight:600;color:#fff}
+html:root .has-carbon .view .ex .wfield input::placeholder{color:#ffffff73}
+html:root .has-carbon .view .ex .wfield .unit,html:root .has-carbon .view .ex .wfield .wfield-prefix{color:#ffffffb3}
+html:root .has-carbon .view .ex .wfield.is-sug input{color:#a9d4ff}
+html:root .has-carbon .view .ex .wfield.is-done input{color:#86eab0}
 /* Tendenz: drei einzelne Knöpfe. */
-html:not(.box-color) .has-carbon .view .ex .seg{flex:0 0 auto;width:auto;display:flex;gap:4px;height:36px;margin-left:auto;padding:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
-html:not(.box-color) .has-carbon .view .ex .seg button,html:not(.box-color) .has-carbon .view .ex .seg button+button{position:relative;flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:9px}
-html:not(.box-color) .has-carbon .view .ex .seg button[aria-checked="true"]{background:#ffffff29;box-shadow:inset 0 1px 0 #ffffff40}
-html:not(.box-color) .has-carbon .view .ex .rest-btn{position:relative;width:36px;min-width:36px;height:36px;margin:-4px 0;border-radius:10px}
-html:not(.box-color) .has-carbon .view .ex .rest-btn.is-running{background:#2d69ad;color:#fff}
+html:root .has-carbon .view .ex .seg{flex:0 0 auto;width:auto;display:flex;gap:4px;height:36px;margin-left:auto;padding:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
+html:root .has-carbon .view .ex .seg button,html:root .has-carbon .view .ex .seg button+button{position:relative;flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:9px}
+html:root .has-carbon .view .ex .seg button[aria-checked="true"]{background:#ffffff29;box-shadow:inset 0 1px 0 #ffffff40}
+html:root .has-carbon .view .ex .rest-btn{position:relative;width:36px;min-width:36px;height:36px;margin:-4px 0;border-radius:10px}
+html:root .has-carbon .view .ex .rest-btn.is-running{background:#2d69ad;color:#fff}
 /* Sichtbar klein, Antippfläche grösser. */
-html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest,html:not(.box-color) .has-carbon .view .ex .ex-sum{position:relative}
-html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip::after,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest::after{content:"";position:absolute;inset:-8px -4px}
-html:not(.box-color) .has-carbon .view .ex .ex-sum::after,html:not(.box-color) .has-carbon .view .ex .rest-btn::after{content:"";position:absolute;inset:-6px 0}
-html:not(.box-color) .has-carbon .view .ex .seg button::after{content:"";position:absolute;inset:-6px 0}
-html:not(.box-color) .has-carbon .view .ex .wfield{position:relative}
-html:not(.box-color) .has-carbon .view .ex .wfield::after{content:"";position:absolute;inset:-8px -2px}
+html:root .has-carbon .view .ex .ex-tags .spec-chip,html:root .has-carbon .view .ex .ex-tags .suggest,html:root .has-carbon .view .ex .ex-sum{position:relative}
+html:root .has-carbon .view .ex .ex-tags .spec-chip::after,html:root .has-carbon .view .ex .ex-tags .suggest::after{content:"";position:absolute;inset:-8px -4px}
+html:root .has-carbon .view .ex .ex-sum::after,html:root .has-carbon .view .ex .rest-btn::after{content:"";position:absolute;inset:-6px 0}
+html:root .has-carbon .view .ex .seg button::after{content:"";position:absolute;inset:-6px 0}
+html:root .has-carbon .view .ex .wfield{position:relative}
+html:root .has-carbon .view .ex .wfield::after{content:"";position:absolute;inset:-8px -2px}
 /* Oberste und unterste Kachel (Fortschritt, Vorschläge, Speicherleiste) im selben Glas. */
-html:not(.box-color) .has-carbon .view .training-summary,html:not(.box-color) .has-carbon .view .prefill,html:not(.box-color) .has-carbon .view .save-bar{position:relative;isolation:isolate;border:0;background:linear-gradient(160deg,#ffffff24,#ffffff0d 40%,#ffffff17);box-shadow:inset 0 0 22px #ffffff1f,0 18px 40px -10px #01081499;color:#fff;
-  -webkit-backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08);backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08)}
-html:not(.box-color) .has-carbon .view .training-summary::before,html:not(.box-color) .has-carbon .view .prefill::before,html:not(.box-color) .has-carbon .view .save-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-html:not(.box-color) .has-carbon .view .training-summary{border-radius:28px;padding:17px}
-html:not(.box-color) .has-carbon .view .summary-eyebrow{color:#cfe0f2}
-html:not(.box-color) .has-carbon .view .summary-segment,html:not(.box-color) .has-carbon .view .summary-progress.is-continuous{background:#04142a59}
-html:not(.box-color) .has-carbon .view .summary-segment.is-filled,html:not(.box-color) .has-carbon .view .summary-fill{background:#86eab0}
-html:not(.box-color) .has-carbon .view .prefill{border-radius:20px}
-html:not(.box-color) .has-carbon .view .prefill:active{background:#ffffff29}
-html:not(.box-color) .has-carbon .view .prefill:disabled{color:#ffffffa6}
-html:not(.box-color) .has-carbon .view .save-bar{padding:8px;border-radius:24px}
-html:not(.box-color) .has-carbon .view .save-bar .btn-primary,html:not(.box-color) .has-carbon .view .save-bar .btn-discard,html:not(.box-color) .has-carbon .view .save-bar .btn-home{border:0;border-radius:16px;color:#fff}
-html:not(.box-color) .has-carbon .view .save-bar .btn-primary:not(:disabled){background:#2d69ad;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
-html:not(.box-color) .has-carbon .view .save-bar .btn-discard:not(:disabled){background:#c23a4a;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
-html:not(.box-color) .has-carbon .view .save-bar .btn-home,html:not(.box-color) .has-carbon .view .save-bar .btn-primary:disabled,html:not(.box-color) .has-carbon .view .save-bar .btn-discard:disabled{background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a}
-html:not(.box-color) .has-carbon .view .save-bar .btn-primary:disabled{color:#ffffffbf}
-html:not(.box-color) .has-carbon .view .save-bar .btn-discard:disabled{color:#ffffff80}
+html:root .has-carbon .view .training-summary,html:root .has-carbon .view .prefill,html:root .has-carbon .view .save-bar{position:relative;isolation:isolate;border:0;background:var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),0 18px 40px -10px #01081499;color:#fff;
+  -webkit-backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05)}
+html:root .has-carbon .view .training-summary::before,html:root .has-carbon .view .prefill::before,html:root .has-carbon .view .save-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:var(--glass-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:root .has-carbon .view .training-summary{border-radius:28px;padding:17px}
+html:root .has-carbon .view .summary-eyebrow{color:#cfe0f2}
+html:root .has-carbon .view .summary-segment,html:root .has-carbon .view .summary-progress.is-continuous{background:#04142a59}
+html:root .has-carbon .view .summary-segment.is-filled,html:root .has-carbon .view .summary-fill{background:#86eab0}
+html:root .has-carbon .view .prefill{border-radius:20px}
+html:root .has-carbon .view .prefill:active{background:#ffffff29}
+html:root .has-carbon .view .prefill:disabled{color:#ffffffa6}
+/* bottom:auto – die Leiste steht im Fluss; sonst höbe position:relative sie um die Tastenleiste über die letzte Karte. */
+html:root .has-carbon .view .save-bar{bottom:auto;padding:8px;border-radius:24px}
+html:root .has-carbon .view .save-bar .btn-primary,html:root .has-carbon .view .save-bar .btn-home{border:0;border-radius:16px;color:#fff}
+html:root .has-carbon .view .save-bar .btn-primary:not(:disabled){background:#2d69ad;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
+html:root .has-carbon .view .save-bar .btn-home,html:root .has-carbon .view .save-bar .btn-primary:disabled{background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a}
+html:root .has-carbon .view .save-bar .btn-primary:disabled{color:#ffffffbf}
+/* Dasselbe Glas für Startseite, Fortschritt, Nachtragen, Menü und Leisten. */
+html:root .has-carbon :is(.day-tile,.train-cal,.card,.bf-row,.menu-btn,.overview-progress,.tabbar,.menu-row,.plan-btn,.plan-btn-new,.range-chip,.picker select){
+  border:0;color:#fff;background:var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),0 10px 26px -10px #01081499;
+  --text-1:#fff;--text-2:#e3eefb;--muted:#c3d6ea;--border:#ffffff2e;--sunken:#ffffff1f;--good:#86eab0;--good-text:#86eab0;--critical:#ff9aa5;--hold:#a9d4ff;--surface-1:var(--glass-solid,#234c78)}
+html:root .has-carbon :is(.day-tile,.train-cal,.card,.bf-row,.overview-progress,.tabbar,.menu-btn){-webkit-backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05)}
+html:root .has-carbon :is(.day-tile,.train-cal,.card,.bf-row,.overview-progress,.tabbar,.menu-btn,.range-chip,.plan-btn)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:var(--glass-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:root .has-carbon :is(.train-cal,.card,.bf-row,.overview-progress,.range-chip,.plan-btn){position:relative}
+html:root .has-carbon :is(.day-tile,.train-cal,.card,.bf-row){border-radius:22px}
+html:root .has-carbon .day-tile-running{background:#2d69ad}
+html:root .has-carbon .cal-grid,html:root .has-carbon .cal-day{border-color:#ffffff24}
+html:root .has-carbon .cal-day.is-today{background:#a9d4ff33;box-shadow:inset 0 0 0 1px #a9d4ffb3}
+html:root .has-carbon .cal-day.is-future{background:#04142a1f}
+html:root .has-carbon .menu-btn .sync-dot{box-shadow:0 0 0 2px #0a2340}
+/* Feste Tableiste: Inhalt läuft darunter durch, deshalb dunkler und stärker weichgezeichnet. */
+html:root .has-carbon .tabbar{background:var(--glass-shine),linear-gradient(#0a2340b8 0 0);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+html:root .has-carbon .tabbar button[aria-selected="true"]{background:#ffffff29;box-shadow:inset 0 1px 0 #ffffff40}
+/* Fortschritt: Diagramm bleibt auf heller Fläche, die Kurvenfarben sind dafür ausgelegt. */
+html:root .has-carbon .chart-wrap{border-radius:14px;color:#172b44;--text-1:#172b44;--text-2:#4f6379;--muted:#4f6379;--surface-1:#fff;--border:#172b441a;--hold:#2d69ad;--good:#16814a;--critical:#b64f57}
+html:root .has-carbon .legend button{background:#f0f5f9;box-shadow:none;color:#172b44}
+html:root .has-carbon .range-chip[aria-checked="true"]{background:#f0f5f9;color:#172b44}
+html:root .has-carbon .range-chip[aria-checked="true"]::before{display:none}
+html:root .has-carbon .picker select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center/13px no-repeat,var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),inset 0 0 0 1px #ffffff59}
+html:root .has-carbon .picker select option{background:#fff;color:#172b44}
+html:root .has-carbon :is(.log-field,.bf-kg input,.bf-date input){border:0;background:#04142a4d;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a;color:#fff;color-scheme:dark}
+html:root .has-carbon .log-field input{color:#fff}
+html:root .has-carbon .log-card .btn-line{background:#04142a33;border-color:#ff9aa580;color:#ffb0b6;box-shadow:none}
+/* Nachtragen: warmes Glas. */
+html:root .has-carbon #backfill-dialog{--glass-tint:#80643a59;--glass-solid:#5a3d1c}
+html:root .has-carbon #backfill-dialog .day-tile-arrow{color:#ffd58a}
+html:root .has-carbon #backfill-dialog .bf-trends button{border:0;background:#1a0e024d;color:#ffe3b3}
+html:root .has-carbon #backfill-dialog .bf-trends button[aria-checked="true"]{background:#ffd58a;color:#2b1c0c}
+/* Menü: Glaskacheln auf dunklem Blatt. */
+html:root .has-carbon :is(#menu-dialog,#data-dialog){color:#fff;background:linear-gradient(160deg,var(--glass-solid,#234c78),var(--glass-deep,#0a2340));--muted:#c3d6ea;--border:#ffffff2e;--grip:#ffffff66}
+html:root .has-carbon :is(#menu-dialog,#data-dialog) :is(.menu-row,.plan-btn,.plan-btn-new){border-radius:14px;color:#fff;background:var(--glass-shine);box-shadow:var(--glass-edge)}
+html:root .has-carbon #menu-dialog .plan-btn.is-active{background:var(--glass-shine),linear-gradient(#2d69ad 0 0)}
+html:root .has-carbon .menu-row svg{color:#fff}
 </style>
 </head>
 <body>
@@ -1501,7 +1563,7 @@ html:not(.box-color) .has-carbon .view .save-bar .btn-discard:disabled{color:#ff
 <dialog id="color-dialog" aria-labelledby="color-dlg-title">
   <div class="dlg-inner">
     <h2 id="color-dlg-title">Farben & Looks</h2>
-    <p class="dlg-lead">Farbsets wirken sofort. Eigene Farben vor dem Übernehmen prüfen. Nur auf diesem Gerät.</p>
+    <p class="dlg-lead">Farbsets wirken sofort. Im Training erscheinen sie als getöntes Glas. Nur auf diesem Gerät.</p>
     <div class="dlg-body" id="color-dlg-body"></div>
     <div class="dlg-actions">
       <button class="btn-line" type="button" id="color-reset">Zurücksetzen</button>
@@ -1805,6 +1867,7 @@ const K_UI       = "trainingsplan.v1.ui";
 const K_PLANS    = "trainingsplan.v1.plans";
 const K_TEMPLATES = "trainingsplan.v1.templates";
 const K_THEME    = "trainingsplan.v1.theme";
+const COLOR_DEFAULT = {bg:'#dbe4ec',box:'#f0f5f9'};
 
 /* ACCOUNT STORAGE START */
 /* Local profiles are atomic snapshots. Legacy keys stay untouched for recovery. */
@@ -2006,13 +2069,42 @@ function ensureLight(hex, minLum){
   return "#" + mix(r) + mix(g) + mix(b);
 }
 
+/** Dunkler Ton derselben Farbe mit fester Helligkeit (relative Leuchtdichte): So bleibt
+    weisse Schrift auf jedem getönten Glas gleich gut lesbar, ob Gelb oder Violett. */
+function deepTone(hex, target){
+  var c = hexToHsl(hex), lo = 0, hi = 100, out = hex;
+  /* Zarte Farben bleiben zart: HSL gibt auch fast weissen Tönen eine hohe Sättigung. */
+  var rgb = [1,3,5].map(function(i){ return parseInt(hex.slice(i, i + 2), 16) / 255; });
+  var soft = Math.min(c.s, 60, 22 + 150 * (Math.max.apply(null, rgb) - Math.min.apply(null, rgb)));
+  function lum(v){
+    return [1,3,5].reduce(function(sum, at, i){
+      var x = parseInt(v.slice(at, at + 2), 16) / 255;
+      return sum + (x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)) * [.2126,.7152,.0722][i];
+    }, 0);
+  }
+  for(var i = 0; i < 12; i++){
+    var mid = (lo + hi) / 2;
+    out = hslToHex({ h:c.h, s:soft, l:mid });
+    if(lum(out) > target) hi = mid; else lo = mid;
+  }
+  return out;
+}
+
 /** Setzt die eigenen Farben (falls gewählt) als Inline-Overrides auf :root —
     fehlt eine, gilt wieder der Standard aus dem Stylesheet. */
 function applyTheme(){
   var root = document.documentElement.style;
   if(theme.bg)  root.setProperty("--plane", theme.bg);  else root.removeProperty("--plane");
   if(theme.box) root.setProperty("--ex-bg", theme.box); else root.removeProperty("--ex-bg");
-  document.documentElement.classList.toggle("box-color", !!theme.box);
+  /* Im Training bleibt der Glas-Look: Die Kartenfarbe tönt das Glas, die Hintergrundfarbe
+     das Carbon. Die Standardfarben gelten als nicht gewählt. */
+  var box = theme.box && theme.box !== COLOR_DEFAULT.box ? theme.box : null;
+  var bg = theme.bg && theme.bg !== COLOR_DEFAULT.bg ? theme.bg : null;
+  var tones = { "--glass-tint": box && deepTone(box, .075) + "b3",
+    "--glass-solid": box && deepTone(box, .065), "--glass-deep": box && deepTone(box, .016),
+    "--carbon-base": bg && deepTone(bg, .06), "--carbon-light": bg && deepTone(bg, .1) + "9e",
+    "--carbon-dark": bg && deepTone(bg, .011) + "e8", "--carbon-blend": bg && "luminosity" };
+  Object.keys(tones).forEach(function(k){ if(tones[k]) root.setProperty(k, tones[k]); else root.removeProperty(k); });
 }
 
 /** Ignore object-key order when comparing data received from Firestore. */
@@ -2143,7 +2235,16 @@ function h(tag, attrs, kids){
     else if(k === "class") n.className = attrs[k];
     else n.setAttribute(k, attrs[k]);
   }
+  if(GLASS_TILE.test(n.className)) n.appendChild(glassLight());
   if(kids) kids.forEach(function(c){ if(c) n.appendChild(c); });
+  return n;
+}
+/** Kacheln, über deren Glas beim Scrollen das Licht wandert (siehe .glass-light). */
+var GLASS_TILE = /^(ex|day-tile|training-summary|prefill|save-bar|bf-row|train-cal|card progress-card)( |$)/;
+function glassLight(){
+  var n = document.createElement("span");
+  n.className = "glass-light";
+  n.setAttribute("aria-hidden", "true");
   return n;
 }
 function svg(tag, attrs, parent){
@@ -3085,7 +3186,9 @@ function buildExercise(ex, idx){
       if(parseKg(b.value) == null) store(weightBeforeSet(i));
       entry.n = Math.max(entry.n || 0, i + 1);
       saveDrafts();
-      syncSets();
+      confirmed();
+      syncCheck();
+      updateSaveBar(DAY_OF_EX[ex.id].id);
     }
     b.addEventListener("change", function(){
       if(parseKg(b.value) != null || i < confirmedSets()) stepFields(commit);
@@ -3094,7 +3197,6 @@ function buildExercise(ex, idx){
       if(e.key !== "Enter") return;
       e.preventDefault();
       stepFields(function(){ b.blur(); commit(); });
-      finishSets();
     });
     sets.push({ el:el, input:b });
     line.appendChild(el);
@@ -3102,12 +3204,6 @@ function buildExercise(ex, idx){
   function confirmedSets(){
     var cur = drafts[ex.id];
     return cur && !cur.auto && parseKg(cur.w) != null ? Math.min(cur.n || 0, setCount) : 0;
-  }
-  /** Nach dem letzten Satz: mit gewählter Tendenz feiern und zuklappen. */
-  function finishSets(){
-    if(confirmedSets() < setCount) return;
-    confirmed();
-    syncCheck();
   }
   function syncSets(){
     var cur = drafts[ex.id] || {}, n = confirmedSets(), shown = Math.min(setCount, n + 1);
@@ -3291,7 +3387,7 @@ function buildExercise(ex, idx){
     else { head(); card.classList.toggle("is-collapsed", collapsed); }
   }
   function syncCollapse(){
-    var done = draftState() === "done";
+    var done = isFinished(ex.id);
     var cur = drafts[ex.id] || {};
     /* Zugeklappt wird erst mit eingeloggtem Gewicht UND Tendenz. */
     var complete = done && !!cur.t;
@@ -3387,7 +3483,7 @@ function buildExercise(ex, idx){
   /* Gewicht eingeloggt und Tendenz gewählt → Goldrahmen, Karte klappt zu. */
   function confirmed(){
     var cur = drafts[ex.id];
-    if(!isLogged(ex.id) || !cur || !cur.t) return;
+    if(!isFinished(ex.id) || !cur || !cur.t) return;
     delete openCards[ex.id]; celebrate = true;
   }
   syncCheck();
@@ -3403,7 +3499,7 @@ function buildExercise(ex, idx){
     var entry = drafts[ex.id] || (drafts[ex.id] = {});
     delete entry.auto; delete entry.sug; delete entry.only; delete entry.ok;
     entry.w = clean;
-    if(!clean){ delete entry.s; delete entry.n; }
+    if(!clean){ delete entry.s; delete entry.n; delete entry.end; }
     if(!clean && !entry.t) delete drafts[ex.id];
     saveDrafts();
     syncCheck();
@@ -3417,7 +3513,6 @@ function buildExercise(ex, idx){
     var entry = drafts[ex.id];
     if(entry && !entry.auto) stepFields(logWeight);
   });
-  var advancing = false;
   function logWeight(){
     var entry = drafts[ex.id];
     if(!entry || parseKg(entry.w) == null) return;
@@ -3425,7 +3520,7 @@ function buildExercise(ex, idx){
     entry.ok = true;
     entry.n = Math.max(entry.n || 0, 1);
     saveDrafts();
-    if(!advancing) confirmed();
+    confirmed();
     syncCheck();
     updateSaveBar(DAY_OF_EX[ex.id].id);
   }
@@ -3436,11 +3531,7 @@ function buildExercise(ex, idx){
     e.preventDefault();
     var cur = drafts[ex.id];
     if(!cur || parseKg(cur.w) == null){ input.blur(); return; }
-    /* Gefeiert und zugeklappt wird erst nach dem letzten Satz. */
-    advancing = true;
     stepFields(function(){ input.blur(); logWeight(); });
-    advancing = false;
-    finishSets();
   });
   card.querySelector(".ex-head").addEventListener("click", function(e){
     if(e.target.closest("button,input,a")) return;
@@ -3469,6 +3560,8 @@ function buildExercise(ex, idx){
       /* Körpergewicht ohne Zusatzgewicht: die Tendenz loggt ein (+0 kg).
          Sonst bleibt das Gewicht, wie es ist (ein Vorschlag bleibt blau). */
       if(ex.bodyweight && !entry.w){ if(next) entry.ok = true; else delete entry.ok; }
+      /* Nach dem Gewicht gewählt: die Übung ist damit abgeschlossen. */
+      if(next && entry.w) entry.end = true; else delete entry.end;
       if(!entry.w && !next) delete drafts[ex.id];
       if(next) confirmed();
       saveDrafts();
@@ -3708,6 +3801,15 @@ function setsText(entry){
   return entry && Array.isArray(entry.s) && entry.s.length ? entry.s.map(fmtKg).join(" / ") : "";
 }
 
+/** Übung fertig: alle Sätze bestätigt — oder nach dem Gewicht die Tendenz gewählt
+    (end), womit offene Sätze das Gewicht davor bekommen. Entwürfe ohne Satzzähler
+    (ältere Version, Körpergewicht nur über die Tendenz) gelten als fertig. */
+function isFinished(exId){
+  if(!isLogged(exId)) return false;
+  var d = drafts[exId];
+  return !d.w || d.n == null || !!d.end || d.n >= (POOL[exId].sets || 1);
+}
+
 /** Was beim Speichern aus einem Entwurf in die Einheit wandert — oder null.
     Fehlt die Tendenz: Halten. Fehlt das Gewicht (leer oder nur übernommener
     Vorschlag): das Gewicht vom Training davor. */
@@ -3732,7 +3834,7 @@ function saveEntry(exId){
 
 function countFilled(day){
   var n = 0;
-  day.ex.forEach(function(e){ if(isLogged(e.id)) n++; });
+  day.ex.forEach(function(e){ if(isFinished(e.id)) n++; });
   return n;
 }
 function countSavable(day){
@@ -3741,6 +3843,8 @@ function countSavable(day){
   return n;
 }
 
+/* Tage, deren fertige Speicherleiste mit ✕ ausgeblendet wurde. */
+var barClosed = {};
 function updateSaveBar(dayId){
   var day = DAYS.filter(function(d){ return d.id === dayId; })[0];
   if(!day) return;
@@ -3754,6 +3858,14 @@ function updateSaveBar(dayId){
   if(discard) discard.disabled = !hasTrainingInput(dayId);
   var m = countSavable(day);
   btn.disabled = m === 0;
+  /* Die Leiste erscheint erst, wenn alle Übungen fertig sind; ✕ blendet sie wieder aus.
+     Bis dahin stehen Speichern und Verwerfen unauffällig unter der Liste. */
+  var total = day.ex.filter(function(e){ return !e.empty; }).length;
+  if(n < total) delete barClosed[dayId];
+  var ready = total > 0 && n >= total && !barClosed[dayId];
+  document.getElementById("bar-" + dayId).hidden = !ready;
+  document.getElementById("early-" + dayId).hidden = ready || !(IS_IOS || hasTrainingInput(dayId));
+  document.getElementById("early-save-" + dayId).disabled = m === 0;
   btn.textContent = m === 0 ? "Einheit speichern" : "Einheit speichern (" + m + ")";
   if(hint){
     hint.textContent = (n || m)
@@ -3906,27 +4018,38 @@ function buildDayView(day){
   var saveBtn = h("button", { class:"btn-primary", type:"button", id:"save-"+day.id, text:"Einheit speichern" });
   saveBtn.addEventListener("click", function(){ saveDay(day); });
 
-  var discardBtn = h("button", { class:"btn-discard", type:"button", id:"discard-"+day.id,
-    title:"Training verwerfen", "aria-label":"Training verwerfen — " + day.name });
-  var di = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
+  /* ✕ schließt nur die Leiste, das Training läuft weiter. */
+  var closeBtn = h("button", { class:"btn-home", type:"button", id:"close-"+day.id,
+    title:"Zurück zum Training", "aria-label":"Zurück zum Training" });
+  var ci = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
     "stroke-width":"2.6", "stroke-linecap":"round", "aria-hidden":"true" });
-  svg("path", { d:"M6 6l12 12M18 6L6 18" }, di);
-  discardBtn.appendChild(di);
-  discardBtn.addEventListener("click", function(){ discardDay(day); });
+  svg("path", { d:"M6 6l12 12M18 6L6 18" }, ci);
+  closeBtn.appendChild(ci);
+  closeBtn.addEventListener("click", function(){ barClosed[day.id] = true; updateSaveBar(day.id); });
 
-  /* Android hat die System-Zurück-Taste, iOS als Home-Bildschirm-App nicht. */
-  var homeBtn = h("button", { class:"btn-home", type:"button", title:"Übersicht", "aria-label":"Zur Übersicht" });
-  homeBtn.hidden = !IS_IOS;
-  var hi = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
-    "stroke-width":"2", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" });
-  (TAB_ICONS.overview || TAB_ICONS.default).forEach(function(d){ svg("path", { d:d }, hi); });
-  homeBtn.appendChild(hi);
-  homeBtn.addEventListener("click", function(){
-    goTo(PLANS.length ? "overview" : "progress");
+  var earlySave = h("button", { type:"button", id:"early-save-"+day.id, text:"Einheit speichern" });
+  earlySave.addEventListener("click", function(){ saveDay(day); });
+  var discardBtn = h("button", { type:"button", class:"is-danger", id:"discard-"+day.id, text:"Training verwerfen" });
+  discardBtn.addEventListener("click", function(){
+    askConfirm({ title:"Training verwerfen?", lead:"Alle Eingaben dieser Einheit werden gelöscht.",
+      okLabel:"Verwerfen", cancelLabel:"Weiter trainieren", danger:true }).then(function(yes){ if(yes) discardDay(day); });
   });
 
-  view.appendChild(h("div", { class:"save-bar" }, [
-    h("div", { class:"save-row" }, [ homeBtn, discardBtn, saveBtn ]),
+  /* Android hat die System-Zurück-Taste, iOS als Home-Bildschirm-App nicht. */
+  function homeButton(){
+    var b = h("button", { class:"btn-home", type:"button", title:"Übersicht", "aria-label":"Zur Übersicht" });
+    b.hidden = !IS_IOS;
+    var hi = svg("svg", { viewBox:"0 0 24 24", fill:"none", stroke:"currentColor",
+      "stroke-width":"2", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" });
+    (TAB_ICONS.overview || TAB_ICONS.default).forEach(function(d){ svg("path", { d:d }, hi); });
+    b.appendChild(hi);
+    b.addEventListener("click", function(){ goTo(PLANS.length ? "overview" : "progress"); });
+    return b;
+  }
+
+  view.appendChild(h("div", { class:"early-row", id:"early-"+day.id }, [ homeButton(), earlySave, discardBtn ]));
+  view.appendChild(h("div", { class:"save-bar", id:"bar-"+day.id }, [
+    h("div", { class:"save-row" }, [ homeButton(), closeBtn, saveBtn ]),
     h("p", { class:"save-hint vh", id:"hint-"+day.id })
   ]));
 
@@ -5902,7 +6025,6 @@ function wireNewPlanUi(){
 /* ============================================================
    10e. Farben & Looks — lokale Farbsets, Favoriten und präzise Eingabe
    ============================================================ */
-const COLOR_DEFAULT = {bg:'#dbe4ec',box:'#f0f5f9'};
 const COLOR_SETS = [
   {name:'Standard',bg:'#dbe4ec',box:'#f0f5f9'},
   {name:'Salbei',bg:'#e7eee5',box:'#f5f8f2'},
@@ -5956,7 +6078,11 @@ function useLook(look,focusId,changedKey){
   theme=Object.assign({},theme,{bg:ensureLight(look.bg,0.75),box:ensureLight(look.box,0.75)});
   saveTheme();applyTheme();rememberColors(changedKey ? [theme[changedKey]] : [theme.box,theme.bg]);renderColorDialog(focusId);
 }
-function lookStyle(node,look){node.style.setProperty('--look-bg',look.bg);node.style.setProperty('--look-box',look.box);}
+/** Vorschau in denselben Tönen, in denen das Training erscheint. */
+function lookStyle(node,look){
+  node.style.setProperty('--look-bg','linear-gradient(145deg,'+deepTone(look.bg,.07)+','+deepTone(look.bg,.018)+')');
+  node.style.setProperty('--look-box',deepTone(look.box,.1));
+}
 
 function renderColorDialog(focusId){
   var body=document.getElementById('color-dlg-body');
@@ -7017,7 +7143,7 @@ function renderTrainingCalendar(){
   }
   grid.setAttribute('aria-label',count+' Trainings in den letzten 6 Wochen');
   var num=h('strong',{text:String(count)});
-  box.replaceChildren(h('div',{class:'cal-head'},[num,h('span',{text:count===1?' Training · 6 Wochen':' Trainings · 6 Wochen'})]),h('div',{class:'cal-body'},[wd,grid]));
+  box.replaceChildren(glassLight(),h('div',{class:'cal-head'},[num,h('span',{text:count===1?' Training · 6 Wochen':' Trainings · 6 Wochen'})]),h('div',{class:'cal-body'},[wd,grid]));
   // Beim ersten Anzeigen zählt die Zahl kurz hoch.
   if(calShown===null&&count>0&&!reducedMotion()&&window.requestAnimationFrame){
     var t0=null;num.textContent='0';

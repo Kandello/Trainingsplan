@@ -32,8 +32,7 @@ server.listen(0,'127.0.0.1',async()=>{
    const c=await browser.newContext({viewport:{width,height:780},deviceScaleFactor:2,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage();
    await p.goto('http://127.0.0.1:'+server.address().port);await p.locator('[data-overview-day="total"]').click();await p.waitForTimeout(900);
    const card=p.locator('[data-ex="tb-lying-leg-curl"]');
-   for(const glass of [true,false]){
-    await p.evaluate(g=>document.documentElement.classList.toggle('box-color',!g),glass);
+   {
     for(const sets of [2,3,4,5]){
      await card.locator('.spec-chip').click();await p.locator('#spec-fields input').first().fill(String(sets));await p.keyboard.press('Enter');
      for(const v of ['80','102,5','102,25','1234,567']){
@@ -53,16 +52,15 @@ server.listen(0,'127.0.0.1',async()=>{
         const hit=rects.some(r=>r.right>seg.left&&r.left<seg.right&&r.bottom>seg.top&&r.top<seg.bottom);
         return {bad,n:f.length,mini:f.filter(x=>x.classList.contains('is-mini')).length,hit,over:e.scrollWidth>e.clientWidth||document.documentElement.scrollWidth>innerWidth};
        });
-       const at=JSON.stringify({width,glass,sets,v,step,r});
+       const at=JSON.stringify({width,sets,v,step,r});
        assert.deepEqual(r.bad,[],at);assert.equal(r.n,Math.min(sets,step+2),at);assert.equal(r.mini,step+1,at);assert.equal(r.over||r.hit,false,at);
-       if(process.env.SHOT&&glass&&v==='102,5')await p.screenshot({path:`${process.env.SHOT}/n-${width}-${sets}-${step}.png`});
+       if(process.env.SHOT&&v==='102,5')await p.screenshot({path:`${process.env.SHOT}/n-${width}-${sets}-${step}.png`});
       }
      }
     }
    }
    /* Übergang Bild für Bild (3 Sätze, 384 px): Tendenz-Knöpfe stehen still, Summe der Breiten bleibt gleich. */
    if(width===384){
-    await p.evaluate(()=>document.documentElement.classList.remove('box-color'));
     await card.locator('.spec-chip').click();await p.locator('#spec-fields input').first().fill('3');await p.keyboard.press('Enter');
     await card.locator('.wfield input').first().fill('');await card.locator('.wfield input').first().fill('100');await p.keyboard.press('Enter');await p.waitForTimeout(900);
     await card.locator('.wfield input').last().fill('95');

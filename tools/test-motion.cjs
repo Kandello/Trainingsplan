@@ -40,6 +40,7 @@ const record={date:'2026-09-30',dayId:'total',entries:{[exercise]:{w:50,t:'hold'
  b.get('showTab("total")');
  const bi=bd.querySelector(`[data-ex="${exercise}"] .wfield input`);bi.value='52';bi.dispatchEvent(new b.w.Event('input',{bubbles:true}));
  bi.dispatchEvent(new b.w.Event('change',{bubbles:true}));
+ for(let k=0;k<9&&!b.get(`isFinished('${exercise}')`);k++)[...bd.querySelectorAll(`[data-ex="${exercise}"] .wfield input`)].at(-1).dispatchEvent(new b.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  const host=bd.querySelector('#summary-title-total .summary-n');
  assert.equal(host.textContent,'1');assert.equal(host.firstElementChild,null,'Plain text before number-flow is defined');
  b.get('customElements.define("number-flow",class extends HTMLElement{update(v){(this.calls=this.calls||[]).push([v,this.animated]);this.textContent=String(v);}})');
