@@ -674,12 +674,12 @@ das Carbon, beide als dunkler Ton mit fester Helligkeit (`deepTone`), damit wei�
 Schrift lesbar bleibt. Die Standardfarben gelten als nicht gewählt.
 
 Alle Kacheln tragen dasselbe Glas. `h()` legt in Kacheln der Liste `GLASS_TILE` die
-Ebene `.glass-light`. Darin gleitet ein fertig berechnetes Spiegelbild
-(`assets/spiegelung.webp`, erzeugt mit `tools/build-spiegelung.py`) per CSS (`view-timeline`)
-mit eigener Geschwindigkeit über die Kachel, dazu ein Lichtblitz am Rand. Fest zum Schirm
-sähe es aus wie eine Tapete dahinter, fest zur Kachel wie aufgemalt. Bewegt werden nur zwei
-kleine Ebenen per `transform`; `backdrop-filter`, Masken und schirmhohe Ebenen ruckeln auf
-schwachen Handys.
+Ebene `.glass-light`. In Ruhe liegt kein Licht auf
+der Kachel. Erst wenn jemand selbst scrollt (`is-gliding`), wandert ein kleines, schwaches
+Glanzlicht (`assets/spiegelung.webp`, erzeugt mit `tools/build-spiegelung.py`) per CSS
+(`view-timeline`) an der oberen Glaskante entlang und verschwindet danach wieder. Bewegt werden
+nur zwei kleine Ebenen per `transform`; `backdrop-filter`, Masken und schirmhohe Ebenen ruckeln
+auf schwachen Handys.
 
 Farben, Favoriten und zuletzt verwendete Farben bleiben auf diesem Gerät
 gespeichert. „Zurücksetzen“ stellt den Standardlook wieder her; Favoriten und

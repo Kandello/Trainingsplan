@@ -1298,14 +1298,15 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 /* Spiegelndes Glas: .glass-light liegt in jeder Kachel hinter dem Inhalt.
    Kachel     Glaskante: heller Grund, von dem nur der schmale Rand um die Fläche i sichtbar bleibt.
    b          Rahmen für den Lichtblitz, schneidet ihn an der Kachelform ab.
-   b::before  Lichtblitz, der unter der Fläche hindurchzieht: Er leuchtet nur am Rand auf.
+   b::before  Lichtblitz unter der Fläche, wandert mit dem Glanzlicht: hellt die Glaskante dort auf, wo es sie trifft.
    i          Glasfläche, dunkel, damit die Spiegelung Kontrast hat.
-   i::before  Spiegelbild einer Leuchte (assets/spiegelung.webp, berechnet mit tools/build-spiegelung.py: gewölbte Kanten,
-              zweites schwaches Bild von der Rückseite des Glases).
+   i::before  Kleines, weiches Glanzlicht an der oberen Glaskante, nicht hinter dem Text (assets/spiegelung.webp, berechnet mit tools/build-spiegelung.py).
+   In Ruhe ist das Licht unsichtbar. Erst wenn jemand mit Finger oder Mausrad scrollt (Klasse is-gliding, siehe Glide),
+   blendet es sich schwach ein und danach wieder aus.
    Bewegung wie auf leicht gewölbtem Glas: Das Bild gleitet mit eigener Geschwindigkeit über die Kachel, weder fest zum
    Schirm (wirkt wie eine Tapete dahinter) noch fest zur Kachel (wirkt aufgemalt).
    Sparsam: zwei kleine Ebenen je Kachel, nur transform. Kein backdrop-filter, keine Maske, keine schirmhohen Ebenen –
-   daran ruckelten schwache Handys. Ohne scroll-gesteuerte Animationen oder bei „Bewegung reduzieren“ steht das Bild still. */
+   daran ruckelten schwache Handys. Ohne scroll-gesteuerte Animationen oder bei „Bewegung reduzieren“ bleibt das Licht aus. */
 html{overscroll-behavior-y:none}
 html:root{
   --glass-sheen:linear-gradient(165deg,#ffffff1f,#ffffff08 38%,#ffffff05 70%,#ffffff1f);
@@ -1313,25 +1314,24 @@ html:root{
   --glass-edge:inset 0 1px 1px #ffffff8c,inset 0 -14px 20px -16px #ffffff73,inset 0 0 18px #ffffff17;
   --glass-rim:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%)}
 .glass-light{display:none}
-.has-carbon .glass-light{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;--win:360px}
+.has-carbon .glass-light{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
 .glass-light b{position:absolute;inset:0;border-radius:inherit;overflow:hidden;overflow:clip}
 .glass-light b::before,.glass-light i::before{content:"";position:absolute}
-.glass-light b::before{left:calc(50% - 85px);top:calc(50% - 85px);width:170px;height:170px;background:radial-gradient(closest-side,#fff 22%,#ffffffa6 48%,#fff0);transform:translate(-60%,-40%)}
+.glass-light b::before{left:calc(50% - 85px);top:-85px;width:170px;height:170px;background:radial-gradient(closest-side,#fff 22%,#ffffffa6 48%,#fff0)}
 .glass-light i{position:absolute;inset:1.6px;border-radius:calc(var(--tile-r,28px) - 1.6px);overflow:hidden;overflow:clip;
   background:linear-gradient(var(--glass-tint,#0000) 0 0),linear-gradient(168deg,var(--pane-light,#2b67a8) -10%,var(--pane-dark,#0b2c56) 105%),linear-gradient(var(--pane-base,#003263) 0 0);
   box-shadow:var(--glass-mark,0 0 #0000),inset 0 1px 0 #ffffff40,inset 0 0 0 3.5px #ffffff12,inset 0 -10px 16px -12px #ffffff4d}
-.glass-light i::before{left:calc(50% - var(--win)/4);top:calc(50% - var(--win)/2);width:calc(var(--win)/2);height:var(--win);background:url(assets/spiegelung.webp) 0 0/100% 100% no-repeat;transform:translate(var(--win-x,30%),var(--win-y,-12%)) skewX(-21deg)}
+.glass-light i::before{left:calc(50% - 120px);top:-78px;width:240px;height:150px;background:url(assets/spiegelung.webp) 0 0/100% 100% no-repeat}
+.glass-light b::before,.glass-light i::before{opacity:0;transition:opacity .9s ease-out}
 .has-carbon .ex.is-done>.glass-light i{--glass-mark:inset 0 0 0 1.5px #86eab08c}
 .has-carbon :is(.day-tile,.train-cal,.card,.bf-row)>.glass-light{--tile-r:22px}.has-carbon .prefill>.glass-light,.has-carbon .save-bar>.glass-light{--tile-r:20px}
-/* Startseite: kleinere Kacheln, jede fängt das Licht an einer anderen Stelle ein. */
-.has-carbon .day-tile>.glass-light{--win:230px;--win-x:34%;--win-y:-10%}
-.has-carbon .day-tile:nth-child(even)>.glass-light{--win-x:-14%;--win-y:8%}
-.has-carbon .day-tile:nth-child(4n+3)>.glass-light{--win-x:52%;--win-y:18%}.has-carbon .day-tile:nth-child(4n)>.glass-light{--win-x:8%;--win-y:-20%}
-@keyframes glass-window{from{transform:translate(120%,-24%) skewX(-26deg)}to{transform:translate(-120%,24%) skewX(-15deg)}}
-@keyframes glass-flash{from{transform:translate(-125%,-50%)}to{transform:translate(125%,50%)}}
+@keyframes glass-window{from{transform:translate(190px,14px) rotate(7deg)}to{transform:translate(-190px,0) rotate(-7deg)}}
+@keyframes glass-flash{from{transform:translate(190px,14px)}to{transform:translate(-190px,0)}}
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
     :has(>.glass-light){view-timeline:--tile}
+    .is-gliding .glass-light i::before{opacity:1;transition:opacity .3s ease-out}
+    .is-gliding .glass-light b::before{opacity:.75;transition:opacity .3s ease-out}
     .glass-light i::before{animation:glass-window linear both;animation-timeline:--tile}
     .glass-light b::before{animation:glass-flash linear both;animation-timeline:--tile}
   }
@@ -2276,6 +2276,22 @@ function glassLight(){
   n.setAttribute("aria-hidden", "true");
   return n;
 }
+/** Glide: Licht auf den Kacheln nur zeigen, solange jemand selbst scrollt, auch beim Ausrollen.
+    Sprünge durch die App (Seitenwechsel, Zurück) lösen es nicht aus. */
+(function(){
+  var root = document.documentElement, touched = -1e9, timer = 0;
+  function touch(){ touched = performance.now(); }
+  document.addEventListener("touchmove", touch, {passive:true, capture:true});
+  document.addEventListener("wheel", touch, {passive:true, capture:true});
+  document.addEventListener("scroll", function(){
+    if(!timer){
+      if(performance.now() - touched > 400) return;
+      root.classList.add("is-gliding");
+    }
+    clearTimeout(timer);
+    timer = setTimeout(function(){ timer = 0; root.classList.remove("is-gliding"); }, 160);
+  }, {passive:true, capture:true});
+})();
 function svg(tag, attrs, parent){
   var n = document.createElementNS(SVGNS, tag);
   if(attrs) for(var k in attrs) n.setAttribute(k, attrs[k]);
