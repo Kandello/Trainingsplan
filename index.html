@@ -1280,6 +1280,55 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
   .look-preview-card,.look-mini span{--satin-preview:linear-gradient(145deg,color-mix(in srgb,white 8%,var(--look-box)),var(--look-box))}
 }
 </style>
+<style>
+/* Liquid Glass: Übungskarten auf dem Carbon-Hintergrund. Eigene Kartenfarbe (html.box-color) behält die deckende Karte. */
+html:not(.box-color) .has-carbon .view .ex{isolation:isolate;border:0;border-radius:28px;background:linear-gradient(160deg,#ffffff24,#ffffff0d 40%,#ffffff17);box-shadow:inset 0 0 22px #ffffff1f,0 18px 40px -10px #01081499;color:#fff;
+  -webkit-backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08);backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08);
+  --text-1:#fff;--text-2:#e3eefb;--muted:#c3d6ea;--border:#ffffff2e;--sunken:#ffffff1f;--good:#86eab0;--good-text:#86eab0;--critical:#ff9aa5;--hold:#a9d4ff;--suggest:#a9d4ff}
+html:not(.box-color) .has-carbon .view .ex::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:not(.box-color) .has-carbon .view .ex.ex-empty{border:1px dashed #ffffff73}
+html:not(.box-color) .has-carbon .view .ex.ex-empty::before{display:none}
+html:not(.box-color) .has-carbon .view .ex.is-done{box-shadow:inset 0 0 0 1.5px #86eab08c,inset 0 0 22px #ffffff1f,0 18px 40px -10px #01081499}
+html:not(.box-color) .has-carbon .view .ex.is-dragging{box-shadow:inset 0 0 22px #ffffff1f,0 22px 44px -8px #010814cc}
+html:not(.box-color) .has-carbon .view .ex.is-done .idx-dot{background:#16814a;color:#fff;border-radius:7px}
+html:not(.box-color) .has-carbon .view .ex .ex-name,html:not(.box-color) .has-carbon .view .ex .idx-dot,html:not(.box-color) .has-carbon .view .ex .ex-swap,html:not(.box-color) .has-carbon .view .ex .studio-icon,html:not(.box-color) .has-carbon .view .ex .tag-lbl,html:not(.box-color) .has-carbon .view .ex .ex-plan{color:#fff}
+html:not(.box-color) .has-carbon .view .ex .studio-icon:hover{background:#ffffff1f}
+/* Frühere Gewichte: kleine, nicht antippbare Quadrate. */
+html:not(.box-color) .has-carbon .view .ex .hist{margin:2px 0 0;padding:0;min-height:0;background:none;border:0;box-shadow:none}
+html:not(.box-color) .has-carbon .view .ex .hist .hist-vals{gap:6px;margin-left:28px}
+html:not(.box-color) .has-carbon .view .ex .hist .hitem{box-sizing:border-box;flex:0 1 42px;width:42px;height:42px;min-width:0;max-width:42px;padding:0;flex-direction:column;justify-content:center;align-items:center;gap:1px;border-radius:10px;border:0;background:#ffffff1f;box-shadow:none;pointer-events:none}
+html:not(.box-color) .has-carbon .view .ex .hist .hdate{font-size:9px;line-height:1.1;color:#cfe0f2}
+html:not(.box-color) .has-carbon .view .ex .hist .hkg{font-size:13px;line-height:1.1;font-weight:700;color:#fff}
+/* Antippbares: leicht in das Glas eingelassen. */
+html:not(.box-color) .has-carbon .view .ex .ex-tags{margin:8px 0 8px 28px;gap:16px}
+html:not(.box-color) .has-carbon .view .ex .tag-col{gap:8px}
+html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip::before,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest::before,html:not(.box-color) .has-carbon .view .ex .ex-sum::before,html:not(.box-color) .has-carbon .view .ex .rest-btn::before{display:none}
+html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest,html:not(.box-color) .has-carbon .view .ex .ex-sum,html:not(.box-color) .has-carbon .view .ex .wfield,html:not(.box-color) .has-carbon .view .ex .seg button,html:not(.box-color) .has-carbon .view .ex .rest-btn{border:0;background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a;color:#fff}
+html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest{min-height:28px;height:28px;padding:0 9px;border-radius:8px;font-size:13px;font-weight:600}
+html:not(.box-color) .has-carbon .view .ex .ex-head .ex-sum{min-height:30px;height:30px;margin:0;padding:0 9px;border-radius:8px}
+html:not(.box-color) .has-carbon .view .ex .ex-sum,html:not(.box-color) .has-carbon .view .ex .ex-sum.up{color:#86eab0}
+html:not(.box-color) .has-carbon .view .ex .ex-sum.is-sug{color:#a9d4ff}
+html:not(.box-color) .has-carbon .view .ex .wfield{width:92px;height:36px;border-radius:9px}
+html:not(.box-color) .has-carbon .view .ex .wfield:focus-within{background:#04142a59;box-shadow:inset 0 0 0 1.5px #a9d4ff}
+html:not(.box-color) .has-carbon .view .ex .wfield input{font-size:16px;font-weight:600;color:#fff}
+html:not(.box-color) .has-carbon .view .ex .wfield input::placeholder{color:#ffffff73}
+html:not(.box-color) .has-carbon .view .ex .wfield .unit,html:not(.box-color) .has-carbon .view .ex .wfield .wfield-prefix{color:#ffffffb3}
+html:not(.box-color) .has-carbon .view .ex .wfield.is-sug input{color:#a9d4ff}
+html:not(.box-color) .has-carbon .view .ex .wfield.is-done input{color:#86eab0}
+/* Tendenz: drei einzelne Knöpfe. */
+html:not(.box-color) .has-carbon .view .ex .seg{flex:0 0 auto;width:auto;display:flex;gap:4px;height:36px;margin-left:auto;padding:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
+html:not(.box-color) .has-carbon .view .ex .seg button,html:not(.box-color) .has-carbon .view .ex .seg button+button{position:relative;flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:9px}
+html:not(.box-color) .has-carbon .view .ex .seg button[aria-checked="true"]{background:#ffffff29;box-shadow:inset 0 1px 0 #ffffff40}
+html:not(.box-color) .has-carbon .view .ex .rest-btn{position:relative;width:36px;min-width:36px;height:36px;margin:-4px 0;border-radius:10px}
+html:not(.box-color) .has-carbon .view .ex .rest-btn.is-running{background:#2d69ad;color:#fff}
+/* Sichtbar klein, Antippfläche grösser. */
+html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest,html:not(.box-color) .has-carbon .view .ex .ex-sum{position:relative}
+html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip::after,html:not(.box-color) .has-carbon .view .ex .ex-tags .suggest::after{content:"";position:absolute;inset:-8px -4px}
+html:not(.box-color) .has-carbon .view .ex .ex-sum::after,html:not(.box-color) .has-carbon .view .ex .rest-btn::after{content:"";position:absolute;inset:-6px 0}
+html:not(.box-color) .has-carbon .view .ex .seg button::after{content:"";position:absolute;inset:-6px 0}
+html:not(.box-color) .has-carbon .view .ex .wfield{position:relative}
+html:not(.box-color) .has-carbon .view .ex .wfield::after{content:"";position:absolute;inset:-5px 0}
+</style>
 </head>
 <body>
 
@@ -1929,6 +1978,7 @@ function applyTheme(){
   var root = document.documentElement.style;
   if(theme.bg)  root.setProperty("--plane", theme.bg);  else root.removeProperty("--plane");
   if(theme.box) root.setProperty("--ex-bg", theme.box); else root.removeProperty("--ex-bg");
+  document.documentElement.classList.toggle("box-color", !!theme.box);
 }
 
 /** Ignore object-key order when comparing data received from Firestore. */
