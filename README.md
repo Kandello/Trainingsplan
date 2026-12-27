@@ -674,8 +674,8 @@ das Carbon, beide als dunkler Ton mit fester Helligkeit (`deepTone`), damit wei�
 Schrift lesbar bleibt. Die Standardfarben gelten als nicht gewählt.
 
 Alle Kacheln tragen dasselbe Glas. `h()` legt in Kacheln der Liste `GLASS_TILE` die
-Ebene `.glass-light`; deren Reflexion wandert per CSS (`view-timeline`) mit der Lage
-auf dem Schirm. Nur `transform` wird bewegt, damit das Scrollen flüssig bleibt.
+Ebene `.glass-light`; sie spiegelt ein gemeinsames Raumbild (`--glass-room`), das per
+CSS (`view-timeline`) fest zum Schirm steht, während die Kacheln darüber gleiten. Nur `transform` wird bewegt, damit das Scrollen flüssig bleibt.
 
 Farben, Favoriten und zuletzt verwendete Farben bleiben auf diesem Gerät
 gespeichert. „Zurücksetzen“ stellt den Standardlook wieder her; Favoriten und

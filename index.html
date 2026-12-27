@@ -1295,35 +1295,50 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 </style>
 <style>
 /* Liquid Glass: Übungskarten auf dem Carbon-Hintergrund. Eigene Farben tönen Glas (--glass-tint) und Carbon, siehe applyTheme. */
-/* Glanz mit Lichtquelle: .glass-light liegt in jeder Kachel hinter dem Inhalt. Lichtfleck und
-   Spiegelung darin wandern mit der Lage der Kachel auf dem Schirm, als wäre das Licht fest im Raum.
+/* Glanz mit Lichtquelle: .glass-light liegt in jeder Kachel hinter dem Inhalt und besteht aus drei Lagen.
+   ::before  Raumspiegelung (--glass-room: Fenster, Lampenbogen, weiches Licht). Sie steht fest zum Schirm;
+             die Kacheln gleiten darunter durch, jede zeigt einen anderen Ausschnitt desselben Raums.
+   i         geschliffene Kante: fester Schliff rundum, oben gleitet ein Lichtpunkt entlang.
+   ::after   Lichtsaum unten, wo das Licht wieder austritt; wandert seitlich gegen die Spiegelung.
    Es wird nur verschoben (transform), nichts neu gezeichnet: So bleibt das Scrollen flüssig.
    Ohne scroll-gesteuerte Animationen oder bei „Bewegung reduzieren“ steht das Licht still. */
 html:root{
+  --glass-room:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='a' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.35' y2='1'%3E%3Cstop stop-color='%23fff' stop-opacity='.165'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.03'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='1' y1='0' x2='.2' y2='1'%3E%3Cstop stop-color='%23dff0ff' stop-opacity='.18'/%3E%3Cstop offset='1' stop-color='%23dff0ff' stop-opacity='.02'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg filter='url(%23a)'%3E%3Cellipse cx='95' cy='130' rx='150' ry='80' fill='%23fff' fill-opacity='.11'/%3E%3Cellipse cx='345' cy='430' rx='110' ry='120' fill='%23bfe0ff' fill-opacity='.14'/%3E%3Cellipse cx='60' cy='690' rx='130' ry='70' fill='%23ffe9cf' fill-opacity='.13'/%3E%3C/g%3E%3Cg filter='url(%23b)'%3E%3Cpath fill='url(%23g)' d='M38 62Q96 44 146 50Q134 128 92 204Q50 200 4 214Q32 140 38 62ZM156 51Q206 55 250 70Q230 142 186 216Q146 206 102 205Q144 130 156 51Z'/%3E%3Cpath fill='url(%23h)' d='M402 262Q318 330 262 470Q236 540 228 612Q250 620 268 618Q278 548 306 484Q346 392 402 338Z'/%3E%3Cpath fill='url(%23h)' d='M402 366Q350 420 320 494Q296 556 288 616L300 615Q310 556 332 504Q360 440 402 396Z'/%3E%3Cpath fill='url(%23g)' fill-opacity='.6' d='M20 560Q90 540 150 556Q138 612 104 668Q50 656 -6 668Q14 616 20 560Z'/%3E%3C/g%3E%3C/svg%3E");
   --glass-sheen:linear-gradient(165deg,#ffffff1f,#ffffff08 38%,#ffffff05 70%,#ffffff1f);
   --glass-shine:radial-gradient(75% 62px at 30% -14px,#ffffff61,#ffffff1a 55%,#fff0),linear-gradient(112deg,#fff0 43%,#ffffff1f 53%,#ffffff0d 66%,#fff0 66.5%),var(--glass-sheen);
   --glass-edge:inset 0 1px 1px #ffffff8c,inset 0 -14px 20px -16px #ffffff73,inset 0 0 18px #ffffff17;
   --glass-rim:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%)}
 .glass-light{display:none}
-.has-carbon .glass-light{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;border-radius:inherit;pointer-events:none}
-.glass-light::before,.glass-light::after{content:"";position:absolute;top:0}
-.glass-light::before{left:-60%;width:220%;height:100%;background:linear-gradient(112deg,#fff0 44%,#ffffff24 49%,#ffffff0f 55.5%,#fff0 55.8%)}
-.glass-light::after{left:-30%;width:160%;height:62px;background:radial-gradient(48% 62px at 50% -14px,#ffffff66,#ffffff1c 55%,#fff0)}
-@keyframes glass-streak{from{transform:translateX(-17%)}to{transform:translateX(17%)}}
-@keyframes glass-spot{from{transform:translateX(-24%)}to{transform:translateX(24%)}}
-@keyframes glass-sweep{from{transform:translateX(-40%)}to{transform:none}}
+.has-carbon .glass-light{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;border-radius:inherit;pointer-events:none;--room-x:0px;--room-y:-24vh}
+.glass-light::before,.glass-light::after,.glass-light i::before,.glass-light i::after{content:"";position:absolute}
+/* Höhe = Kachel + Schirm: Dadurch lassen sich beide Enden der Strecke in Prozent und vh ausdrücken. */
+.glass-light::before{top:0;left:var(--room-x);width:min(100vw,520px);min-width:100%;height:calc(100% + 100vh);background:var(--glass-room) 0 0/100% 100vh no-repeat;transform:translateY(var(--room-y))}
+.glass-light i::before{inset:0;border-radius:inherit;padding:5px;background:radial-gradient(60% 80% at 100% 8%,#ffffff70,#ffffff24 55%,#ffffff0a),radial-gradient(50% 70% at 0 92%,#ffffff57,#ffffff1a 55%,#fff0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glass-light i::after{top:0;left:-20%;width:140%;height:5px;background:radial-gradient(24% 9px at 42% 0,#ffffffd9,#ffffff4d 50%,#fff0),radial-gradient(9% 7px at 72% 0,#ffffff8c,#fff0)}
+.glass-light::after{left:-20%;bottom:0;width:140%;height:34px;background:radial-gradient(34% 30px at 62% 100%,#ffffff5c,#ffffff1f 50%,#fff0),radial-gradient(12% 16px at 34% 100%,#ffffff47,#fff0)}
+/* Startseite: rechte Kacheln zeigen die rechte Raumhälfte, jede Kachel ihren eigenen Ausschnitt. */
+.has-carbon .day-tile>.glass-light{--room-y:-7vh}
+.has-carbon .day-tile:nth-child(even)>.glass-light{--room-x:calc(-100% - 14px);--room-y:-46vh}
+.has-carbon .day-tile:nth-child(n+3)>.glass-light{--room-y:-15vh}.has-carbon .day-tile:nth-child(4n)>.glass-light{--room-y:-59vh}
+.has-carbon .day-tile:nth-child(n+5)>.glass-light{--room-y:-66vh}
+.has-carbon .train-cal>.glass-light{--room-y:-50vh}
+@keyframes glass-room{from{transform:translateY(-100vh)}to{transform:translateY(calc(100% - 100vh))}}
+@keyframes glass-glint{from{transform:translateX(-32%)}to{transform:translateX(32%)}}
+@keyframes glass-exit{from{transform:translateX(22%)}to{transform:translateX(-22%)}}
+@keyframes glass-in{from{translate:-34px -90px;opacity:0}to{translate:0 0;opacity:1}}
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
     :has(>.glass-light){view-timeline:--tile}
-    .glass-light::before{animation:glass-streak linear both;animation-timeline:--tile}
-    .glass-light::after{animation:glass-spot linear both;animation-timeline:--tile}
-    /* Passt die Startseite ganz auf den Schirm, gleitet das Licht stattdessen einmal beim Öffnen über die Kacheln. */
-    :is(.day-tile,.train-cal)>.glass-light::before{animation:glass-sweep 1.4s cubic-bezier(.22,1,.36,1) both,glass-streak linear both;animation-timeline:auto,--tile}
-    .day-tile:nth-child(2)>.glass-light::before{animation-delay:.08s,0s}.day-tile:nth-child(3)>.glass-light::before{animation-delay:.16s,0s}.day-tile:nth-child(n+4)>.glass-light::before{animation-delay:.24s,0s}
+    .glass-light::before{animation:glass-room linear both;animation-timeline:--tile}
+    .glass-light i::after{animation:glass-glint linear both;animation-timeline:--tile}
+    .glass-light::after{animation:glass-exit linear both;animation-timeline:--tile}
+    /* Passt die Startseite ganz auf den Schirm, zieht die Spiegelung stattdessen einmal beim Öffnen ein. */
+    :is(.day-tile,.train-cal)>.glass-light::before{animation:glass-in 1.5s cubic-bezier(.22,1,.36,1) both,glass-room linear both;animation-timeline:auto,--tile}
   }
 }
 /* Kacheln mit wanderndem Licht tragen selbst nur den Grundschimmer. */
-html:root .has-carbon :has(>.glass-light){--glass-shine:var(--glass-sheen);isolation:isolate}
+html:root .has-carbon :has(>.glass-light){--glass-shine:var(--glass-sheen);isolation:isolate;text-shadow:0 1px 2px #04142a73}
+html:root .has-carbon .chart-wrap,html:root .has-carbon .legend button{text-shadow:none}
 html:root .has-carbon .view .ex{isolation:isolate;border:0;border-radius:28px;background:var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),0 18px 40px -10px #01081499;color:#fff;
   -webkit-backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);
   --text-1:#fff;--text-2:#e3eefb;--muted:#c3d6ea;--border:#ffffff2e;--sunken:#ffffff1f;--good:#86eab0;--good-text:#86eab0;--critical:#ff9aa5;--hold:#a9d4ff;--suggest:#a9d4ff}
@@ -2244,6 +2259,7 @@ var GLASS_TILE = /^(ex|day-tile|training-summary|prefill|save-bar|bf-row|train-c
 function glassLight(){
   var n = document.createElement("span");
   n.className = "glass-light";
+  n.appendChild(document.createElement("i"));
   n.setAttribute("aria-hidden", "true");
   return n;
 }
@@ -3280,7 +3296,8 @@ function buildExercise(ex, idx){
     try{ change(); } finally { stepping = false; }
     layoutFields();
     if(!live) return;
-    var time = { duration:620, easing:EASE_GLIDE };
+    /* backwards: Startet der Browser unter Last verspätet, blitzt sonst ein Bild lang die Endgröße auf. */
+    var time = { duration:620, easing:EASE_GLIDE, fill:"backwards" };
     function play(el, frames, opts){ var a = el.animate(frames, Object.assign({}, time, opts)); stepAnims.push(a); return a; }
     var after = sets.map(look), bodyTo = body.getBoundingClientRect().height, segTo = seg.getBoundingClientRect(), lead = null;
     line.classList.toggle("is-stepping", new Set(sets.map(function(f){ var r = f.el.getBoundingClientRect(); return Math.round(r.top + r.height / 2); })).size === 1);
