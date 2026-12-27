@@ -669,6 +669,10 @@ die App; erst „Farbe übernehmen“ speichert die Auswahl. Zu dunkle Farben ze
 vorher ausdrücklich die aufgehellte Variante für den dunklen Text der App.
 Die letzten zwölf übernommenen Farben lassen sich per Klick wiederverwenden.
 
+Im Training bleibt der Glas-Look: Die Boxfarbe tönt das Glas, die Hintergrundfarbe
+das Carbon, beide als dunkler Ton mit fester Helligkeit (`deepTone`), damit weiße
+Schrift lesbar bleibt. Die Standardfarben gelten als nicht gewählt.
+
 Farben, Favoriten und zuletzt verwendete Farben bleiben auf diesem Gerät
 gespeichert. „Zurücksetzen“ stellt den Standardlook wieder her; Favoriten und
 Farbverlauf bleiben erhalten.

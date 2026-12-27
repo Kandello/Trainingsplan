@@ -141,7 +141,9 @@ if(require.main===module)(async()=>{
  click('color-mode-custom');
  input('color-hex','#E8F1FB');
  assert.equal(selectedTheme().bg,'#e7eee5','Typing must only update the draft');
- assert.equal(doc.getElementById('color-draft-preview').style.getPropertyValue('--look-bg'),'#e8f1fb');
+ // The preview shows the same dark tone the training uses.
+ const previewTone=hex=>a.get(`(function(){var n=document.createElement('i');lookStyle(n,{bg:'${hex}',box:'${hex}'});return n.style.getPropertyValue('--look-bg');})()`);
+ assert.equal(doc.getElementById('color-draft-preview').style.getPropertyValue('--look-bg'),previewTone('#e8f1fb'));
  click('color-apply');assert.equal(selectedTheme().bg,'#e8f1fb','Exact hex must survive the HSL display');
  assert.equal(colors.get('colorLibrary.recent[0]'),'#e8f1fb');
  input('color-hex','#zzzzzz');assert.equal(doc.getElementById('color-apply').disabled,true);
@@ -158,9 +160,11 @@ if(require.main===module)(async()=>{
  const light=colors.get('ensureLight("#000000",0.75)');
  assert.match(doc.getElementById('color-feedback').textContent,new RegExp(light.toUpperCase()));
  assert.equal(doc.getElementById('color-apply').textContent,'Aufgehellte Farbe übernehmen');
- assert.equal(doc.getElementById('color-draft-preview').style.getPropertyValue('--look-bg'),light);
+ assert.equal(doc.getElementById('color-draft-preview').style.getPropertyValue('--look-bg'),previewTone(light));
  click('color-apply');assert.equal(selectedTheme().bg,light,'Visible light variant must equal applied hex');
+ const tone=k=>doc.documentElement.style.getPropertyValue(k);
  click('color-target-box');input('color-hex','#FFF1DE');click('color-apply');
+ assert.match(tone('--glass-tint'),/^#[0-9a-f]{8}$/,'A box color tints the glass');
  assert.equal(selectedTheme().box,'#fff1de');assert.equal(selectedTheme().bg,light);
  const recent=colors.get('colorLibrary.recent[1]');click('color-recent-1');
  assert.equal(selectedTheme().box,recent);assert.equal(colors.get('colorLibrary.recent[0]'),recent);
@@ -168,7 +172,10 @@ if(require.main===module)(async()=>{
  const storedColors=JSON.parse(JSON.stringify(colors.get('store.read(K_COLORS,{})')));
  assert.equal(storedColors.recent.length,12);assert.equal(new Set(storedColors.recent).size,12);
  click('color-reset');assert.equal(doc.documentElement.style.getPropertyValue('--plane'),'');
- assert.equal(doc.documentElement.style.getPropertyValue('--ex-bg'),'');
+ assert.equal(doc.documentElement.style.getPropertyValue('--ex-bg'),'');assert.equal(tone('--glass-tint'),'');assert.equal(tone('--carbon-dark'),'');
+ click('color-target-bg');input('color-hex','#DDEEFF');click('color-apply');
+ assert.notEqual(tone('--carbon-dark'),'');assert.equal(tone('--glass-tint'),'','A new background alone leaves the glass untinted');
+ click('color-reset');
  assert.equal(colors.get('colorLibrary.favorites.length'),1);assert.equal(colors.get('colorLibrary.recent.length'),12);
  assert.equal(colors.calls.writes.length,0,'Local color choices must not write training/cloud data');
  colors.dom.window.close();

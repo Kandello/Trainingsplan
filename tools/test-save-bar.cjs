@@ -30,11 +30,10 @@ server.listen(0,'127.0.0.1',async()=>{
   const p=await (await browser.newContext({viewport:{width:384,height:780},hasTouch:true,serviceWorkers:'block'})).newPage(),cdp=await p.context().newCDPSession(p);
   await p.goto('http://127.0.0.1:'+server.address().port);await p.locator('[data-overview-day="total"]').click();await p.waitForTimeout(900);
   await p.evaluate(()=>{document.getElementById('bar-total').hidden=false;document.getElementById('early-total').hidden=true;});
-  for(const bottom of [0,48,90])for(const glass of [true,false]){
+  for(const bottom of [0,48,90]){
    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{bottom,bottomMax:bottom}});
-   await p.evaluate(g=>document.documentElement.classList.toggle('box-color',!g),glass);
    const gap=await p.evaluate(()=>{const v=document.querySelector('.view.is-active'),c=[...v.querySelectorAll('.ex')].at(-1);return v.querySelector('.save-bar').getBoundingClientRect().top-c.getBoundingClientRect().bottom;});
-   assert.ok(gap>=12,`Gap ${gap} px, inset ${bottom}, glass ${glass}`);
+   assert.ok(gap>=12,`Gap ${gap} px, inset ${bottom}`);
   }
   console.log('PASS save bar below the last card');
  }catch(e){console.error(e.message);process.exitCode=1;}finally{await browser.close();server.close();}
