@@ -433,6 +433,21 @@ body.is-reordering{-webkit-user-select:none;user-select:none}
 .wfield.is-done input{color:var(--good-text)}
 .wfield.is-done .unit,.wfield.is-done .wfield-prefix{color:var(--good-text);opacity:.75}
 .wfield.is-done{border-color:color-mix(in srgb, var(--good) 55%, transparent)}
+/* Gewicht je Satz: Felder erscheinen nacheinander; bestätigte Sätze schrumpfen (is-mini, Maße setzt layoutFields). */
+.ex-body.sets-below{flex-wrap:wrap;align-content:flex-start}
+.sets-below .ex-line{flex:1 0 100%}
+.sets-below .seg{margin-left:auto}
+.ex-line.has-sets{gap:6px}
+.ex-line.is-stepping{flex-wrap:nowrap}
+.wfield{box-sizing:border-box}
+.ex .wfield{width:92px;height:40px;padding:0 9px}
+.ex .wfield input{font-size:18px}
+.wfield.is-mini{position:relative}
+.wfield .unit,.wfield .wfield-prefix{transition:opacity .22s}
+.wfield.is-mini .unit,.wfield.is-mini .wfield-prefix{position:absolute;right:8px;opacity:0;transition-duration:.09s;pointer-events:none}
+.wfield.is-mini .wfield-prefix{right:auto;left:8px}
+.log-sets,.dh-sets{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dh-sets{font-size:9px}
 
 /* ---------- Mini history ---------- */
 /* Verlauf der letzten Trainings, direkt unter dem Übungsnamen */
@@ -1308,7 +1323,7 @@ html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip,html:not(.box-col
 html:not(.box-color) .has-carbon .view .ex .ex-head .ex-sum{min-height:30px;height:30px;margin:0;padding:0 9px;border-radius:8px}
 html:not(.box-color) .has-carbon .view .ex .ex-sum,html:not(.box-color) .has-carbon .view .ex .ex-sum.up{color:#86eab0}
 html:not(.box-color) .has-carbon .view .ex .ex-sum.is-sug{color:#a9d4ff}
-html:not(.box-color) .has-carbon .view .ex .wfield{width:92px;height:36px;border-radius:9px}
+html:not(.box-color) .has-carbon .view .ex .wfield{width:76px;height:32px;padding:0 8px;gap:4px;border-radius:9px}
 html:not(.box-color) .has-carbon .view .ex .wfield:focus-within{background:#04142a59;box-shadow:inset 0 0 0 1.5px #a9d4ff}
 html:not(.box-color) .has-carbon .view .ex .wfield input{font-size:16px;font-weight:600;color:#fff}
 html:not(.box-color) .has-carbon .view .ex .wfield input::placeholder{color:#ffffff73}
@@ -1327,7 +1342,25 @@ html:not(.box-color) .has-carbon .view .ex .ex-tags .spec-chip::after,html:not(.
 html:not(.box-color) .has-carbon .view .ex .ex-sum::after,html:not(.box-color) .has-carbon .view .ex .rest-btn::after{content:"";position:absolute;inset:-6px 0}
 html:not(.box-color) .has-carbon .view .ex .seg button::after{content:"";position:absolute;inset:-6px 0}
 html:not(.box-color) .has-carbon .view .ex .wfield{position:relative}
-html:not(.box-color) .has-carbon .view .ex .wfield::after{content:"";position:absolute;inset:-5px 0}
+html:not(.box-color) .has-carbon .view .ex .wfield::after{content:"";position:absolute;inset:-8px -2px}
+/* Oberste und unterste Kachel (Fortschritt, Vorschläge, Speicherleiste) im selben Glas. */
+html:not(.box-color) .has-carbon .view .training-summary,html:not(.box-color) .has-carbon .view .prefill,html:not(.box-color) .has-carbon .view .save-bar{position:relative;isolation:isolate;border:0;background:linear-gradient(160deg,#ffffff24,#ffffff0d 40%,#ffffff17);box-shadow:inset 0 0 22px #ffffff1f,0 18px 40px -10px #01081499;color:#fff;
+  -webkit-backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08);backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08)}
+html:not(.box-color) .has-carbon .view .training-summary::before,html:not(.box-color) .has-carbon .view .prefill::before,html:not(.box-color) .has-carbon .view .save-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:not(.box-color) .has-carbon .view .training-summary{border-radius:28px;padding:17px}
+html:not(.box-color) .has-carbon .view .summary-eyebrow{color:#cfe0f2}
+html:not(.box-color) .has-carbon .view .summary-segment,html:not(.box-color) .has-carbon .view .summary-progress.is-continuous{background:#04142a59}
+html:not(.box-color) .has-carbon .view .summary-segment.is-filled,html:not(.box-color) .has-carbon .view .summary-fill{background:#86eab0}
+html:not(.box-color) .has-carbon .view .prefill{border-radius:20px}
+html:not(.box-color) .has-carbon .view .prefill:active{background:#ffffff29}
+html:not(.box-color) .has-carbon .view .prefill:disabled{color:#ffffffa6}
+html:not(.box-color) .has-carbon .view .save-bar{padding:8px;border-radius:24px}
+html:not(.box-color) .has-carbon .view .save-bar .btn-primary,html:not(.box-color) .has-carbon .view .save-bar .btn-discard,html:not(.box-color) .has-carbon .view .save-bar .btn-home{border:0;border-radius:16px;color:#fff}
+html:not(.box-color) .has-carbon .view .save-bar .btn-primary:not(:disabled){background:#2d69ad;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
+html:not(.box-color) .has-carbon .view .save-bar .btn-discard:not(:disabled){background:#c23a4a;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
+html:not(.box-color) .has-carbon .view .save-bar .btn-home,html:not(.box-color) .has-carbon .view .save-bar .btn-primary:disabled,html:not(.box-color) .has-carbon .view .save-bar .btn-discard:disabled{background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a}
+html:not(.box-color) .has-carbon .view .save-bar .btn-primary:disabled{color:#ffffffbf}
+html:not(.box-color) .has-carbon .view .save-bar .btn-discard:disabled{color:#ffffff80}
 </style>
 </head>
 <body>
@@ -1883,7 +1916,8 @@ const store = createAccountStore();
 var dataVersion = 0;
 (function(write){ store.write = function(k, v){ if(k !== "trainingsplan.v1.ui") dataVersion++; return write.call(store, k, v); }; })(store.write);
 
-/** sessions: [{date:"2026-08-11", dayId:"total", entries:{exId:{w:Number|null, t:"up"|"hold"|"down"|null}}}] */
+/** sessions: [{date:"2026-08-11", dayId:"total", entries:{exId:{w:Number|null, t:"up"|"hold"|"down"|null, s?:[Number]|null}}}]
+    w: Gewicht von Satz 1. s: Gewicht je Satz, nur wenn mindestens ein Satz von w abweicht. */
 var sessions = store.read(K_SESSIONS, []);
 /** drafts: {exId:{w:"55", t:"up"}} — jede Tastatureingabe wird sofort gesichert */
 var drafts   = store.read(K_DRAFTS, {});
@@ -2707,6 +2741,10 @@ function fitHistory(wrap){
       else if(box.children.length > 1) box.removeChild(box.firstChild);
       else break;
     }
+    box.querySelectorAll(".hitem").forEach(function(it){
+      var kg = it.querySelector(".hkg"), cs = getComputedStyle(it);
+      fitNumber(kg, kg.textContent, it.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2);
+    });
   });
 }
 
@@ -2716,6 +2754,28 @@ function refreshHistory(exId){
   var old = card.querySelector(".hist");
   if(old) old.replaceWith(buildHistory(exId));
 }
+
+/* Zahlen werden nie abgeschnitten: Textbreite messen, Schrift an den Platz anpassen. */
+var measureCtx = null;
+function numberWidth(el, text, px){
+  if(!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
+  var cs = getComputedStyle(el);
+  measureCtx.font = "700 " + px + "px " + cs.fontFamily;
+  /* 0 statt der echten Ziffern: alle Ziffern sind gleich breit gesetzt. */
+  return measureCtx.measureText(String(text).replace(/[0-9]/g, "0")).width + 1;
+}
+/** Verkleinert die Schrift nur so weit, dass text in room Pixel passt. */
+function fitNumber(el, text, room){
+  el.style.removeProperty("font-size");
+  if(!text || room <= 0) return;
+  var base = parseFloat(getComputedStyle(el).fontSize), need = numberWidth(el, text, base);
+  if(need > room) el.style.fontSize = Math.floor(base * room / need * 4) / 4 + "px";
+}
+/* Ändert sich die Breite eines Feldes (Drehen, Aufklappen, neue Kästchen), neu einpassen. */
+var numberFitter = window.ResizeObserver ? new ResizeObserver(function(list){
+  var done = [];
+  list.forEach(function(en){ var f = en.target._fitNumbers; if(f && done.indexOf(f) < 0){ done.push(f); f(); } });
+}) : null;
 
 /* ============================================================
    7. Übungskarte
@@ -2986,6 +3046,167 @@ function buildExercise(ex, idx){
   field.appendChild(input);
   field.appendChild(h("span", { class:"unit", text:"kg" }));
 
+  /* Ein Feld je Satz, nacheinander: Ist ein Satz bestätigt, schrumpft sein Feld und
+     rechts daneben erscheint das nächste in voller Größe. Entwurf: w = Satz 1,
+     s[1] = Satz 2 usw. (s[0] bleibt leer), n = Zahl der bestätigten Sätze. */
+  var setCount = ex.sets || 1, sets = [{ el:field, input:input }], stepping = false;
+  var line = h("div", { class:"ex-line" }, [ field ]);
+  /** Zuletzt eingetragenes Gewicht vor Satz i — gilt, wenn Satz i leer bleibt. */
+  function weightBeforeSet(i){
+    var cur = drafts[ex.id] || {};
+    for(var k = i - 1; k > 0; k--) if(cur.s && parseKg(cur.s[k]) != null) return cur.s[k];
+    return cur.w || "";
+  }
+  function addSet(i){
+    var b = h("input", { type:"text", inputmode:"decimal", autocomplete:"off", enterkeyhint:"done",
+      "aria-label":(ex.bodyweight ? "Zusatzgewicht" : "Gewicht") + " Satz " + (i + 1) + " " + ex.n + " in Kilogramm" });
+    var el = h("label", { class:"wfield" + (ex.bodyweight ? " is-bodyweight" : "") }, [
+      ex.bodyweight ? h("span", { class:"wfield-prefix", text:"+", "aria-hidden":"true" }) : null,
+      b, h("span", { class:"unit", text:"kg" }) ]);
+    function store(text){
+      var entry = drafts[ex.id];
+      if(!entry) return;
+      var list = [];
+      for(var k = 0; k < setCount; k++) list.push(k === i ? text : (entry.s && entry.s[k]) || "");
+      if(list.some(Boolean)) entry.s = list; else delete entry.s;
+    }
+    b.addEventListener("focus", function(){ openCards[ex.id] = true; if(phase) syncCollapse(); });
+    b.addEventListener("input", function(){
+      var clean = sanitizeInput(b.value);
+      if(clean !== b.value) b.value = clean;
+      store(clean);
+      saveDrafts();
+      syncSets();
+    });
+    /* Bestätigen; leer heißt: wie der Satz davor. */
+    function commit(){
+      var entry = drafts[ex.id];
+      if(!entry) return;
+      if(parseKg(b.value) == null) store(weightBeforeSet(i));
+      entry.n = Math.max(entry.n || 0, i + 1);
+      saveDrafts();
+      syncSets();
+    }
+    b.addEventListener("change", function(){
+      if(parseKg(b.value) != null || i < confirmedSets()) stepFields(commit);
+    });
+    b.addEventListener("keydown", function(e){
+      if(e.key !== "Enter") return;
+      e.preventDefault();
+      stepFields(function(){ b.blur(); commit(); });
+      finishSets();
+    });
+    sets.push({ el:el, input:b });
+    line.appendChild(el);
+  }
+  function confirmedSets(){
+    var cur = drafts[ex.id];
+    return cur && !cur.auto && parseKg(cur.w) != null ? Math.min(cur.n || 0, setCount) : 0;
+  }
+  /** Nach dem letzten Satz: mit gewählter Tendenz feiern und zuklappen. */
+  function finishSets(){
+    if(confirmedSets() < setCount) return;
+    confirmed();
+    syncCheck();
+  }
+  function syncSets(){
+    var cur = drafts[ex.id] || {}, n = confirmedSets(), shown = Math.min(setCount, n + 1);
+    while(sets.length > shown) sets.pop().el.remove();
+    while(sets.length < shown) addSet(sets.length);
+    line.classList.toggle("has-sets", shown > 1);
+    sets.forEach(function(f, i){
+      var done = i < n;
+      f.el.classList.toggle("is-mini", done && setCount > 1);
+      if(!i) return;
+      f.input.placeholder = weightBeforeSet(i);
+      var v = (cur.s && cur.s[i]) || "";
+      if(f.input.value !== v) f.input.value = v;
+      f.el.classList.toggle("has-val", !!v);
+      f.el.classList.toggle("is-done", !!v && done);
+      f.el.classList.toggle("is-sug", !!v && !done);
+    });
+    layoutFields();
+  }
+  /* Maße: Felder so breit wie ihre Zahl, sehr lange Zahlen verkleinern notfalls
+     die Schrift. Passen am Ende nicht alle Sätze neben
+     die Tendenz-Knöpfe, bekommen die Felder ab Satz 2 eine eigene Zeile.
+     iOS: 16 px, sonst zoomt der Browser beim Antippen heran. */
+  var stepAnims = [], shownState = "";
+  function layoutFields(){
+    if(stepping || !numberFitter || !seg || !line.clientWidth) return;
+    /* Laufender Übergang: gemessene Breiten wären Zwischenwerte. Nur bei neuem Inhalt abbrechen. */
+    var state = sets.map(function(f){ return (f.input.value || f.input.placeholder) + f.el.classList.contains("is-mini"); }).join("|");
+    if(stepAnims.length){ if(state === shownState) return; endStep(); }
+    shownState = state;
+    var px = IS_IOS ? 16 : 12, box = 32;
+    sets.forEach(function(f){
+      f.el.style.cssText = ""; f.input.style.removeProperty("font-size");
+      f.text = f.input.value || f.input.placeholder;
+      f.mini = f.el.classList.contains("is-mini");
+      if(f.mini){ f.need = numberWidth(f.input, f.text, px); box = Math.max(box, Math.ceil(f.need) + 8); }
+    });
+    field.classList.remove("is-mini");
+    /* Große Felder liegen eng um Zahl und "kg", mindestens zwei Ziffern breit. */
+    var tall = field.offsetHeight, chrome = field.offsetWidth - input.clientWidth, base = parseFloat(getComputedStyle(input).fontSize);
+    function wide(text){ return Math.min(104, chrome + Math.ceil(Math.max(numberWidth(input, "00", base), numberWidth(input, text, base))) + 1); }
+    var full = Math.max.apply(null, sets.map(function(f){ return wide(f.text); }));
+    field.classList.toggle("is-mini", sets[0].mini);
+    var need = (setCount - 1) * (box + 6) + full;
+    body.classList.toggle("sets-below", sets.length > 1 && need > body.clientWidth - seg.offsetWidth - (parseFloat(getComputedStyle(body).columnGap) || 0));
+    sets.forEach(function(f){
+      if(f.mini){
+        f.el.style.width = box + "px";
+        f.el.style.height = Math.round(tall * .8) + "px";
+        f.el.style.padding = "0 0 0 " + Math.max(2, Math.floor((box - f.need) / 2)) + "px";
+        f.input.style.fontSize = px + "px";
+      } else {
+        f.el.style.width = wide(f.text) + "px";
+        fitNumber(f.input, f.text, f.input.clientWidth);
+      }
+    });
+    line._box = box;
+  }
+  /* Übergang zum nächsten Satz: Das bestätigte Feld gibt seine Breite fließend an das
+     neue ab, das dabei einblendet; alles rechts davon bleibt ruhig stehen. */
+  function endStep(){ stepAnims.splice(0).forEach(function(a){ a.cancel(); }); line.classList.remove("is-stepping"); }
+  function look(f){
+    var r = f.el.getBoundingClientRect(), c = getComputedStyle(f.el);
+    return { box:{ width:r.width + "px", height:r.height + "px", paddingLeft:c.paddingLeft, paddingRight:c.paddingRight }, font:getComputedStyle(f.input).fontSize };
+  }
+  function stepFields(change){
+    if(stepping){ change(); return; }
+    var live = canFold() && !shownCollapsed();
+    var before = live ? sets.map(function(f){ return { f:f, look:look(f) }; }) : [];
+    var bodyH = live ? body.getBoundingClientRect().height : 0, segAt = live ? seg.getBoundingClientRect() : null;
+    endStep();
+    var had = sets.length;
+    stepping = true;
+    try{ change(); } finally { stepping = false; }
+    layoutFields();
+    if(!live) return;
+    var time = { duration:620, easing:EASE_GLIDE };
+    function play(el, frames, opts){ var a = el.animate(frames, Object.assign({}, time, opts)); stepAnims.push(a); return a; }
+    var after = sets.map(look), bodyTo = body.getBoundingClientRect().height, segTo = seg.getBoundingClientRect(), lead = null;
+    line.classList.toggle("is-stepping", new Set(sets.map(function(f){ var r = f.el.getBoundingClientRect(); return Math.round(r.top + r.height / 2); })).size === 1);
+    before.forEach(function(b){
+      var i = sets.indexOf(b.f);
+      if(i < 0 || JSON.stringify(b.look) === JSON.stringify(after[i])) return;
+      lead = play(b.f.el, [b.look.box, after[i].box]);
+      play(b.f.input, [{ fontSize:b.look.font }, { fontSize:after[i].font }]);
+    });
+    sets.slice(had).forEach(function(f, k){
+      var to = after[had + k].box;
+      lead = play(f.el, [{ width:line._box + "px" }, { width:to.width }]);
+      play(f.el, [{ opacity:0, transform:"scale(.86)" }, { opacity:1, transform:"none" }], { delay:90, duration:530, fill:"backwards" });
+    });
+    if(Math.abs(bodyTo - bodyH) > .5){
+      play(body, [{ height:bodyH + "px" }, { height:bodyTo + "px" }]);
+      play(seg, [{ transform:"translate(" + (segAt.left - segTo.left) + "px," + (segAt.top - segTo.top) + "px)" }, { transform:"none" }]);
+    }
+    if(!lead){ endStep(); return; }
+    lead.onfinish = function(){ endStep(); layoutFields(); };
+  }
+
   /** "empty" | "sug" (blau, unvollständig) | "done" (grün, eingeloggt) */
   function draftState(){
     var cur = drafts[ex.id];
@@ -2998,6 +3219,7 @@ function buildExercise(ex, idx){
     field.classList.toggle("has-val", hasW);
     field.classList.toggle("is-sug",  hasW && state === "sug");
     field.classList.toggle("is-done", hasW && state === "done");
+    syncSets();
     syncCollapse();
   }
   var wasDone = null;
@@ -3152,6 +3374,7 @@ function buildExercise(ex, idx){
   /* Speichern bzw. Neuaufbau: Feier und Klappen sofort beenden, damit eine
      geleerte Karte nicht später noch zu- und wieder aufklappt. */
   card._resetMotion = function(){
+    endStep();
     stopCelebration();
     celebrate = false;
     if(fold && fold.live) fold.settle();
@@ -3180,6 +3403,7 @@ function buildExercise(ex, idx){
     var entry = drafts[ex.id] || (drafts[ex.id] = {});
     delete entry.auto; delete entry.sug; delete entry.only; delete entry.ok;
     entry.w = clean;
+    if(!clean){ delete entry.s; delete entry.n; }
     if(!clean && !entry.t) delete drafts[ex.id];
     saveDrafts();
     syncCheck();
@@ -3191,21 +3415,43 @@ function buildExercise(ex, idx){
   input.addEventListener("focus", function(){ openCards[ex.id] = true; if(phase) syncCollapse(); });
   input.addEventListener("change", function(){
     var entry = drafts[ex.id];
-    if(!entry || entry.auto || parseKg(entry.w) == null) return;
+    if(entry && !entry.auto) stepFields(logWeight);
+  });
+  var advancing = false;
+  function logWeight(){
+    var entry = drafts[ex.id];
+    if(!entry || parseKg(entry.w) == null) return;
+    delete entry.auto;
     entry.ok = true;
+    entry.n = Math.max(entry.n || 0, 1);
     saveDrafts();
-    confirmed();
+    if(!advancing) confirmed();
     syncCheck();
     updateSaveBar(DAY_OF_EX[ex.id].id);
+  }
+  /* Ein übernommener Vorschlag löst beim Verlassen kein "change" aus (die Zahl
+     ist unverändert): Enter bestätigt ihn deshalb selbst. */
+  input.addEventListener("keydown", function(e){
+    if(e.key !== "Enter") return;
+    e.preventDefault();
+    var cur = drafts[ex.id];
+    if(!cur || parseKg(cur.w) == null){ input.blur(); return; }
+    /* Gefeiert und zugeklappt wird erst nach dem letzten Satz. */
+    advancing = true;
+    stepFields(function(){ input.blur(); logWeight(); });
+    advancing = false;
+    finishSets();
   });
-  input.addEventListener("keydown", function(e){ if(e.key === "Enter") input.blur(); });
   card.querySelector(".ex-head").addEventListener("click", function(e){
     if(e.target.closest("button,input,a")) return;
     toggleOpen();
   });
 
-  var body = h("div", { class:"ex-body" }, [ h("div", { class:"ex-line" }, [ field ]) ]);
+  var body = h("div", { class:"ex-body" }, [ line ]);
   moreIn.appendChild(body);
+  input._fitNumbers = layoutFields;
+  if(numberFitter){ body._fitNumbers = layoutFields; numberFitter.observe(body); }
+  card._syncSets = syncSets;
 
   /* 3-Wege-Schalter */
   var seg = h("div", { class:"seg", role:"radiogroup", "aria-label":"Nächstes Training — " + ex.n });
@@ -3444,6 +3690,24 @@ function isLogged(exId){
   return parseKg(d.w) != null || (!!e.bodyweight && !d.w);
 }
 
+/** Abweichende Satzgewichte: eine Liste mit einem Gewicht je Satz — oder null,
+    wenn alle Sätze das Gewicht w von Satz 1 haben. raw: Eingaben je Satz (leer = wie der Satz davor). */
+function setWeights(raw, w, count){
+  if(!Array.isArray(raw) || w == null) return null;
+  var list = [], differs = false;
+  for(var i=0;i<count;i++){
+    var v = parseKg(raw[i]);
+    if(v == null) v = i ? list[i - 1] : w;
+    if(v !== w) differs = true;
+    list.push(v);
+  }
+  return differs ? list : null;
+}
+/** Gespeicherte Satzgewichte als Text ("100 / 95 / 90") oder "". */
+function setsText(entry){
+  return entry && Array.isArray(entry.s) && entry.s.length ? entry.s.map(fmtKg).join(" / ") : "";
+}
+
 /** Was beim Speichern aus einem Entwurf in die Einheit wandert — oder null.
     Fehlt die Tendenz: Halten. Fehlt das Gewicht (leer oder nur übernommener
     Vorschlag): das Gewicht vom Training davor. */
@@ -3459,7 +3723,11 @@ function saveEntry(exId){
     w = last != null ? last : (e.bodyweight ? 0 : null);
   }
   if(w == null && !d.t) return null;
-  return { w:w, t:d.t || "hold" };
+  var out = { w:w, t:d.t || "hold" };
+  var typed = !d.auto && (parseKg(d.w) != null || (e.bodyweight && !d.w));
+  var s = typed ? setWeights(d.s, w, e.sets || 1) : null;
+  if(s) out.s = s;
+  return out;
 }
 
 function countFilled(day){
@@ -3563,6 +3831,7 @@ function openDayHistory(day){
           w = (POOL[id] || {}).bodyweight ? 0 : before.length ? before[before.length - 1].w : null;
         }
         if(e){ td.appendChild(document.createTextNode(((POOL[id] || {}).bodyweight ? "+" : "") + (w == null ? "–" : fmtKg(w)))); if(info) td.appendChild(h("span", { class:"dh-t " + e.t, text:info.gly })); }
+        if(setsText(e)) td.appendChild(h("span", { class:"dh-sets", text:setsText(e) }));
         tr.appendChild(td);
       });
       tb.appendChild(tr);
@@ -3695,6 +3964,8 @@ function findOutliers(entries, reference){
     if(POOL[id] && POOL[id].bodyweight) return;
     var last = (reference || lastWeight)(id);
     if(last == null || last <= 0) return;
+    /* Auch jeder einzelne Satz zählt: gemeldet wird die grösste Abweichung. */
+    (entries[id].s || []).forEach(function(v){ if(Math.abs(v - last) > Math.abs(w - last)) w = v; });
     var rel = Math.abs(w - last) / last;
     if(rel > OUTLIER_LIMIT){
       out.push({ name:(POOL[id] || {}).n || id, from:last, to:w,
@@ -3935,7 +4206,12 @@ function commitDay(day, date, entries, count){
        gespeicherten Eintrag von heute, statt dessen Gewicht zu löschen. */
     for(var k in entries){
       var prev = existing.entries[k];
-      if(entries[k].w == null && prev && prev.w != null) entries[k].w = prev.w;
+      if(entries[k].w == null && prev && prev.w != null){ entries[k].w = prev.w; if(prev.s) entries[k].s = prev.s; }
+      /* Nur die Tendenz nachgereicht: Satzgewichte von heute bleiben. */
+      var typed = drafts[k] && drafts[k].w && !drafts[k].auto;
+      if(!typed && prev && prev.s && entries[k].w === prev.w && !entries[k].s) entries[k].s = prev.s;
+      /* Ausdrücklich null: die Cloud führt Einträge zusammen und behielte sonst die alten Satzgewichte. */
+      if(prev && prev.s && !entries[k].s) entries[k].s = null;
       existing.entries[k] = entries[k];
     }
     session = existing;
@@ -3961,6 +4237,7 @@ function commitDay(day, date, entries, count){
       var inp = card.querySelector("input");
       inp.value = "";
       inp.closest(".wfield").classList.remove("has-val", "is-sug", "is-done");
+      if(card._syncSets) card._syncSets();
       delete openCards[e.id];
       card.classList.remove("is-done", "is-collapsed");
       var sum = card.querySelector(".ex-sum");
@@ -3968,6 +4245,7 @@ function commitDay(day, date, entries, count){
       var more = card.querySelector(".ex-more");
       if(more) more.inert = false;
       inp.placeholder = placeholderOf(e.id);
+      if(inp._fitNumbers) inp._fitNumbers();
       card.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-checked","false"); b.tabIndex = 0; });
       refreshHistory(e.id);
       refreshTrendHint(view, e.id);
@@ -3985,6 +4263,7 @@ function commitDay(day, date, entries, count){
 }
 
 /** Gesamtgewicht einer Einheit: Gewicht × Sätze × mittlere Wiederholungen, ganze kg.
+    Mit Satzgewichten zählt jeder Satz mit seinem eigenen Gewicht.
     Körpergewicht (w = 0) und fehlende Gewichte zählen 0. */
 function totalMovedKg(entries){
   var sum = 0;
@@ -3992,7 +4271,9 @@ function totalMovedKg(entries){
     var w = entries[id] && entries[id].w, ex = POOL[id];
     if(!ex || typeof w !== "number" || !isFinite(w)) continue;
     var sets = ex.sets || 1, rmin = ex.rmin || 0, rmax = ex.rmax || rmin;
-    sum += w * sets * (rmin + rmax) / 2;
+    var s = entries[id].s;
+    var load = Array.isArray(s) && s.length ? s.reduce(function(a, b){ return a + b; }, 0) : w * sets;
+    sum += load * (rmin + rmax) / 2;
   }
   return Math.round(sum);
 }
@@ -4577,7 +4858,11 @@ function importData(){
           var w = (e && typeof e.w === "number" && isFinite(e.w)) ? e.w : null;
           var t = (e && ["up","hold","down"].indexOf(e.t) >= 0) ? e.t : null;
           if(w == null && !t) continue;
+          var old = target.entries[k];
           target.entries[k] = { w:w, t:t };
+          if(w != null && Array.isArray(e.s) && e.s.length && e.s.length <= 99
+             && e.s.every(function(v){ return typeof v === "number" && isFinite(v) && v >= 0; })) target.entries[k].s = e.s.slice();
+          else if(old && old.s) target.entries[k].s = null;
           added++;
           if(touched.indexOf(target) < 0) touched.push(target);
         }
@@ -4649,7 +4934,10 @@ function buildLogRow(session){
   ordered.forEach(function(id){
     var entry = session.entries[id];
     var row = h("div", { class:"log-row" });
-    row.appendChild(h("span", { class:"log-ex", text:(POOL[id] || {}).n || id }));
+    var setsLine = h("span", { class:"log-sets" });
+    function showSets(){ var t = setsText(entry); setsLine.textContent = t ? "Sätze: " + t + " kg" : ""; setsLine.hidden = !t; }
+    showSets();
+    row.appendChild(h("span", { class:"log-ex", text:(POOL[id] || {}).n || id }, [ setsLine ]));
 
     var field = h("label", { class:"log-field" });
     var inp = h("input", { type:"text", inputmode:"decimal", autocomplete:"off",
@@ -4663,7 +4951,10 @@ function buildLogRow(session){
       /* Leer oder unlesbar heisst nicht "kein Gewicht" — zum Entfernen gibt es das ×. */
       if(w == null){ inp.value = entry.w != null ? fmtKg(entry.w) : ""; return; }
       if(w === entry.w) return;
+      /* Sätze mit demselben Gewicht wie Satz 1 ziehen mit, abweichende bleiben. */
+      if(entry.s) entry.s = setWeights(entry.s.map(function(v){ return v === entry.w ? w : v; }), w, entry.s.length);
       entry.w = w;
+      showSets();
       saveSessions();
       Sync.push(session);
       /* Bewusst ohne renderLog(): sonst würde das gerade bearbeitete Feld ersetzt. */
@@ -6658,6 +6949,7 @@ function refreshFromData(){
       var inp = view.querySelector('.ex[data-ex="' + CSS.escape(e.id) + '"] input');
       if(inp && document.activeElement !== inp){
         inp.placeholder = placeholderOf(e.id);
+        if(inp._fitNumbers) inp._fitNumbers();
       }
     });
     updateSaveBar(day.id);

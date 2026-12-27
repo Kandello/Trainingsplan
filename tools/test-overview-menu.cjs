@@ -6,7 +6,8 @@ const ago=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);re
 (async()=>{
  const local=[
   {date:ago(400),dayId:'total',entries:{[exercise]:{w:30,t:'up'}}},
-  {date:ago(40),dayId:'total',entries:{[exercise]:{w:50,t:'up'}}},
+  /* Das Gitter reicht je nach Wochentag 36 (Mo) bis 42 Tage (So) zurück: 45 liegt immer davor. */
+  {date:ago(45),dayId:'total',entries:{[exercise]:{w:50,t:'up'}}},
   {date:ago(9),dayId:'total',entries:{[exercise]:{w:45,t:'down'}}},
   {date:ago(2),dayId:'total',entries:{[exercise]:{w:47.5,t:'up'}}},
   {date:ago(1),dayId:'upper',entries:{'ub-close-grip-latzug':{w:40,t:'hold'}}}
@@ -36,6 +37,11 @@ const ago=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);re
  assert.equal(doc.querySelectorAll('#train-cal .cal-day.is-trained').length,3,'Only the last 6 weeks count');
  assert.equal(doc.querySelectorAll('#train-cal .cal-day.is-today').length,1);
  assert.match(doc.querySelector('#train-cal .cal-head strong').textContent,/^3$/);
+ // Edge of the grid on any weekday: its first Monday counts, the Sunday before does not.
+ const monday=(new Date().getDay()+6)%7+35;
+ const edge=await run({local:[monday,monday+1].map(n=>({date:ago(n),dayId:'total',entries:{[exercise]:{w:50,t:'up'}}}))});
+ const edgeCells=[...edge.w.document.querySelectorAll('#train-cal .cal-day')];
+ assert.deepEqual(edgeCells.map((c,i)=>c.classList.contains('is-trained')?i:-1).filter(i=>i>=0),[0],'Exactly the first cell');
  // Progress: no data buttons any more; range and best value for one exercise.
  a.get('showTab("progress")');
  assert.equal(doc.querySelector('#panel-progress .data-tools'),null);
