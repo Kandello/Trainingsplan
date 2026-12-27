@@ -32,8 +32,13 @@ server.listen(0,'127.0.0.1',async()=>{
    await p.goto('http://127.0.0.1:'+server.address().port);await p.locator('[data-overview-day="total"]').waitFor();
    const bare=sel=>p.evaluate(s=>[...document.querySelectorAll(s)].filter(e=>e.querySelectorAll(':scope>.glass-light').length!==1).length,sel);
    assert.equal(await bare('.day-tile,.train-cal'),0,'Start page tiles carry the light');
+   /* Startseite: Ohne Scrollen bewegt sich nichts von allein. */
+   const pose=()=>p.evaluate(()=>[...document.querySelectorAll('.day-tile>.glass-light,.train-cal>.glass-light')].map(e=>{const c=getComputedStyle(e,'::before');return [c.transform,c.translate,c.opacity].join()}).join('|'));
+   const first=await pose();for(let i=0;i<8;i++){await p.waitForTimeout(100);assert.equal(await pose(),first,'Start page light stays still on its own');}
    await p.locator('[data-overview-day="total"]').click();await p.waitForTimeout(900);
    assert.equal(await bare('.view.is-active :is(.ex,.training-summary,.prefill,.save-bar)'),0,'Training tiles carry the light');
+   /* Schwache Handys: keine Unschärfe je Bild, höchstens eine bewegte Ebene je Kachel. */
+   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.view.is-active :is(.ex,.training-summary,.prefill)')].filter(e=>getComputedStyle(e).backdropFilter!=='none'||e.querySelector(':scope>.glass-light').getAnimations({subtree:true}).length>1).length),0,'Tiles stay cheap to scroll');
    const x=()=>p.evaluate(()=>new DOMMatrix(getComputedStyle(document.querySelectorAll('.view.is-active .ex')[1].querySelector('.glass-light'),'::before').transform).f);
    const room=()=>p.evaluate(()=>[...document.querySelectorAll('.view.is-active .ex')].slice(1,3).map(e=>e.getBoundingClientRect().top+new DOMMatrix(getComputedStyle(e.querySelector('.glass-light'),'::before').transform).f));
    const before=await x();await p.evaluate(()=>scrollTo(0,250));await p.waitForTimeout(200);const after=await x();

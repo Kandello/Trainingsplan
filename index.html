@@ -1295,27 +1295,31 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 </style>
 <style>
 /* Liquid Glass: Übungskarten auf dem Carbon-Hintergrund. Eigene Farben tönen Glas (--glass-tint) und Carbon, siehe applyTheme. */
-/* Glanz mit Lichtquelle: .glass-light liegt in jeder Kachel hinter dem Inhalt und besteht aus drei Lagen.
-   ::before  Raumspiegelung (--glass-room: Fenster, Lampenbogen, weiches Licht). Sie steht fest zum Schirm;
-             die Kacheln gleiten darunter durch, jede zeigt einen anderen Ausschnitt desselben Raums.
-   i         geschliffene Kante: fester Schliff rundum, oben gleitet ein Lichtpunkt entlang.
-   ::after   Lichtsaum unten, wo das Licht wieder austritt; wandert seitlich gegen die Spiegelung.
-   Es wird nur verschoben (transform), nichts neu gezeichnet: So bleibt das Scrollen flüssig.
+/* Glanz mit Lichtquelle: .glass-light liegt in jeder Kachel hinter dem Inhalt und besteht aus zwei Lagen.
+   ::before  Blick durchs Glas: Raumspiegelung (--glass-room), Tönung und der fertig weichgezeichnete Hintergrund
+             (--pane-…). Steht fest zum Schirm; die Kacheln gleiten darunter durch, jede zeigt einen anderen Ausschnitt.
+   i         feste Oberfläche: Schimmer, Schliff, Lichtpunkt oben, Lichtsaum unten.
+   Sparsam mit der Grafik: pro Kachel wird genau eine Ebene verschoben. Kein backdrop-filter und keine Maske in
+   Kacheln mit .glass-light – beides rechnet der Browser beim Scrollen in jedem Bild neu und ruckelt auf schwachen Handys.
    Ohne scroll-gesteuerte Animationen oder bei „Bewegung reduzieren“ steht das Licht still. */
 html:root{
   --glass-room:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='a' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.35' y2='1'%3E%3Cstop stop-color='%23fff' stop-opacity='.165'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.03'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='1' y1='0' x2='.2' y2='1'%3E%3Cstop stop-color='%23dff0ff' stop-opacity='.18'/%3E%3Cstop offset='1' stop-color='%23dff0ff' stop-opacity='.02'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg filter='url(%23a)'%3E%3Cellipse cx='95' cy='130' rx='150' ry='80' fill='%23fff' fill-opacity='.11'/%3E%3Cellipse cx='345' cy='430' rx='110' ry='120' fill='%23bfe0ff' fill-opacity='.14'/%3E%3Cellipse cx='60' cy='690' rx='130' ry='70' fill='%23ffe9cf' fill-opacity='.13'/%3E%3C/g%3E%3Cg filter='url(%23b)'%3E%3Cpath fill='url(%23g)' d='M38 62Q96 44 146 50Q134 128 92 204Q50 200 4 214Q32 140 38 62ZM156 51Q206 55 250 70Q230 142 186 216Q146 206 102 205Q144 130 156 51Z'/%3E%3Cpath fill='url(%23h)' d='M402 262Q318 330 262 470Q236 540 228 612Q250 620 268 618Q278 548 306 484Q346 392 402 338Z'/%3E%3Cpath fill='url(%23h)' d='M402 366Q350 420 320 494Q296 556 288 616L300 615Q310 556 332 504Q360 440 402 396Z'/%3E%3Cpath fill='url(%23g)' fill-opacity='.6' d='M20 560Q90 540 150 556Q138 612 104 668Q50 656 -6 668Q14 616 20 560Z'/%3E%3C/g%3E%3C/svg%3E");
+  --pane-img:url("data:image/webp;base64,UklGRsgBAABXRUJQVlA4ILwBAABwEgCdASpiANQAPpVEm0m/si8kKDZs0/ASiWlulv+9H4CV+IBSHTZtPsUJ4eF0GEl4YZZXNO1lFg90LQgkWzSOCBV90xcYcW0SFpdF9oIHd+a1cf6zoxlgxqcWSxOe5oSf4kphTxTO85mZWpnZ8FggBEPmymLZdxu+go3V+ANTfoy3Qf4o0U7SAcBR9ZYcwpMAmFPk63MCaRB034AA/vd8iDmQU0mdFYpoG16a6+T+69M3pclXYzGGYxbLVf0PanjNz0/QI3JDP4AquYzfWEZFc/oYGtNCVnOIBjY2u4X4kCp6NJCK70DsF0ZixyNTjN6lbAVIs6HUaNF82rXYFzIt8VubivVXR11rJosdeX7vsfLKMtm2SCvY+WB5ku9Z74u+spOCcDyYNy/2sJS4dfXHm8aSugC9sY5IUpbGkfPdhW4UYI/xz0hCBOxgM6mRiCZlPKgwPTv8a2s6ITK4gV4vov5aIcotJ34YNGLkKVqQDvCtV++/90X3sBlm5n2kbRyb1/Jwt7W3hzffN7nZaChWbaBxPqvWoajpBqDHbqgq4XUWlWDjHPY9pFC2phcVAubMjcNcDhN6y9SAAAA=");
   --glass-sheen:linear-gradient(165deg,#ffffff1f,#ffffff08 38%,#ffffff05 70%,#ffffff1f);
   --glass-shine:radial-gradient(75% 62px at 30% -14px,#ffffff61,#ffffff1a 55%,#fff0),linear-gradient(112deg,#fff0 43%,#ffffff1f 53%,#ffffff0d 66%,#fff0 66.5%),var(--glass-sheen);
   --glass-edge:inset 0 1px 1px #ffffff8c,inset 0 -14px 20px -16px #ffffff73,inset 0 0 18px #ffffff17;
   --glass-rim:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%)}
 .glass-light{display:none}
 .has-carbon .glass-light{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;border-radius:inherit;pointer-events:none;--room-x:0px;--room-y:-24vh}
-.glass-light::before,.glass-light::after,.glass-light i::before,.glass-light i::after{content:"";position:absolute}
+.glass-light::before{content:"";position:absolute}
 /* Höhe = Kachel + Schirm: Dadurch lassen sich beide Enden der Strecke in Prozent und vh ausdrücken. */
-.glass-light::before{top:0;left:var(--room-x);width:min(100vw,520px);min-width:100%;height:calc(100% + 100vh);background:var(--glass-room) 0 0/100% 100vh no-repeat;transform:translateY(var(--room-y))}
-.glass-light i::before{inset:0;border-radius:inherit;padding:5px;background:radial-gradient(60% 80% at 100% 8%,#ffffff70,#ffffff24 55%,#ffffff0a),radial-gradient(50% 70% at 0 92%,#ffffff57,#ffffff1a 55%,#fff0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.glass-light i::after{top:0;left:-20%;width:140%;height:5px;background:radial-gradient(24% 9px at 42% 0,#ffffffd9,#ffffff4d 50%,#fff0),radial-gradient(9% 7px at 72% 0,#ffffff8c,#fff0)}
-.glass-light::after{left:-20%;bottom:0;width:140%;height:34px;background:radial-gradient(34% 30px at 62% 100%,#ffffff5c,#ffffff1f 50%,#fff0),radial-gradient(12% 16px at 34% 100%,#ffffff47,#fff0)}
+.glass-light::before{top:0;left:var(--room-x);width:min(100vw,520px);min-width:100%;height:calc(100% + 100vh);
+  background:var(--glass-room) 0 0/100% 100vh no-repeat,linear-gradient(var(--glass-tint,#0000) 0 0) 0 0/100% 100vh no-repeat,linear-gradient(145deg,var(--pane-light,#0967c69e),var(--pane-dark,#001f48e8)) 0 0/100% 100vh no-repeat,var(--pane-img) 0 0/100% 100vh no-repeat,linear-gradient(var(--pane-base,#003263) 0 0) 0 0/100% 100vh no-repeat;
+  background-blend-mode:normal,normal,normal,var(--carbon-blend,normal),normal;transform:translateY(var(--room-y))}
+.glass-light i{position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(34% 5px at 40% 0,#ffffffd9,#ffffff4d 50%,#fff0),radial-gradient(13% 4px at 78% 0,#ffffff8c,#fff0),radial-gradient(48% 30px at 66% 100%,#ffffff5c,#ffffff1f 50%,#fff0),radial-gradient(17% 16px at 28% 100%,#ffffff47,#fff0),var(--glass-sheen);
+  box-shadow:var(--glass-mark,0 0 #0000),inset 1.2px 1.2px 0 #ffffff8c,inset -1.2px -1.2px 0 #ffffff66,inset 0 0 0 5px #ffffff14,inset -2.5px 2.5px 0 2.5px #ffffff1f,var(--glass-edge)}
+.has-carbon .ex.is-done>.glass-light i{--glass-mark:inset 0 0 0 1.5px #86eab08c}
 /* Startseite: rechte Kacheln zeigen die rechte Raumhälfte, jede Kachel ihren eigenen Ausschnitt. */
 .has-carbon .day-tile>.glass-light{--room-y:-7vh}
 .has-carbon .day-tile:nth-child(even)>.glass-light{--room-x:calc(-100% - 14px);--room-y:-46vh}
@@ -1323,21 +1327,15 @@ html:root{
 .has-carbon .day-tile:nth-child(n+5)>.glass-light{--room-y:-66vh}
 .has-carbon .train-cal>.glass-light{--room-y:-50vh}
 @keyframes glass-room{from{transform:translateY(-100vh)}to{transform:translateY(calc(100% - 100vh))}}
-@keyframes glass-glint{from{transform:translateX(-32%)}to{transform:translateX(32%)}}
-@keyframes glass-exit{from{transform:translateX(22%)}to{transform:translateX(-22%)}}
-@keyframes glass-in{from{translate:-34px -90px;opacity:0}to{translate:0 0;opacity:1}}
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
     :has(>.glass-light){view-timeline:--tile}
     .glass-light::before{animation:glass-room linear both;animation-timeline:--tile}
-    .glass-light i::after{animation:glass-glint linear both;animation-timeline:--tile}
-    .glass-light::after{animation:glass-exit linear both;animation-timeline:--tile}
-    /* Passt die Startseite ganz auf den Schirm, zieht die Spiegelung stattdessen einmal beim Öffnen ein. */
-    :is(.day-tile,.train-cal)>.glass-light::before{animation:glass-in 1.5s cubic-bezier(.22,1,.36,1) both,glass-room linear both;animation-timeline:auto,--tile}
   }
 }
-/* Kacheln mit wanderndem Licht tragen selbst nur den Grundschimmer. */
-html:root .has-carbon :has(>.glass-light){--glass-shine:var(--glass-sheen);isolation:isolate;text-shadow:0 1px 2px #04142a73}
+/* Diese Kacheln bekommen Unschärfe und Rand aus .glass-light. */
+html:root .has-carbon :has(>.glass-light){isolation:isolate;text-shadow:0 1px 2px #04142a73;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root .has-carbon :has(>.glass-light)::before{display:none!important}
 html:root .has-carbon .chart-wrap,html:root .has-carbon .legend button{text-shadow:none}
 html:root .has-carbon .view .ex{isolation:isolate;border:0;border-radius:28px;background:var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),0 18px 40px -10px #01081499;color:#fff;
   -webkit-backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);
@@ -1429,7 +1427,7 @@ html:root .has-carbon :is(.log-field,.bf-kg input,.bf-date input){border:0;backg
 html:root .has-carbon .log-field input{color:#fff}
 html:root .has-carbon .log-card .btn-line{background:#04142a33;border-color:#ff9aa580;color:#ffb0b6;box-shadow:none}
 /* Nachtragen: warmes Glas. */
-html:root .has-carbon #backfill-dialog{--glass-tint:#80643a59;--glass-solid:#5a3d1c}
+html:root .has-carbon #backfill-dialog{--pane-img:none;--pane-base:#5a3512;--pane-light:#6a3f14;--pane-dark:#2f1a05;--carbon-blend:normal;--glass-tint:#80643a59;--glass-solid:#5a3d1c}
 html:root .has-carbon #backfill-dialog .day-tile-arrow{color:#ffd58a}
 html:root .has-carbon #backfill-dialog .bf-trends button{border:0;background:#1a0e024d;color:#ffe3b3}
 html:root .has-carbon #backfill-dialog .bf-trends button[aria-checked="true"]{background:#ffd58a;color:#2b1c0c}
@@ -2105,6 +2103,13 @@ function deepTone(hex, target){
   return out;
 }
 
+/** Kräftigerer Ton, wie ihn Glas vor dem Hintergrund zeigt (entspricht saturate(170%) brightness(1.05)). */
+function vivid(hex){
+  var c = [1, 3, 5].map(function(i){ return parseInt(hex.substr(i, 2), 16); });
+  var l = .213 * c[0] + .715 * c[1] + .072 * c[2];
+  return "#" + c.map(function(v){ return Math.max(0, Math.min(255, Math.round((l + (v - l) * 1.7) * 1.05))).toString(16).padStart(2, "0"); }).join("");
+}
+
 /** Setzt die eigenen Farben (falls gewählt) als Inline-Overrides auf :root —
     fehlt eine, gilt wieder der Standard aus dem Stylesheet. */
 function applyTheme(){
@@ -2118,7 +2123,9 @@ function applyTheme(){
   var tones = { "--glass-tint": box && deepTone(box, .075) + "b3",
     "--glass-solid": box && deepTone(box, .065), "--glass-deep": box && deepTone(box, .016),
     "--carbon-base": bg && deepTone(bg, .06), "--carbon-light": bg && deepTone(bg, .1) + "9e",
-    "--carbon-dark": bg && deepTone(bg, .011) + "e8", "--carbon-blend": bg && "luminosity" };
+    "--carbon-dark": bg && deepTone(bg, .011) + "e8", "--carbon-blend": bg && "luminosity",
+    "--pane-base": bg && vivid(deepTone(bg, .06)), "--pane-light": bg && vivid(deepTone(bg, .1)) + "9e",
+    "--pane-dark": bg && vivid(deepTone(bg, .011)) + "e8" };
   Object.keys(tones).forEach(function(k){ if(tones[k]) root.setProperty(k, tones[k]); else root.removeProperty(k); });
 }
 
