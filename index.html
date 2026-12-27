@@ -433,6 +433,18 @@ body.is-reordering{-webkit-user-select:none;user-select:none}
 .wfield.is-done input{color:var(--good-text)}
 .wfield.is-done .unit,.wfield.is-done .wfield-prefix{color:var(--good-text);opacity:.75}
 .wfield.is-done{border-color:color-mix(in srgb, var(--good) 55%, transparent)}
+/* Gewicht je Satz: das Gewichtsfeld ist Satz 1, daneben ein Kästchen für jeden weiteren Satz; leer = wie Satz 1. */
+.ex-sets{flex:1 1 0;min-width:0;max-width:calc(var(--sets,3)*60px - 4px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--box,32px)),1fr));gap:4px}
+.ex-sets[hidden]{display:none}
+.ex-body.sets-below{flex-wrap:wrap}
+.sets-below .ex-sets{order:3;flex:1 0 100%}
+.sets-below .seg{margin-left:auto}
+.setbox{box-sizing:border-box;width:100%;min-width:0;height:36px;padding:0;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--good-text);font-family:inherit;font-size:13px;font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
+.setbox::placeholder{color:var(--muted);opacity:1;font-weight:500}
+.is-ios .setbox{font-size:16px}
+.setbox:focus{outline:none;border-color:var(--hold)}
+.log-sets,.dh-sets{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dh-sets{font-size:9px}
 
 /* ---------- Mini history ---------- */
 /* Verlauf der letzten Trainings, direkt unter dem Übungsnamen */
@@ -1328,6 +1340,28 @@ html:not(.box-color) .has-carbon .view .ex .ex-sum::after,html:not(.box-color) .
 html:not(.box-color) .has-carbon .view .ex .seg button::after{content:"";position:absolute;inset:-6px 0}
 html:not(.box-color) .has-carbon .view .ex .wfield{position:relative}
 html:not(.box-color) .has-carbon .view .ex .wfield::after{content:"";position:absolute;inset:-5px 0}
+/* Oberste und unterste Kachel (Fortschritt, Vorschläge, Speicherleiste) im selben Glas. */
+html:not(.box-color) .has-carbon .view .training-summary,html:not(.box-color) .has-carbon .view .prefill,html:not(.box-color) .has-carbon .view .save-bar{position:relative;isolation:isolate;border:0;background:linear-gradient(160deg,#ffffff24,#ffffff0d 40%,#ffffff17);box-shadow:inset 0 0 22px #ffffff1f,0 18px 40px -10px #01081499;color:#fff;
+  -webkit-backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08);backdrop-filter:blur(5.5px) saturate(150%) brightness(1.08)}
+html:not(.box-color) .has-carbon .view .training-summary::before,html:not(.box-color) .has-carbon .view .prefill::before,html:not(.box-color) .has-carbon .view .save-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:not(.box-color) .has-carbon .view .training-summary{border-radius:28px;padding:17px}
+html:not(.box-color) .has-carbon .view .summary-eyebrow{color:#cfe0f2}
+html:not(.box-color) .has-carbon .view .summary-segment,html:not(.box-color) .has-carbon .view .summary-progress.is-continuous{background:#04142a59}
+html:not(.box-color) .has-carbon .view .summary-segment.is-filled,html:not(.box-color) .has-carbon .view .summary-fill{background:#a9d4ff}
+html:not(.box-color) .has-carbon .view .prefill{border-radius:20px}
+html:not(.box-color) .has-carbon .view .prefill:active{background:#ffffff29}
+html:not(.box-color) .has-carbon .view .prefill:disabled{color:#ffffffa6}
+html:not(.box-color) .has-carbon .view .save-bar{padding:8px;border-radius:24px}
+html:not(.box-color) .has-carbon .view .save-bar .btn-primary,html:not(.box-color) .has-carbon .view .save-bar .btn-discard,html:not(.box-color) .has-carbon .view .save-bar .btn-home{border:0;border-radius:16px;color:#fff}
+html:not(.box-color) .has-carbon .view .save-bar .btn-primary:not(:disabled){background:#2d69ad;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
+html:not(.box-color) .has-carbon .view .save-bar .btn-discard:not(:disabled){background:#c23a4a;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
+html:not(.box-color) .has-carbon .view .save-bar .btn-home,html:not(.box-color) .has-carbon .view .save-bar .btn-primary:disabled,html:not(.box-color) .has-carbon .view .save-bar .btn-discard:disabled{background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a}
+html:not(.box-color) .has-carbon .view .save-bar .btn-primary:disabled{color:#ffffffbf}
+html:not(.box-color) .has-carbon .view .save-bar .btn-discard:disabled{color:#ffffff80}
+/* Gewicht je Satz. */
+html:not(.box-color) .has-carbon .view .ex .setbox{background:#04142a33;border:0;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a;color:#86eab0}
+html:not(.box-color) .has-carbon .view .ex .setbox::placeholder{color:#ffffffb3}
+html:not(.box-color) .has-carbon .view .ex .setbox:focus{background:#04142a59;box-shadow:inset 0 0 0 1.5px #a9d4ff}
 </style>
 </head>
 <body>
@@ -1883,7 +1917,8 @@ const store = createAccountStore();
 var dataVersion = 0;
 (function(write){ store.write = function(k, v){ if(k !== "trainingsplan.v1.ui") dataVersion++; return write.call(store, k, v); }; })(store.write);
 
-/** sessions: [{date:"2026-08-11", dayId:"total", entries:{exId:{w:Number|null, t:"up"|"hold"|"down"|null}}}] */
+/** sessions: [{date:"2026-08-11", dayId:"total", entries:{exId:{w:Number|null, t:"up"|"hold"|"down"|null, s?:[Number]|null}}}]
+    w: Gewicht von Satz 1. s: Gewicht je Satz, nur wenn mindestens ein Satz von w abweicht. */
 var sessions = store.read(K_SESSIONS, []);
 /** drafts: {exId:{w:"55", t:"up"}} — jede Tastatureingabe wird sofort gesichert */
 var drafts   = store.read(K_DRAFTS, {});
@@ -2707,6 +2742,10 @@ function fitHistory(wrap){
       else if(box.children.length > 1) box.removeChild(box.firstChild);
       else break;
     }
+    box.querySelectorAll(".hitem").forEach(function(it){
+      var kg = it.querySelector(".hkg"), cs = getComputedStyle(it);
+      fitNumber(kg, kg.textContent, it.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2);
+    });
   });
 }
 
@@ -2716,6 +2755,28 @@ function refreshHistory(exId){
   var old = card.querySelector(".hist");
   if(old) old.replaceWith(buildHistory(exId));
 }
+
+/* Zahlen werden nie abgeschnitten: Textbreite messen, Schrift an den Platz anpassen. */
+var measureCtx = null;
+function numberWidth(el, text, px){
+  if(!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
+  var cs = getComputedStyle(el);
+  measureCtx.font = "700 " + px + "px " + cs.fontFamily;
+  /* 0 statt der echten Ziffern: alle Ziffern sind gleich breit gesetzt. */
+  return measureCtx.measureText(String(text).replace(/[0-9]/g, "0")).width + 1;
+}
+/** Verkleinert die Schrift nur so weit, dass text in room Pixel passt. */
+function fitNumber(el, text, room){
+  el.style.removeProperty("font-size");
+  if(!text || room <= 0) return;
+  var base = parseFloat(getComputedStyle(el).fontSize), need = numberWidth(el, text, base);
+  if(need > room) el.style.fontSize = Math.floor(base * room / need * 4) / 4 + "px";
+}
+/* Ändert sich die Breite eines Feldes (Drehen, Aufklappen, neue Kästchen), neu einpassen. */
+var numberFitter = window.ResizeObserver ? new ResizeObserver(function(list){
+  var done = [];
+  list.forEach(function(en){ var f = en.target._fitNumbers; if(f && done.indexOf(f) < 0){ done.push(f); f(); } });
+}) : null;
 
 /* ============================================================
    7. Übungskarte
@@ -2986,6 +3047,67 @@ function buildExercise(ex, idx){
   field.appendChild(input);
   field.appendChild(h("span", { class:"unit", text:"kg" }));
 
+  /* Das Gewichtsfeld ist Satz 1; für jeden weiteren Satz ein Kästchen daneben,
+     sichtbar sobald ein eigenes Gewicht im Feld steht. Leer gilt das Gewicht von
+     Satz 1 (als Platzhalter). Entwurf: s[0] bleibt leer, s[1] ist Satz 2 usw. */
+  var setsBox = h("div", { class:"ex-sets", role:"group", "aria-label":"Gewicht der weiteren Sätze — " + ex.n });
+  if(IS_IOS) setsBox.classList.add("is-ios");
+  setsBox.hidden = true;
+  setsBox.style.setProperty("--sets", Math.max(1, (ex.sets || 1) - 1));
+  var setInputs = [];
+  /* Kästchen so breit, dass die längste Zahl gut lesbar passt; sonst rücken sie
+     unter das Feld. iOS: 16 px, sonst zoomt der Browser beim Antippen heran. */
+  function fitNumbers(){
+    if(!numberFitter || !seg || !input.clientWidth) return;
+    fitNumber(input, input.value || input.placeholder, input.clientWidth);
+    if(setsBox.hidden || !setInputs.length) return;
+    var min = IS_IOS ? 16 : 12, widest = 0;
+    setInputs.forEach(function(b){ widest = Math.max(widest, numberWidth(b, b.value || b.placeholder, min)); });
+    var box = Math.max(32, Math.ceil(widest) + 8), n = setInputs.length;
+    setsBox.style.setProperty("--box", box + "px");
+    /* Passen nicht alle neben das Feld, bekommen sie zusammen eine eigene Zeile darunter. */
+    var gap = parseFloat(getComputedStyle(body).columnGap) || 0;
+    var room = body.clientWidth - field.offsetWidth - seg.offsetWidth - 2 * gap;
+    body.classList.toggle("sets-below", n * box + (n - 1) * 4 > room);
+    setInputs.forEach(function(b){ fitNumber(b, b.value || b.placeholder, b.clientWidth - 4); });
+  }
+  if(numberFitter) [input, setsBox].forEach(function(el){ el._fitNumbers = fitNumbers; numberFitter.observe(el); });
+  for(var si2 = 1; si2 < ex.sets; si2++) (function(i){
+    var b = h("input", { class:"setbox", type:"text", inputmode:"decimal", autocomplete:"off", enterkeyhint:i < ex.sets - 1 ? "next" : "done",
+      "aria-label":(ex.bodyweight ? "Zusatzgewicht" : "Gewicht") + " Satz " + (i + 1) + " " + ex.n + " in Kilogramm" });
+    b.addEventListener("focus", function(){ openCards[ex.id] = true; if(phase) syncCollapse(); b.select(); });
+    b.addEventListener("input", function(){
+      var clean = sanitizeInput(b.value);
+      if(clean !== b.value) b.value = clean;
+      var entry = drafts[ex.id];
+      if(!entry) return;
+      var list = [];
+      for(var k=0;k<ex.sets;k++) list.push(k === i ? clean : (entry.s && entry.s[k]) || "");
+      if(list.some(Boolean)) entry.s = list; else delete entry.s;
+      fitNumbers();
+      saveDrafts();
+    });
+    b.addEventListener("keydown", function(e){
+      if(e.key !== "Enter") return;
+      e.preventDefault();
+      if(setInputs[i]) setInputs[i].focus(); else b.blur(); /* setInputs[i] = nächster Satz */
+    });
+    setInputs.push(b);
+    setsBox.appendChild(b);
+  })(si2);
+  function syncSets(){
+    var cur = drafts[ex.id] || {};
+    var w = cur.auto ? null : parseKg(cur.w);
+    if(w == null && ex.bodyweight && !cur.w && isLogged(ex.id)) w = 0;
+    setsBox.hidden = w == null || !setInputs.length;
+    setInputs.forEach(function(b, i){
+      b.placeholder = w != null ? fmtKg(w) : "";
+      var v = (cur.s && cur.s[i + 1]) || "";
+      if(b.value !== v) b.value = v;
+    });
+    fitNumbers();
+  }
+
   /** "empty" | "sug" (blau, unvollständig) | "done" (grün, eingeloggt) */
   function draftState(){
     var cur = drafts[ex.id];
@@ -2998,6 +3120,7 @@ function buildExercise(ex, idx){
     field.classList.toggle("has-val", hasW);
     field.classList.toggle("is-sug",  hasW && state === "sug");
     field.classList.toggle("is-done", hasW && state === "done");
+    syncSets();
     syncCollapse();
   }
   var wasDone = null;
@@ -3180,6 +3303,7 @@ function buildExercise(ex, idx){
     var entry = drafts[ex.id] || (drafts[ex.id] = {});
     delete entry.auto; delete entry.sug; delete entry.only; delete entry.ok;
     entry.w = clean;
+    if(!clean) delete entry.s;
     if(!clean && !entry.t) delete drafts[ex.id];
     saveDrafts();
     syncCheck();
@@ -3204,8 +3328,9 @@ function buildExercise(ex, idx){
     toggleOpen();
   });
 
-  var body = h("div", { class:"ex-body" }, [ h("div", { class:"ex-line" }, [ field ]) ]);
+  var body = h("div", { class:"ex-body" }, [ h("div", { class:"ex-line" }, [ field ]), setsBox ]);
   moreIn.appendChild(body);
+  if(numberFitter){ body._fitNumbers = fitNumbers; numberFitter.observe(body); }
 
   /* 3-Wege-Schalter */
   var seg = h("div", { class:"seg", role:"radiogroup", "aria-label":"Nächstes Training — " + ex.n });
@@ -3444,6 +3569,24 @@ function isLogged(exId){
   return parseKg(d.w) != null || (!!e.bodyweight && !d.w);
 }
 
+/** Abweichende Satzgewichte: eine Liste mit einem Gewicht je Satz — oder null,
+    wenn alle Sätze das Gewicht w von Satz 1 haben. raw: Eingaben je Satz (leer = w). */
+function setWeights(raw, w, count){
+  if(!Array.isArray(raw) || w == null) return null;
+  var list = [], differs = false;
+  for(var i=0;i<count;i++){
+    var v = parseKg(raw[i]);
+    if(v == null) v = w;
+    if(v !== w) differs = true;
+    list.push(v);
+  }
+  return differs ? list : null;
+}
+/** Gespeicherte Satzgewichte als Text ("100 / 95 / 90") oder "". */
+function setsText(entry){
+  return entry && Array.isArray(entry.s) && entry.s.length ? entry.s.map(fmtKg).join(" / ") : "";
+}
+
 /** Was beim Speichern aus einem Entwurf in die Einheit wandert — oder null.
     Fehlt die Tendenz: Halten. Fehlt das Gewicht (leer oder nur übernommener
     Vorschlag): das Gewicht vom Training davor. */
@@ -3459,7 +3602,11 @@ function saveEntry(exId){
     w = last != null ? last : (e.bodyweight ? 0 : null);
   }
   if(w == null && !d.t) return null;
-  return { w:w, t:d.t || "hold" };
+  var out = { w:w, t:d.t || "hold" };
+  var typed = !d.auto && (parseKg(d.w) != null || (e.bodyweight && !d.w));
+  var s = typed ? setWeights(d.s, w, e.sets || 1) : null;
+  if(s) out.s = s;
+  return out;
 }
 
 function countFilled(day){
@@ -3563,6 +3710,7 @@ function openDayHistory(day){
           w = (POOL[id] || {}).bodyweight ? 0 : before.length ? before[before.length - 1].w : null;
         }
         if(e){ td.appendChild(document.createTextNode(((POOL[id] || {}).bodyweight ? "+" : "") + (w == null ? "–" : fmtKg(w)))); if(info) td.appendChild(h("span", { class:"dh-t " + e.t, text:info.gly })); }
+        if(setsText(e)) td.appendChild(h("span", { class:"dh-sets", text:setsText(e) }));
         tr.appendChild(td);
       });
       tb.appendChild(tr);
@@ -3695,6 +3843,8 @@ function findOutliers(entries, reference){
     if(POOL[id] && POOL[id].bodyweight) return;
     var last = (reference || lastWeight)(id);
     if(last == null || last <= 0) return;
+    /* Auch jeder einzelne Satz zählt: gemeldet wird die grösste Abweichung. */
+    (entries[id].s || []).forEach(function(v){ if(Math.abs(v - last) > Math.abs(w - last)) w = v; });
     var rel = Math.abs(w - last) / last;
     if(rel > OUTLIER_LIMIT){
       out.push({ name:(POOL[id] || {}).n || id, from:last, to:w,
@@ -3935,7 +4085,12 @@ function commitDay(day, date, entries, count){
        gespeicherten Eintrag von heute, statt dessen Gewicht zu löschen. */
     for(var k in entries){
       var prev = existing.entries[k];
-      if(entries[k].w == null && prev && prev.w != null) entries[k].w = prev.w;
+      if(entries[k].w == null && prev && prev.w != null){ entries[k].w = prev.w; if(prev.s) entries[k].s = prev.s; }
+      /* Nur die Tendenz nachgereicht: Satzgewichte von heute bleiben. */
+      var typed = drafts[k] && drafts[k].w && !drafts[k].auto;
+      if(!typed && prev && prev.s && entries[k].w === prev.w && !entries[k].s) entries[k].s = prev.s;
+      /* Ausdrücklich null: die Cloud führt Einträge zusammen und behielte sonst die alten Satzgewichte. */
+      if(prev && prev.s && !entries[k].s) entries[k].s = null;
       existing.entries[k] = entries[k];
     }
     session = existing;
@@ -3961,6 +4116,7 @@ function commitDay(day, date, entries, count){
       var inp = card.querySelector("input");
       inp.value = "";
       inp.closest(".wfield").classList.remove("has-val", "is-sug", "is-done");
+      card.querySelector(".ex-sets").hidden = true;
       delete openCards[e.id];
       card.classList.remove("is-done", "is-collapsed");
       var sum = card.querySelector(".ex-sum");
@@ -3968,6 +4124,7 @@ function commitDay(day, date, entries, count){
       var more = card.querySelector(".ex-more");
       if(more) more.inert = false;
       inp.placeholder = placeholderOf(e.id);
+      if(inp._fitNumbers) inp._fitNumbers();
       card.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-checked","false"); b.tabIndex = 0; });
       refreshHistory(e.id);
       refreshTrendHint(view, e.id);
@@ -3985,6 +4142,7 @@ function commitDay(day, date, entries, count){
 }
 
 /** Gesamtgewicht einer Einheit: Gewicht × Sätze × mittlere Wiederholungen, ganze kg.
+    Mit Satzgewichten zählt jeder Satz mit seinem eigenen Gewicht.
     Körpergewicht (w = 0) und fehlende Gewichte zählen 0. */
 function totalMovedKg(entries){
   var sum = 0;
@@ -3992,7 +4150,9 @@ function totalMovedKg(entries){
     var w = entries[id] && entries[id].w, ex = POOL[id];
     if(!ex || typeof w !== "number" || !isFinite(w)) continue;
     var sets = ex.sets || 1, rmin = ex.rmin || 0, rmax = ex.rmax || rmin;
-    sum += w * sets * (rmin + rmax) / 2;
+    var s = entries[id].s;
+    var load = Array.isArray(s) && s.length ? s.reduce(function(a, b){ return a + b; }, 0) : w * sets;
+    sum += load * (rmin + rmax) / 2;
   }
   return Math.round(sum);
 }
@@ -4577,7 +4737,11 @@ function importData(){
           var w = (e && typeof e.w === "number" && isFinite(e.w)) ? e.w : null;
           var t = (e && ["up","hold","down"].indexOf(e.t) >= 0) ? e.t : null;
           if(w == null && !t) continue;
+          var old = target.entries[k];
           target.entries[k] = { w:w, t:t };
+          if(w != null && Array.isArray(e.s) && e.s.length && e.s.length <= 99
+             && e.s.every(function(v){ return typeof v === "number" && isFinite(v) && v >= 0; })) target.entries[k].s = e.s.slice();
+          else if(old && old.s) target.entries[k].s = null;
           added++;
           if(touched.indexOf(target) < 0) touched.push(target);
         }
@@ -4649,7 +4813,10 @@ function buildLogRow(session){
   ordered.forEach(function(id){
     var entry = session.entries[id];
     var row = h("div", { class:"log-row" });
-    row.appendChild(h("span", { class:"log-ex", text:(POOL[id] || {}).n || id }));
+    var setsLine = h("span", { class:"log-sets" });
+    function showSets(){ var t = setsText(entry); setsLine.textContent = t ? "Sätze: " + t + " kg" : ""; setsLine.hidden = !t; }
+    showSets();
+    row.appendChild(h("span", { class:"log-ex", text:(POOL[id] || {}).n || id }, [ setsLine ]));
 
     var field = h("label", { class:"log-field" });
     var inp = h("input", { type:"text", inputmode:"decimal", autocomplete:"off",
@@ -4663,7 +4830,10 @@ function buildLogRow(session){
       /* Leer oder unlesbar heisst nicht "kein Gewicht" — zum Entfernen gibt es das ×. */
       if(w == null){ inp.value = entry.w != null ? fmtKg(entry.w) : ""; return; }
       if(w === entry.w) return;
+      /* Sätze mit demselben Gewicht wie Satz 1 ziehen mit, abweichende bleiben. */
+      if(entry.s) entry.s = setWeights(entry.s.map(function(v){ return v === entry.w ? w : v; }), w, entry.s.length);
       entry.w = w;
+      showSets();
       saveSessions();
       Sync.push(session);
       /* Bewusst ohne renderLog(): sonst würde das gerade bearbeitete Feld ersetzt. */
@@ -6658,6 +6828,7 @@ function refreshFromData(){
       var inp = view.querySelector('.ex[data-ex="' + CSS.escape(e.id) + '"] input');
       if(inp && document.activeElement !== inp){
         inp.placeholder = placeholderOf(e.id);
+        if(inp._fitNumbers) inp._fitNumbers();
       }
     });
     updateSaveBar(day.id);

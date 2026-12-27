@@ -96,7 +96,7 @@ das Neuladen.
 
 Prüfungen: `node tools/test.cjs`, `node tools/test-sdk.cjs`, `node tools/test-motion.cjs`, `node tools/test-overview-menu.cjs`,
 `node tools/test-training-view.cjs`, `node tools/test-rest-timer.cjs`,
-`node tools/test-round2.cjs`, `node tools/test-studio.cjs` und `node tools/test-stale-instance.cjs`, `node tools/test-backfill.cjs`.
+`node tools/test-round2.cjs`, `node tools/test-studio.cjs` und `node tools/test-stale-instance.cjs`, `node tools/test-backfill.cjs`, `node tools/test-set-weights.cjs`, `node tools/test-number-fit.cjs` (Browser).
 Kontotrennung: `node tools/test-accounts.cjs`; Browser-/Mehrtab-Prüfung:
 `node tools/preview-accounts.cjs`. Der echte lokale Regeltest läuft mit
 `node tools/run-account-rules.cjs` (Firebase CLI und Java 21; ausschließlich
@@ -480,6 +480,11 @@ abrufbar und im Trainings-Log korrekt beschriftet.
   Hinweis in der Karte. Der Schalter wird bewusst *nicht* vorbelegt: eine
   Vorauswahl zählt als Eingabe und schriebe die Übung sonst in jede
   gespeicherte Einheit, auch ohne Training.
+
+Gewicht je Satz: Das Gewichtsfeld gilt für Satz 1. Sobald dort ein Gewicht
+steht, erscheint daneben ein Kästchen für jeden weiteren Satz, vorbelegt mit
+diesem Gewicht. Abweichungen stehen im Trainings-Log und im Verlauf und zählen
+beim bewegten Gesamtgewicht; Vorschlag und Diagramm folgen Satz 1.
 
 Gewichte werden mit bis zu drei Nachkommastellen erfasst; Komma und Punkt
 werden beide akzeptiert.
