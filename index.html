@@ -51,7 +51,7 @@ body{
   background:var(--plane);
   color:var(--text-1);
   font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
-  overscroll-behavior-y:contain;
+  overscroll-behavior-y:none; /* Android dehnt sonst am Anfang und Ende die Seite, Spiegelungen verzerren */
 }
 h1,h2,h3,p{margin:0}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -1295,46 +1295,51 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 </style>
 <style>
 /* Liquid Glass: Übungskarten auf dem Carbon-Hintergrund. Eigene Farben tönen Glas (--glass-tint) und Carbon, siehe applyTheme. */
-/* Glanz mit Lichtquelle: .glass-light liegt in jeder Kachel hinter dem Inhalt und besteht aus zwei Lagen.
-   ::before  Blick durchs Glas: Raumspiegelung (--glass-room), Tönung und der fertig weichgezeichnete Hintergrund
-             (--pane-…). Steht fest zum Schirm; die Kacheln gleiten darunter durch, jede zeigt einen anderen Ausschnitt.
-   i         feste Oberfläche: Schimmer, Schliff, Lichtpunkt oben, Lichtsaum unten.
-   Sparsam mit der Grafik: pro Kachel wird genau eine Ebene verschoben. Kein backdrop-filter und keine Maske in
-   Kacheln mit .glass-light – beides rechnet der Browser beim Scrollen in jedem Bild neu und ruckelt auf schwachen Handys.
-   Ohne scroll-gesteuerte Animationen oder bei „Bewegung reduzieren“ steht das Licht still. */
+/* Spiegelndes Glas: .glass-light liegt in jeder Kachel hinter dem Inhalt.
+   Kachel     Glaskante: heller Grund, von dem nur der schmale Rand um die Fläche i sichtbar bleibt.
+   b          Rahmen für den Lichtblitz, schneidet ihn an der Kachelform ab.
+   b::before  Lichtblitz unter der Fläche, wandert mit dem Glanzlicht: hellt die Glaskante dort auf, wo es sie trifft.
+   i          Glasfläche, dunkel, damit die Spiegelung Kontrast hat.
+   i::before  Kleines, weiches Glanzlicht an der oberen Glaskante, nicht hinter dem Text (assets/spiegelung.webp, berechnet mit tools/build-spiegelung.py).
+   In Ruhe ist das Licht unsichtbar. Erst wenn jemand mit Finger oder Mausrad scrollt (Klasse is-gliding, siehe Glide),
+   blendet es sich schwach ein und danach wieder aus.
+   Bewegung wie auf leicht gewölbtem Glas: Das Bild gleitet mit eigener Geschwindigkeit über die Kachel, weder fest zum
+   Schirm (wirkt wie eine Tapete dahinter) noch fest zur Kachel (wirkt aufgemalt).
+   Sparsam: zwei kleine Ebenen je Kachel, nur transform. Kein backdrop-filter, keine Maske, keine schirmhohen Ebenen –
+   daran ruckelten schwache Handys. Ohne scroll-gesteuerte Animationen oder bei „Bewegung reduzieren“ bleibt das Licht aus. */
+html{overscroll-behavior-y:none}
 html:root{
-  --glass-room:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='a' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.35' y2='1'%3E%3Cstop stop-color='%23fff' stop-opacity='.165'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.03'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='1' y1='0' x2='.2' y2='1'%3E%3Cstop stop-color='%23dff0ff' stop-opacity='.18'/%3E%3Cstop offset='1' stop-color='%23dff0ff' stop-opacity='.02'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg filter='url(%23a)'%3E%3Cellipse cx='95' cy='130' rx='150' ry='80' fill='%23fff' fill-opacity='.11'/%3E%3Cellipse cx='345' cy='430' rx='110' ry='120' fill='%23bfe0ff' fill-opacity='.14'/%3E%3Cellipse cx='60' cy='690' rx='130' ry='70' fill='%23ffe9cf' fill-opacity='.13'/%3E%3C/g%3E%3Cg filter='url(%23b)'%3E%3Cpath fill='url(%23g)' d='M38 62Q96 44 146 50Q134 128 92 204Q50 200 4 214Q32 140 38 62ZM156 51Q206 55 250 70Q230 142 186 216Q146 206 102 205Q144 130 156 51Z'/%3E%3Cpath fill='url(%23h)' d='M402 262Q318 330 262 470Q236 540 228 612Q250 620 268 618Q278 548 306 484Q346 392 402 338Z'/%3E%3Cpath fill='url(%23h)' d='M402 366Q350 420 320 494Q296 556 288 616L300 615Q310 556 332 504Q360 440 402 396Z'/%3E%3Cpath fill='url(%23g)' fill-opacity='.6' d='M20 560Q90 540 150 556Q138 612 104 668Q50 656 -6 668Q14 616 20 560Z'/%3E%3C/g%3E%3C/svg%3E");
-  --pane-img:url("data:image/webp;base64,UklGRsgBAABXRUJQVlA4ILwBAABwEgCdASpiANQAPpVEm0m/si8kKDZs0/ASiWlulv+9H4CV+IBSHTZtPsUJ4eF0GEl4YZZXNO1lFg90LQgkWzSOCBV90xcYcW0SFpdF9oIHd+a1cf6zoxlgxqcWSxOe5oSf4kphTxTO85mZWpnZ8FggBEPmymLZdxu+go3V+ANTfoy3Qf4o0U7SAcBR9ZYcwpMAmFPk63MCaRB034AA/vd8iDmQU0mdFYpoG16a6+T+69M3pclXYzGGYxbLVf0PanjNz0/QI3JDP4AquYzfWEZFc/oYGtNCVnOIBjY2u4X4kCp6NJCK70DsF0ZixyNTjN6lbAVIs6HUaNF82rXYFzIt8VubivVXR11rJosdeX7vsfLKMtm2SCvY+WB5ku9Z74u+spOCcDyYNy/2sJS4dfXHm8aSugC9sY5IUpbGkfPdhW4UYI/xz0hCBOxgM6mRiCZlPKgwPTv8a2s6ITK4gV4vov5aIcotJ34YNGLkKVqQDvCtV++/90X3sBlm5n2kbRyb1/Jwt7W3hzffN7nZaChWbaBxPqvWoajpBqDHbqgq4XUWlWDjHPY9pFC2phcVAubMjcNcDhN6y9SAAAA=");
   --glass-sheen:linear-gradient(165deg,#ffffff1f,#ffffff08 38%,#ffffff05 70%,#ffffff1f);
   --glass-shine:radial-gradient(75% 62px at 30% -14px,#ffffff61,#ffffff1a 55%,#fff0),linear-gradient(112deg,#fff0 43%,#ffffff1f 53%,#ffffff0d 66%,#fff0 66.5%),var(--glass-sheen);
   --glass-edge:inset 0 1px 1px #ffffff8c,inset 0 -14px 20px -16px #ffffff73,inset 0 0 18px #ffffff17;
   --glass-rim:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%)}
 .glass-light{display:none}
-.has-carbon .glass-light{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;border-radius:inherit;pointer-events:none;--room-x:0px;--room-y:-24vh}
-.glass-light::before{content:"";position:absolute}
-/* Höhe = Kachel + Schirm: Dadurch lassen sich beide Enden der Strecke in Prozent und vh ausdrücken. */
-.glass-light::before{top:0;left:var(--room-x);width:min(100vw,520px);min-width:100%;height:calc(100% + 100vh);
-  background:var(--glass-room) 0 0/100% 100vh no-repeat,linear-gradient(var(--glass-tint,#0000) 0 0) 0 0/100% 100vh no-repeat,linear-gradient(145deg,var(--pane-light,#0967c69e),var(--pane-dark,#001f48e8)) 0 0/100% 100vh no-repeat,var(--pane-img) 0 0/100% 100vh no-repeat,linear-gradient(var(--pane-base,#003263) 0 0) 0 0/100% 100vh no-repeat;
-  background-blend-mode:normal,normal,normal,var(--carbon-blend,normal),normal;transform:translateY(var(--room-y))}
-.glass-light i{position:absolute;inset:0;border-radius:inherit;
-  background:radial-gradient(34% 5px at 40% 0,#ffffffd9,#ffffff4d 50%,#fff0),radial-gradient(13% 4px at 78% 0,#ffffff8c,#fff0),radial-gradient(48% 30px at 66% 100%,#ffffff5c,#ffffff1f 50%,#fff0),radial-gradient(17% 16px at 28% 100%,#ffffff47,#fff0),var(--glass-sheen);
-  box-shadow:var(--glass-mark,0 0 #0000),inset 1.2px 1.2px 0 #ffffff8c,inset -1.2px -1.2px 0 #ffffff66,inset 0 0 0 5px #ffffff14,inset -2.5px 2.5px 0 2.5px #ffffff1f,var(--glass-edge)}
+.has-carbon .glass-light{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
+.glass-light b{position:absolute;inset:0;border-radius:inherit;overflow:hidden;overflow:clip}
+.glass-light b::before,.glass-light i::before{content:"";position:absolute}
+.glass-light b::before{left:calc(50% - 85px);top:-85px;width:170px;height:170px;background:radial-gradient(closest-side,#fff 22%,#ffffffa6 48%,#fff0)}
+.glass-light i{position:absolute;inset:1.6px;border-radius:calc(var(--tile-r,28px) - 1.6px);overflow:hidden;overflow:clip;
+  background:linear-gradient(var(--glass-tint,#0000) 0 0),linear-gradient(168deg,var(--pane-light,#2b67a8) -10%,var(--pane-dark,#0b2c56) 105%),linear-gradient(var(--pane-base,#003263) 0 0);
+  box-shadow:var(--glass-mark,0 0 #0000),inset 0 1px 0 #ffffff40,inset 0 0 0 3.5px #ffffff12,inset 0 -10px 16px -12px #ffffff4d}
+.glass-light i::before{left:calc(50% - 120px);top:-78px;width:240px;height:150px;background:url(assets/spiegelung.webp) 0 0/100% 100% no-repeat}
+.glass-light b::before,.glass-light i::before{opacity:0;transition:opacity .9s ease-out}
 .has-carbon .ex.is-done>.glass-light i{--glass-mark:inset 0 0 0 1.5px #86eab08c}
-/* Startseite: rechte Kacheln zeigen die rechte Raumhälfte, jede Kachel ihren eigenen Ausschnitt. */
-.has-carbon .day-tile>.glass-light{--room-y:-7vh}
-.has-carbon .day-tile:nth-child(even)>.glass-light{--room-x:calc(-100% - 14px);--room-y:-46vh}
-.has-carbon .day-tile:nth-child(n+3)>.glass-light{--room-y:-15vh}.has-carbon .day-tile:nth-child(4n)>.glass-light{--room-y:-59vh}
-.has-carbon .day-tile:nth-child(n+5)>.glass-light{--room-y:-66vh}
-.has-carbon .train-cal>.glass-light{--room-y:-50vh}
-@keyframes glass-room{from{transform:translateY(-100vh)}to{transform:translateY(calc(100% - 100vh))}}
+.has-carbon :is(.day-tile,.train-cal,.card,.bf-row)>.glass-light{--tile-r:22px}.has-carbon .prefill>.glass-light,.has-carbon .save-bar>.glass-light{--tile-r:20px}
+@keyframes glass-window{from{transform:translate(190px,14px) rotate(7deg)}to{transform:translate(-190px,0) rotate(-7deg)}}
+@keyframes glass-flash{from{transform:translate(190px,14px)}to{transform:translate(-190px,0)}}
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
     :has(>.glass-light){view-timeline:--tile}
-    .glass-light::before{animation:glass-room linear both;animation-timeline:--tile}
+    .is-gliding .glass-light i::before{opacity:1;transition:opacity .3s ease-out}
+    .is-gliding .glass-light b::before{opacity:.75;transition:opacity .3s ease-out}
+    .glass-light i::before{animation:glass-window linear both;animation-timeline:--tile}
+    .glass-light b::before{animation:glass-flash linear both;animation-timeline:--tile}
   }
 }
-/* Diese Kacheln bekommen Unschärfe und Rand aus .glass-light. */
-html:root .has-carbon :has(>.glass-light){isolation:isolate;text-shadow:0 1px 2px #04142a73;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Diese Kacheln bekommen Fläche und Rand aus .glass-light. */
+html:root .has-carbon :has(>.glass-light){isolation:isolate;text-shadow:0 1px 2px #04142a73;box-shadow:0 14px 30px -12px #010814a6!important;
+  background:linear-gradient(165deg,#ffffff9e,#ffffff3d 30%,#ffffff26 65%,#ffffff70),linear-gradient(var(--pane-base,#003263) 0 0)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root .has-carbon .is-dragging:has(>.glass-light){box-shadow:0 22px 44px -8px #010814cc!important}
 html:root .has-carbon :has(>.glass-light)::before{display:none!important}
 html:root .has-carbon .chart-wrap,html:root .has-carbon .legend button{text-shadow:none}
 html:root .has-carbon .view .ex{isolation:isolate;border:0;border-radius:28px;background:var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),0 18px 40px -10px #01081499;color:#fff;
@@ -1427,7 +1432,7 @@ html:root .has-carbon :is(.log-field,.bf-kg input,.bf-date input){border:0;backg
 html:root .has-carbon .log-field input{color:#fff}
 html:root .has-carbon .log-card .btn-line{background:#04142a33;border-color:#ff9aa580;color:#ffb0b6;box-shadow:none}
 /* Nachtragen: warmes Glas. */
-html:root .has-carbon #backfill-dialog{--pane-img:none;--pane-base:#5a3512;--pane-light:#6a3f14;--pane-dark:#2f1a05;--carbon-blend:normal;--glass-tint:#80643a59;--glass-solid:#5a3d1c}
+html:root .has-carbon #backfill-dialog{--pane-base:#5a3512;--pane-light:#6a3f14;--pane-dark:#2f1a05;--carbon-blend:normal;--glass-tint:#80643a59;--glass-solid:#5a3d1c}
 html:root .has-carbon #backfill-dialog .day-tile-arrow{color:#ffd58a}
 html:root .has-carbon #backfill-dialog .bf-trends button{border:0;background:#1a0e024d;color:#ffe3b3}
 html:root .has-carbon #backfill-dialog .bf-trends button[aria-checked="true"]{background:#ffd58a;color:#2b1c0c}
@@ -2266,10 +2271,27 @@ var GLASS_TILE = /^(ex|day-tile|training-summary|prefill|save-bar|bf-row|train-c
 function glassLight(){
   var n = document.createElement("span");
   n.className = "glass-light";
+  n.appendChild(document.createElement("b"));
   n.appendChild(document.createElement("i"));
   n.setAttribute("aria-hidden", "true");
   return n;
 }
+/** Glide: Licht auf den Kacheln nur zeigen, solange jemand selbst scrollt, auch beim Ausrollen.
+    Sprünge durch die App (Seitenwechsel, Zurück) lösen es nicht aus. */
+(function(){
+  var root = document.documentElement, touched = -1e9, timer = 0;
+  function touch(){ touched = performance.now(); }
+  document.addEventListener("touchmove", touch, {passive:true, capture:true});
+  document.addEventListener("wheel", touch, {passive:true, capture:true});
+  document.addEventListener("scroll", function(){
+    if(!timer){
+      if(performance.now() - touched > 400) return;
+      root.classList.add("is-gliding");
+    }
+    clearTimeout(timer);
+    timer = setTimeout(function(){ timer = 0; root.classList.remove("is-gliding"); }, 160);
+  }, {passive:true, capture:true});
+})();
 function svg(tag, attrs, parent){
   var n = document.createElementNS(SVGNS, tag);
   if(attrs) for(var k in attrs) n.setAttribute(k, attrs[k]);

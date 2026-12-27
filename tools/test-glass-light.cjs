@@ -33,18 +33,30 @@ server.listen(0,'127.0.0.1',async()=>{
    const bare=sel=>p.evaluate(s=>[...document.querySelectorAll(s)].filter(e=>e.querySelectorAll(':scope>.glass-light').length!==1).length,sel);
    assert.equal(await bare('.day-tile,.train-cal'),0,'Start page tiles carry the light');
    /* Startseite: Ohne Scrollen bewegt sich nichts von allein. */
-   const pose=()=>p.evaluate(()=>[...document.querySelectorAll('.day-tile>.glass-light,.train-cal>.glass-light')].map(e=>{const c=getComputedStyle(e,'::before');return [c.transform,c.translate,c.opacity].join()}).join('|'));
+   const pose=()=>p.evaluate(()=>[...document.querySelectorAll('.day-tile>.glass-light,.train-cal>.glass-light')].map(e=>{return ['i','b'].map(n=>{const c=getComputedStyle(e.querySelector(n),'::before');return [c.transform,c.translate,c.opacity].join()}).join()}).join('|'));
    const first=await pose();for(let i=0;i<8;i++){await p.waitForTimeout(100);assert.equal(await pose(),first,'Start page light stays still on its own');}
    await p.locator('[data-overview-day="total"]').click();await p.waitForTimeout(900);
+   const shown=()=>p.evaluate(()=>[...document.querySelectorAll('.glass-light')].flatMap(e=>['b','i'].map(n=>+getComputedStyle(e.querySelector(n),'::before').opacity)));
+   assert.equal(Math.max(...await shown()),0,'Nothing lies on the tiles at rest');
    assert.equal(await bare('.view.is-active :is(.ex,.training-summary,.prefill,.save-bar)'),0,'Training tiles carry the light');
-   /* Schwache Handys: keine Unschärfe je Bild, höchstens eine bewegte Ebene je Kachel. */
-   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.view.is-active :is(.ex,.training-summary,.prefill)')].filter(e=>getComputedStyle(e).backdropFilter!=='none'||e.querySelector(':scope>.glass-light').getAnimations({subtree:true}).length>1).length),0,'Tiles stay cheap to scroll');
-   const x=()=>p.evaluate(()=>new DOMMatrix(getComputedStyle(document.querySelectorAll('.view.is-active .ex')[1].querySelector('.glass-light'),'::before').transform).f);
-   const room=()=>p.evaluate(()=>[...document.querySelectorAll('.view.is-active .ex')].slice(1,3).map(e=>e.getBoundingClientRect().top+new DOMMatrix(getComputedStyle(e.querySelector('.glass-light'),'::before').transform).f));
-   const before=await x();await p.evaluate(()=>scrollTo(0,250));await p.waitForTimeout(200);const after=await x();
-   if(reducedMotion==='reduce')assert.equal(after,before,'Reduced motion keeps the light still');
-   else assert.ok(after-before>30,`Light moves with the scroll position: ${before} -> ${after}`);
-   if(reducedMotion!=='reduce')for(const y of await room())assert.ok(Math.abs(y)<3,`All tiles mirror one room that stays fixed to the screen: ${y}`);
+   /* Schwache Handys: keine Unschärfe je Bild, höchstens zwei kleine bewegte Ebenen je Kachel. */
+   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.view.is-active :is(.ex,.training-summary,.prefill)')].filter(e=>getComputedStyle(e).backdropFilter!=='none'||e.querySelector(':scope>.glass-light').getAnimations({subtree:true}).length>2||[...e.querySelectorAll('.glass-light :is(b,i)')].some(n=>parseFloat(getComputedStyle(n,'::before').height)>400)).length),0,'Tiles stay cheap to scroll');
+   /* Lage des Glanzlichts in der Kachel: wandert beim Scrollen an der oberen Kante entlang. */
+   const at=()=>p.evaluate(()=>{const e=document.querySelectorAll('.view.is-active .ex')[1],m=new DOMMatrix(getComputedStyle(e.querySelector('.glass-light i'),'::before').transform);return {x:m.e,y:m.f};});
+   const before=await at();await p.evaluate(()=>scrollTo(0,250));await p.waitForTimeout(200);const after=await at();
+   assert.equal(Math.max(...await shown()),0,'Jumps made by the app do not light up the tiles');
+   /* Echte Fingerbewegung: Licht erscheint, nach dem Anhalten verschwindet es wieder. */
+   const cdp=await p.context().newCDPSession(p),finger=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:190,y}]});
+   await finger('touchStart',500);for(let i=1;i<=20;i++){await finger('touchMove',500-i*8);await p.waitForTimeout(25);}
+   const lit=Math.max(...await shown());await finger('touchEnd');
+   if(reducedMotion==='reduce')assert.equal(lit,0,'Reduced motion: no light at all');else assert.ok(lit>.5,`The finger brings out the gloss: ${lit}`);
+   await p.waitForFunction(()=>[...document.querySelectorAll('.glass-light')].every(e=>['b','i'].every(n=>+getComputedStyle(e.querySelector(n),'::before').opacity===0)),null,{timeout:4000});
+   const dx=Math.abs(after.x-before.x);
+   if(reducedMotion==='reduce')assert.deepEqual(after,before,'Reduced motion keeps the light still');
+   else{assert.ok(dx>40,`The reflection sweeps across the tile: ${dx}`);assert.ok(Math.abs(after.y)<40,`The reflection stays at the upper edge: ${after.y}`);}
+   /* Am Anfang und Ende darf Android die Seite nicht dehnen, sonst verzerrt die Spiegelung. */
+   assert.equal(await p.evaluate(()=>[document.documentElement,document.body].map(e=>getComputedStyle(e).overscrollBehaviorY).join()),'none,none');
+   assert.equal(await p.evaluate(()=>fetch('assets/spiegelung.webp').then(r=>r.ok)),true,'Reflection image is there');
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),384,'The light never widens the page');
   }
   console.log('PASS glass light');
