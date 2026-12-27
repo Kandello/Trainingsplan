@@ -82,5 +82,18 @@ const start=async()=>{const a=await run({local:[record]});a.get('showTab("total"
  q(k,exercise,'.suggest').click();
  q(k,exercise,'.wfield input').dispatchEvent(new k.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  assert.equal(k.get(`isLogged('${exercise}')`),true);
+ // Enter führt durch die Sätze: bestätigen, nächstes Kästchen; erst nach dem letzten zuklappen.
+ const m=await start(),active=()=>m.w.document.activeElement,press=()=>active().dispatchEvent(new m.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+ q(m,exercise,'.seg button[data-t="up"]').click();
+ q(m,exercise,'.wfield input').focus();put(m,active(),'100');press();
+ assert.equal(m.get(`isLogged('${exercise}')`),true,'Enter logs set 1');
+ assert.equal(active(),boxes(m,exercise)[0],'Enter moves to set 2');
+ assert.equal(q(m,exercise).classList.contains('is-celebrating'),false,'No folding between sets');
+ put(m,active(),'95');press();
+ assert.equal(active(),boxes(m,exercise)[1],'Enter moves to set 3');
+ put(m,active(),'90');press();
+ assert.notEqual(active(),boxes(m,exercise)[1],'Last Enter leaves the field');
+ assert.equal(q(m,exercise).classList.contains('is-celebrating')||q(m,exercise).classList.contains('is-collapsed'),true,'Folds after the last set');
+ assert.deepEqual(JSON.parse(JSON.stringify(m.get(`saveEntry('${exercise}')`))),{w:100,t:'up',s:[100,95,90]});
  console.log('PASS set weights');process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});

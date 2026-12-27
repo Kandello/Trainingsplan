@@ -485,7 +485,7 @@ abrufbar und im Trainings-Log korrekt beschriftet.
 
 Gewicht je Satz: Das Gewichtsfeld gilt für Satz 1. Sobald dort ein Gewicht
 steht, erscheint daneben ein Kästchen für jeden weiteren Satz, vorbelegt mit
-diesem Gewicht. Abweichungen stehen im Trainings-Log und im Verlauf und zählen
+diesem Gewicht. **Enter** bestätigt und springt zum nächsten Satz. Abweichungen stehen im Trainings-Log und im Verlauf und zählen
 beim bewegten Gesamtgewicht; Vorschlag und Diagramm folgen Satz 1.
 
 Gewichte werden mit bis zu drei Nachkommastellen erfasst; Komma und Punkt

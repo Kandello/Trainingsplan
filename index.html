@@ -3039,7 +3039,7 @@ function buildExercise(ex, idx){
   var field = h("label", { class:"wfield" + (ex.bodyweight ? " is-bodyweight" : "") });
   if(ex.bodyweight) field.appendChild(h("span", { class:"wfield-prefix", text:"+", "aria-hidden":"true" }));
   var input = h("input", {
-    type:"text", inputmode:"decimal", autocomplete:"off", enterkeyhint:"done",
+    type:"text", inputmode:"decimal", autocomplete:"off", enterkeyhint:ex.sets > 1 ? "next" : "done",
     placeholder: placeholderOf(ex.id),
     "aria-label": (ex.bodyweight ? "Zusatzgewicht zum Körpergewicht " : "Trainingsgewicht ") + ex.n + " in Kilogramm"
   });
@@ -3090,7 +3090,10 @@ function buildExercise(ex, idx){
     b.addEventListener("keydown", function(e){
       if(e.key !== "Enter") return;
       e.preventDefault();
-      if(setInputs[i]) setInputs[i].focus(); else b.blur(); /* setInputs[i] = nächster Satz */
+      if(setInputs[i]){ setInputs[i].focus(); return; } /* setInputs[i] = nächster Satz */
+      b.blur();
+      confirmed();
+      syncCheck();
     });
     setInputs.push(b);
     setsBox.appendChild(b);
@@ -3317,13 +3320,14 @@ function buildExercise(ex, idx){
     var entry = drafts[ex.id];
     if(entry && !entry.auto) logWeight();
   });
+  var advancing = false;
   function logWeight(){
     var entry = drafts[ex.id];
     if(!entry || parseKg(entry.w) == null) return;
     delete entry.auto;
     entry.ok = true;
     saveDrafts();
-    confirmed();
+    if(!advancing) confirmed();
     syncCheck();
     updateSaveBar(DAY_OF_EX[ex.id].id);
   }
@@ -3331,6 +3335,16 @@ function buildExercise(ex, idx){
      ist unverändert): Enter bestätigt ihn deshalb selbst. */
   input.addEventListener("keydown", function(e){
     if(e.key !== "Enter") return;
+    e.preventDefault();
+    var cur = drafts[ex.id];
+    if(setInputs.length && cur && parseKg(cur.w) != null){
+      /* Bestätigen und weiter zu Satz 2; gefeiert und zugeklappt wird erst nach dem letzten Satz. */
+      advancing = true;
+      logWeight();
+      setInputs[0].focus();
+      advancing = false;
+      return;
+    }
     input.blur();
     if(!isLogged(ex.id)) logWeight();
   });
