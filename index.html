@@ -983,10 +983,6 @@ dialog.sheet .dlg-inner{padding:18px 16px 16px}
 .bf-date{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-weight:700}
 .bf-date input{min-height:44px;padding:0 12px;border:0;border-radius:12px;background:#fff8ec;color:#2b1c0c;font:inherit}
 .bf-note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff1d6;color:#5a2d00;font-size:13px}
-#backfill-dialog .day-tile{background:#fff6e6;border-color:#e8cf9f;color:#2b1c0c}
-#backfill-dialog .day-tile-arrow{color:#9a6412}
-#backfill-dialog .day-tile-rel{color:#2b1c0c}
-#backfill-dialog .day-tile-last{color:#6b5232}
 .bf-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;padding:10px 12px;border-radius:14px;background:#fff6e6;color:#2b1c0c}
 .bf-name{flex:1 1 100%;font-weight:700;font-size:14px}
 .bf-kg{display:flex;align-items:center;gap:6px;font-size:13px}
@@ -1299,14 +1295,39 @@ dialog#spec-dialog{border-color:var(--satin-frame);color:var(--text-1)}
 </style>
 <style>
 /* Liquid Glass: Übungskarten auf dem Carbon-Hintergrund. Eigene Farben tönen Glas (--glass-tint) und Carbon, siehe applyTheme. */
-/* Glanz: Lichtfleck oben links, schräge Spiegelung, helle Ober- und Unterkante. */
+/* Glanz mit Lichtquelle: .glass-light liegt in jeder Kachel hinter dem Inhalt. Lichtfleck und
+   Spiegelung darin wandern mit der Lage der Kachel auf dem Schirm, als wäre das Licht fest im Raum.
+   Es wird nur verschoben (transform), nichts neu gezeichnet: So bleibt das Scrollen flüssig.
+   Ohne scroll-gesteuerte Animationen oder bei „Bewegung reduzieren“ steht das Licht still. */
 html:root{
-  --glass-shine:radial-gradient(75% 62px at 20% -14px,#ffffff61,#ffffff1a 55%,#fff0),linear-gradient(112deg,#fff0 52%,#ffffff1c 60%,#ffffff0d 74%,#fff0 74.4%),linear-gradient(165deg,#ffffff1f,#ffffff08 38%,#ffffff05 70%,#ffffff1f);
-  --glass-edge:inset 0 1px 1px #ffffff8c,inset 0 -14px 20px -16px #ffffff73,inset 0 0 18px #ffffff17}
+  --glass-sheen:linear-gradient(165deg,#ffffff1f,#ffffff08 38%,#ffffff05 70%,#ffffff1f);
+  --glass-shine:radial-gradient(75% 62px at 30% -14px,#ffffff61,#ffffff1a 55%,#fff0),linear-gradient(112deg,#fff0 43%,#ffffff1f 53%,#ffffff0d 66%,#fff0 66.5%),var(--glass-sheen);
+  --glass-edge:inset 0 1px 1px #ffffff8c,inset 0 -14px 20px -16px #ffffff73,inset 0 0 18px #ffffff17;
+  --glass-rim:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%)}
+.glass-light{display:none}
+.has-carbon .glass-light{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;border-radius:inherit;pointer-events:none}
+.glass-light::before,.glass-light::after{content:"";position:absolute;top:0}
+.glass-light::before{left:-60%;width:220%;height:100%;background:linear-gradient(112deg,#fff0 44%,#ffffff24 49%,#ffffff0f 55.5%,#fff0 55.8%)}
+.glass-light::after{left:-30%;width:160%;height:62px;background:radial-gradient(48% 62px at 50% -14px,#ffffff66,#ffffff1c 55%,#fff0)}
+@keyframes glass-streak{from{transform:translateX(-17%)}to{transform:translateX(17%)}}
+@keyframes glass-spot{from{transform:translateX(-24%)}to{transform:translateX(24%)}}
+@keyframes glass-sweep{from{transform:translateX(-40%)}to{transform:none}}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    :has(>.glass-light){view-timeline:--tile}
+    .glass-light::before{animation:glass-streak linear both;animation-timeline:--tile}
+    .glass-light::after{animation:glass-spot linear both;animation-timeline:--tile}
+    /* Passt die Startseite ganz auf den Schirm, gleitet das Licht stattdessen einmal beim Öffnen über die Kacheln. */
+    :is(.day-tile,.train-cal)>.glass-light::before{animation:glass-sweep 1.4s cubic-bezier(.22,1,.36,1) both,glass-streak linear both;animation-timeline:auto,--tile}
+    .day-tile:nth-child(2)>.glass-light::before{animation-delay:.08s,0s}.day-tile:nth-child(3)>.glass-light::before{animation-delay:.16s,0s}.day-tile:nth-child(n+4)>.glass-light::before{animation-delay:.24s,0s}
+  }
+}
+/* Kacheln mit wanderndem Licht tragen selbst nur den Grundschimmer. */
+html:root .has-carbon :has(>.glass-light){--glass-shine:var(--glass-sheen);isolation:isolate}
 html:root .has-carbon .view .ex{isolation:isolate;border:0;border-radius:28px;background:var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),0 18px 40px -10px #01081499;color:#fff;
   -webkit-backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);
   --text-1:#fff;--text-2:#e3eefb;--muted:#c3d6ea;--border:#ffffff2e;--sunken:#ffffff1f;--good:#86eab0;--good-text:#86eab0;--critical:#ff9aa5;--hold:#a9d4ff;--suggest:#a9d4ff}
-html:root .has-carbon .view .ex::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:root .has-carbon .view .ex::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:var(--glass-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 html:root .has-carbon .view .ex.ex-empty{border:1px dashed #ffffff73}
 html:root .has-carbon .view .ex.ex-empty::before{display:none}
 html:root .has-carbon .view .ex.is-done{box-shadow:inset 0 0 0 1.5px #86eab08c,var(--glass-edge),0 18px 40px -10px #01081499}
@@ -1352,7 +1373,7 @@ html:root .has-carbon .view .ex .wfield::after{content:"";position:absolute;inse
 /* Oberste und unterste Kachel (Fortschritt, Vorschläge, Speicherleiste) im selben Glas. */
 html:root .has-carbon .view .training-summary,html:root .has-carbon .view .prefill,html:root .has-carbon .view .save-bar{position:relative;isolation:isolate;border:0;background:var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),0 18px 40px -10px #01081499;color:#fff;
   -webkit-backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05)}
-html:root .has-carbon .view .training-summary::before,html:root .has-carbon .view .prefill::before,html:root .has-carbon .view .save-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(150deg,#fffffff2 0%,#ffffff40 22%,#ffffff0d 50%,#ffffff33 76%,#ffffffcc 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:root .has-carbon .view .training-summary::before,html:root .has-carbon .view .prefill::before,html:root .has-carbon .view .save-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:var(--glass-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 html:root .has-carbon .view .training-summary{border-radius:28px;padding:17px}
 html:root .has-carbon .view .summary-eyebrow{color:#cfe0f2}
 html:root .has-carbon .view .summary-segment,html:root .has-carbon .view .summary-progress.is-continuous{background:#04142a59}
@@ -1366,6 +1387,42 @@ html:root .has-carbon .view .save-bar .btn-primary,html:root .has-carbon .view .
 html:root .has-carbon .view .save-bar .btn-primary:not(:disabled){background:#2d69ad;box-shadow:inset 0 1px 0 #ffffff40,0 2px 6px #00081740}
 html:root .has-carbon .view .save-bar .btn-home,html:root .has-carbon .view .save-bar .btn-primary:disabled{background:#04142a33;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a}
 html:root .has-carbon .view .save-bar .btn-primary:disabled{color:#ffffffbf}
+/* Dasselbe Glas für Startseite, Fortschritt, Nachtragen, Menü und Leisten. */
+html:root .has-carbon :is(.day-tile,.train-cal,.card,.bf-row,.menu-btn,.overview-progress,.tabbar,.menu-row,.plan-btn,.plan-btn-new,.range-chip,.picker select){
+  border:0;color:#fff;background:var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),0 10px 26px -10px #01081499;
+  --text-1:#fff;--text-2:#e3eefb;--muted:#c3d6ea;--border:#ffffff2e;--sunken:#ffffff1f;--good:#86eab0;--good-text:#86eab0;--critical:#ff9aa5;--hold:#a9d4ff;--surface-1:var(--glass-solid,#234c78)}
+html:root .has-carbon :is(.day-tile,.train-cal,.card,.bf-row,.overview-progress,.tabbar,.menu-btn){-webkit-backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05);backdrop-filter:blur(5.5px) saturate(170%) brightness(1.05)}
+html:root .has-carbon :is(.day-tile,.train-cal,.card,.bf-row,.overview-progress,.tabbar,.menu-btn,.range-chip,.plan-btn)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:var(--glass-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:root .has-carbon :is(.train-cal,.card,.bf-row,.overview-progress,.range-chip,.plan-btn){position:relative}
+html:root .has-carbon :is(.day-tile,.train-cal,.card,.bf-row){border-radius:22px}
+html:root .has-carbon .day-tile-running{background:#2d69ad}
+html:root .has-carbon .cal-grid,html:root .has-carbon .cal-day{border-color:#ffffff24}
+html:root .has-carbon .cal-day.is-today{background:#a9d4ff33;box-shadow:inset 0 0 0 1px #a9d4ffb3}
+html:root .has-carbon .cal-day.is-future{background:#04142a1f}
+html:root .has-carbon .menu-btn .sync-dot{box-shadow:0 0 0 2px #0a2340}
+/* Feste Tableiste: Inhalt läuft darunter durch, deshalb dunkler und stärker weichgezeichnet. */
+html:root .has-carbon .tabbar{background:var(--glass-shine),linear-gradient(#0a2340b8 0 0);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+html:root .has-carbon .tabbar button[aria-selected="true"]{background:#ffffff29;box-shadow:inset 0 1px 0 #ffffff40}
+/* Fortschritt: Diagramm bleibt auf heller Fläche, die Kurvenfarben sind dafür ausgelegt. */
+html:root .has-carbon .chart-wrap{border-radius:14px;color:#172b44;--text-1:#172b44;--text-2:#4f6379;--muted:#4f6379;--surface-1:#fff;--border:#172b441a;--hold:#2d69ad;--good:#16814a;--critical:#b64f57}
+html:root .has-carbon .legend button{background:#f0f5f9;box-shadow:none;color:#172b44}
+html:root .has-carbon .range-chip[aria-checked="true"]{background:#f0f5f9;color:#172b44}
+html:root .has-carbon .range-chip[aria-checked="true"]::before{display:none}
+html:root .has-carbon .picker select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center/13px no-repeat,var(--glass-shine),linear-gradient(var(--glass-tint,#0000) 0 0);box-shadow:var(--glass-edge),inset 0 0 0 1px #ffffff59}
+html:root .has-carbon .picker select option{background:#fff;color:#172b44}
+html:root .has-carbon :is(.log-field,.bf-kg input,.bf-date input){border:0;background:#04142a4d;box-shadow:inset 0 1px 2px #0008172e,0 1px 0 #ffffff1a;color:#fff;color-scheme:dark}
+html:root .has-carbon .log-field input{color:#fff}
+html:root .has-carbon .log-card .btn-line{background:#04142a33;border-color:#ff9aa580;color:#ffb0b6;box-shadow:none}
+/* Nachtragen: warmes Glas. */
+html:root .has-carbon #backfill-dialog{--glass-tint:#80643a59;--glass-solid:#5a3d1c}
+html:root .has-carbon #backfill-dialog .day-tile-arrow{color:#ffd58a}
+html:root .has-carbon #backfill-dialog .bf-trends button{border:0;background:#1a0e024d;color:#ffe3b3}
+html:root .has-carbon #backfill-dialog .bf-trends button[aria-checked="true"]{background:#ffd58a;color:#2b1c0c}
+/* Menü: Glaskacheln auf dunklem Blatt. */
+html:root .has-carbon :is(#menu-dialog,#data-dialog){color:#fff;background:linear-gradient(160deg,var(--glass-solid,#234c78),var(--glass-deep,#0a2340));--muted:#c3d6ea;--border:#ffffff2e;--grip:#ffffff66}
+html:root .has-carbon :is(#menu-dialog,#data-dialog) :is(.menu-row,.plan-btn,.plan-btn-new){border-radius:14px;color:#fff;background:var(--glass-shine);box-shadow:var(--glass-edge)}
+html:root .has-carbon #menu-dialog .plan-btn.is-active{background:var(--glass-shine),linear-gradient(#2d69ad 0 0)}
+html:root .has-carbon .menu-row svg{color:#fff}
 </style>
 </head>
 <body>
@@ -2044,6 +2101,7 @@ function applyTheme(){
   var box = theme.box && theme.box !== COLOR_DEFAULT.box ? theme.box : null;
   var bg = theme.bg && theme.bg !== COLOR_DEFAULT.bg ? theme.bg : null;
   var tones = { "--glass-tint": box && deepTone(box, .075) + "b3",
+    "--glass-solid": box && deepTone(box, .065), "--glass-deep": box && deepTone(box, .016),
     "--carbon-base": bg && deepTone(bg, .06), "--carbon-light": bg && deepTone(bg, .1) + "9e",
     "--carbon-dark": bg && deepTone(bg, .011) + "e8", "--carbon-blend": bg && "luminosity" };
   Object.keys(tones).forEach(function(k){ if(tones[k]) root.setProperty(k, tones[k]); else root.removeProperty(k); });
@@ -2177,7 +2235,16 @@ function h(tag, attrs, kids){
     else if(k === "class") n.className = attrs[k];
     else n.setAttribute(k, attrs[k]);
   }
+  if(GLASS_TILE.test(n.className)) n.appendChild(glassLight());
   if(kids) kids.forEach(function(c){ if(c) n.appendChild(c); });
+  return n;
+}
+/** Kacheln, über deren Glas beim Scrollen das Licht wandert (siehe .glass-light). */
+var GLASS_TILE = /^(ex|day-tile|training-summary|prefill|save-bar|bf-row|train-cal|card progress-card)( |$)/;
+function glassLight(){
+  var n = document.createElement("span");
+  n.className = "glass-light";
+  n.setAttribute("aria-hidden", "true");
   return n;
 }
 function svg(tag, attrs, parent){
@@ -7076,7 +7143,7 @@ function renderTrainingCalendar(){
   }
   grid.setAttribute('aria-label',count+' Trainings in den letzten 6 Wochen');
   var num=h('strong',{text:String(count)});
-  box.replaceChildren(h('div',{class:'cal-head'},[num,h('span',{text:count===1?' Training · 6 Wochen':' Trainings · 6 Wochen'})]),h('div',{class:'cal-body'},[wd,grid]));
+  box.replaceChildren(glassLight(),h('div',{class:'cal-head'},[num,h('span',{text:count===1?' Training · 6 Wochen':' Trainings · 6 Wochen'})]),h('div',{class:'cal-body'},[wd,grid]));
   // Beim ersten Anzeigen zählt die Zahl kurz hoch.
   if(calShown===null&&count>0&&!reducedMotion()&&window.requestAnimationFrame){
     var t0=null;num.textContent='0';

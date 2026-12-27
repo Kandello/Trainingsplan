@@ -99,7 +99,7 @@ das Neuladen.
 
 Prüfungen: `node tools/test.cjs`, `node tools/test-sdk.cjs`, `node tools/test-motion.cjs`, `node tools/test-overview-menu.cjs`,
 `node tools/test-training-view.cjs`, `node tools/test-rest-timer.cjs`,
-`node tools/test-round2.cjs`, `node tools/test-studio.cjs` und `node tools/test-stale-instance.cjs`, `node tools/test-backfill.cjs`, `node tools/test-set-weights.cjs`, `node tools/test-number-fit.cjs` (Browser), `node tools/test-save-bar.cjs` (Browser).
+`node tools/test-round2.cjs`, `node tools/test-studio.cjs` und `node tools/test-stale-instance.cjs`, `node tools/test-backfill.cjs`, `node tools/test-set-weights.cjs`, `node tools/test-number-fit.cjs` (Browser), `node tools/test-save-bar.cjs` (Browser), `node tools/test-glass-light.cjs` (Browser).
 Kontotrennung: `node tools/test-accounts.cjs`; Browser-/Mehrtab-Prüfung:
 `node tools/preview-accounts.cjs`. Der echte lokale Regeltest läuft mit
 `node tools/run-account-rules.cjs` (Firebase CLI und Java 21; ausschließlich
@@ -672,6 +672,10 @@ Die letzten zwölf übernommenen Farben lassen sich per Klick wiederverwenden.
 Im Training bleibt der Glas-Look: Die Boxfarbe tönt das Glas, die Hintergrundfarbe
 das Carbon, beide als dunkler Ton mit fester Helligkeit (`deepTone`), damit weiße
 Schrift lesbar bleibt. Die Standardfarben gelten als nicht gewählt.
+
+Alle Kacheln tragen dasselbe Glas. `h()` legt in Kacheln der Liste `GLASS_TILE` die
+Ebene `.glass-light`; deren Reflexion wandert per CSS (`view-timeline`) mit der Lage
+auf dem Schirm. Nur `transform` wird bewegt, damit das Scrollen flüssig bleibt.
 
 Farben, Favoriten und zuletzt verwendete Farben bleiben auf diesem Gerät
 gespeichert. „Zurücksetzen“ stellt den Standardlook wieder her; Favoriten und

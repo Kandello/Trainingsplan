@@ -53,6 +53,8 @@ function helpers(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.MINMAX_BROWSER||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844}});
+  // Das Glaslicht hängt am Scrollen und endet nie; hier zählen nur zeitgesteuerte Animationen.
+  await page.addInitScript(()=>{const all=document.getAnimations.bind(document);document.getAnimations=()=>all().filter(a=>a.timeline===document.timeline);});
   await page.addInitScript(()=>{localStorage.setItem('trainingsplan.v1.ui',JSON.stringify({minMaxPlanEnabled:true}));});
   await page.goto('http://127.0.0.1:'+server.address().port+'/');
   await page.waitForFunction(()=>window.__test&&document.querySelector('.view[data-view="total"] .ex-list > .ex'),null,{timeout:10000});
