@@ -34,10 +34,12 @@ server.listen(0,'127.0.0.1',async()=>{
    assert.equal(await bare('.day-tile,.train-cal'),0,'Start page tiles carry the light');
    await p.locator('[data-overview-day="total"]').click();await p.waitForTimeout(900);
    assert.equal(await bare('.view.is-active :is(.ex,.training-summary,.prefill,.save-bar)'),0,'Training tiles carry the light');
-   const x=()=>p.evaluate(()=>new DOMMatrix(getComputedStyle(document.querySelectorAll('.view.is-active .ex')[1].querySelector('.glass-light'),'::before').transform).e);
+   const x=()=>p.evaluate(()=>new DOMMatrix(getComputedStyle(document.querySelectorAll('.view.is-active .ex')[1].querySelector('.glass-light'),'::before').transform).f);
+   const room=()=>p.evaluate(()=>[...document.querySelectorAll('.view.is-active .ex')].slice(1,3).map(e=>e.getBoundingClientRect().top+new DOMMatrix(getComputedStyle(e.querySelector('.glass-light'),'::before').transform).f));
    const before=await x();await p.evaluate(()=>scrollTo(0,250));await p.waitForTimeout(200);const after=await x();
    if(reducedMotion==='reduce')assert.equal(after,before,'Reduced motion keeps the light still');
    else assert.ok(after-before>30,`Light moves with the scroll position: ${before} -> ${after}`);
+   if(reducedMotion!=='reduce')for(const y of await room())assert.ok(Math.abs(y)<3,`All tiles mirror one room that stays fixed to the screen: ${y}`);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),384,'The light never widens the page');
   }
   console.log('PASS glass light');
