@@ -483,10 +483,11 @@ abrufbar und im Trainings-Log korrekt beschriftet.
 
 Übernommene Vorschläge bestätigt **Enter** im Feld; bloßes Verlassen lässt sie blau.
 
-Gewicht je Satz: Das Gewichtsfeld gilt für Satz 1. Sobald dort ein Gewicht
-steht, erscheint daneben ein Kästchen für jeden weiteren Satz, vorbelegt mit
-diesem Gewicht. **Enter** bestätigt und springt zum nächsten Satz. Abweichungen stehen im Trainings-Log und im Verlauf und zählen
-beim bewegten Gesamtgewicht; Vorschlag und Diagramm folgen Satz 1.
+Gewicht je Satz: Es beginnt mit einem Feld. **Enter** (oder Verlassen des Feldes)
+bestätigt den Satz: Das Feld schrumpft, rechts daneben erscheint das Feld für den
+nächsten Satz. Bleibt es leer, gilt das Gewicht des Satzes davor. Abweichungen
+stehen im Trainings-Log und im Verlauf und zählen beim bewegten Gesamtgewicht;
+Vorschlag und Diagramm folgen Satz 1.
 
 Gewichte werden mit bis zu drei Nachkommastellen erfasst; Komma und Punkt
 werden beide akzeptiert.
