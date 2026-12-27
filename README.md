@@ -481,6 +481,8 @@ abrufbar und im Trainings-Log korrekt beschriftet.
   Vorauswahl zählt als Eingabe und schriebe die Übung sonst in jede
   gespeicherte Einheit, auch ohne Training.
 
+Übernommene Vorschläge bestätigt **Enter** im Feld; bloßes Verlassen lässt sie blau.
+
 Gewicht je Satz: Das Gewichtsfeld gilt für Satz 1. Sobald dort ein Gewicht
 steht, erscheint daneben ein Kästchen für jeden weiteren Satz, vorbelegt mit
 diesem Gewicht. Abweichungen stehen im Trainings-Log und im Verlauf und zählen

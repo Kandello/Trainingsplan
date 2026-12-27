@@ -67,5 +67,20 @@ const start=async()=>{const a=await run({local:[record]});a.get('showTab("total"
  assert.match(row.textContent,/100 \/ 100 \/ 90 kg/);
  inp.value='105';fire(f,inp,'blur');
  assert.deepEqual(JSON.parse(JSON.stringify(f.get(`sessions[0].entries['${exercise}']`))),{w:105,t:'hold',s:[105,105,90]});
+ // Übernommener Vorschlag: nur Verlassen lässt ihn blau, Enter bestätigt ihn und öffnet die Kästchen.
+ const g=await start(),logged=()=>g.get(`isLogged('${exercise}')`);
+ g.w.document.getElementById('prefill-total').click();
+ const gi=()=>q(g,exercise,'.wfield input'),enter=()=>gi().dispatchEvent(new g.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+ gi().focus();gi().blur();assert.equal(logged(),false,'Leaving keeps the suggestion unconfirmed');
+ gi().focus();enter();assert.equal(logged(),true,'Enter confirms the suggestion');
+ assert.equal(q(g,exercise,'.wfield').classList.contains('is-done'),true);
+ assert.equal(q(g,exercise,'.ex-sets').hidden,false);
+ // Auch über den Vorschlags-Knopf; ein leeres Feld bleibt unbestätigt.
+ const k=await start();
+ q(k,exercise,'.wfield input').dispatchEvent(new k.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+ assert.equal(k.get(`isLogged('${exercise}')`),false,'Empty field is not logged');
+ q(k,exercise,'.suggest').click();
+ q(k,exercise,'.wfield input').dispatchEvent(new k.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+ assert.equal(k.get(`isLogged('${exercise}')`),true);
  console.log('PASS set weights');process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});

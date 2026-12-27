@@ -1347,7 +1347,7 @@ html:not(.box-color) .has-carbon .view .training-summary::before,html:not(.box-c
 html:not(.box-color) .has-carbon .view .training-summary{border-radius:28px;padding:17px}
 html:not(.box-color) .has-carbon .view .summary-eyebrow{color:#cfe0f2}
 html:not(.box-color) .has-carbon .view .summary-segment,html:not(.box-color) .has-carbon .view .summary-progress.is-continuous{background:#04142a59}
-html:not(.box-color) .has-carbon .view .summary-segment.is-filled,html:not(.box-color) .has-carbon .view .summary-fill{background:#a9d4ff}
+html:not(.box-color) .has-carbon .view .summary-segment.is-filled,html:not(.box-color) .has-carbon .view .summary-fill{background:#86eab0}
 html:not(.box-color) .has-carbon .view .prefill{border-radius:20px}
 html:not(.box-color) .has-carbon .view .prefill:active{background:#ffffff29}
 html:not(.box-color) .has-carbon .view .prefill:disabled{color:#ffffffa6}
@@ -3315,14 +3315,25 @@ function buildExercise(ex, idx){
   input.addEventListener("focus", function(){ openCards[ex.id] = true; if(phase) syncCollapse(); });
   input.addEventListener("change", function(){
     var entry = drafts[ex.id];
-    if(!entry || entry.auto || parseKg(entry.w) == null) return;
+    if(entry && !entry.auto) logWeight();
+  });
+  function logWeight(){
+    var entry = drafts[ex.id];
+    if(!entry || parseKg(entry.w) == null) return;
+    delete entry.auto;
     entry.ok = true;
     saveDrafts();
     confirmed();
     syncCheck();
     updateSaveBar(DAY_OF_EX[ex.id].id);
+  }
+  /* Ein übernommener Vorschlag löst beim Verlassen kein "change" aus (die Zahl
+     ist unverändert): Enter bestätigt ihn deshalb selbst. */
+  input.addEventListener("keydown", function(e){
+    if(e.key !== "Enter") return;
+    input.blur();
+    if(!isLogged(ex.id)) logWeight();
   });
-  input.addEventListener("keydown", function(e){ if(e.key === "Enter") input.blur(); });
   card.querySelector(".ex-head").addEventListener("click", function(e){
     if(e.target.closest("button,input,a")) return;
     toggleOpen();
