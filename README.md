@@ -675,7 +675,9 @@ Schrift lesbar bleibt. Die Standardfarben gelten als nicht gewählt.
 
 Alle Kacheln tragen dasselbe Glas. `h()` legt in Kacheln der Liste `GLASS_TILE` die
 Ebene `.glass-light`; sie spiegelt ein gemeinsames Raumbild (`--glass-room`), das per
-CSS (`view-timeline`) fest zum Schirm steht, während die Kacheln darüber gleiten. Nur `transform` wird bewegt, damit das Scrollen flüssig bleibt.
+CSS (`view-timeline`) fest zum Schirm steht, während die Kacheln darüber gleiten.
+Pro Kachel bewegt sich nur eine Ebene per `transform`; der weichgezeichnete Hintergrund (`--pane-img`) ist fertig
+gemalt statt per `backdrop-filter` berechnet, sonst ruckelt es auf schwachen Handys.
 
 Farben, Favoriten und zuletzt verwendete Farben bleiben auf diesem Gerät
 gespeichert. „Zurücksetzen“ stellt den Standardlook wieder her; Favoriten und
