@@ -7,7 +7,8 @@ speichern, damit Kalender, Verlauf und Vorschläge stimmen.
 ## Ablauf
 1. Hauptbildschirm: kleiner Button nur mit Icon (Kalender mit Plus) neben
    "Fortschritt".
-2. Er öffnet eine Kopie der Startseite mit den Trainingstagen in anderer Farbe.
+2. Er öffnet eine Kopie der Startseite mit den Trainingstagen, in denselben Farben wie
+   die übrige App.
 3. Ein Trainingstag öffnet die Übungsliste, vorausgefüllt mit dem letzten
    Training dieses Tages vor dem Datum (oben, voreingestellt: gestern).
 4. "Speichern" steht oben und unten. Gewicht und Tendenz sind änderbar. Ein

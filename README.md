@@ -82,7 +82,7 @@ Einzelübung stehen Bestwert und Veränderung im Zeitraum unter dem Titel, der
 Bestwert ist im Diagramm markiert.
 
 Nachtragen: Das Kalender-Plus neben „Fortschritt“ öffnet die Trainingstage in
-warmer Farbe. Ein Tag zeigt die Übungen mit den Werten des letzten Trainings vor
+denselben Farben wie die Startseite (auch eigene Farben). Ein Tag zeigt die Übungen mit den Werten des letzten Trainings vor
 dem gewählten Datum (voreingestellt gestern); „Speichern“ steht oben und unten.
 Vorhandene Einheiten und das laufende Training bleiben unberührt.
 
