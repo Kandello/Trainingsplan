@@ -66,13 +66,12 @@ const next=(a,id,v)=>enter(a,inputs(a,id).at(-1),v);
  fire(v,inputs(v,x)[1],'change');assert.deepEqual(minis(v,x),[true,false]);
  put(v,inputs(v,x)[1],'95');fire(v,inputs(v,x)[1],'change');assert.deepEqual(minis(v,x),[true,true,false]);
 
- // Tendenz zuerst: gefeiert und zugeklappt wird erst nach dem letzten Satz.
+ // Tendenz nach dem ersten Satz: die übrigen bekommen sein Gewicht, die Karte schließt.
  const m=await start();
+ next(m,x,'100');
  q(m,x,'.seg button[data-t="up"]').click();
- next(m,x,'100');next(m,x,'95');
- assert.equal(q(m,x).classList.contains('is-celebrating'),false,'No folding between sets');
- next(m,x,'90');
- assert.equal(q(m,x).classList.contains('is-celebrating')||q(m,x).classList.contains('is-collapsed'),true,'Folds after the last set');
+ assert.deepEqual(inputs(m,x).map(i=>i.value),['100','100','100']);
+ assert.equal(q(m,x).classList.contains('is-celebrating')||q(m,x).classList.contains('is-collapsed'),true,'Trend closes');
 
  // Tippfehler in einem Satz wird vor dem Speichern gemeldet.
  const c=await start();

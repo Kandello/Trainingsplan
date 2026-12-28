@@ -41,11 +41,11 @@ gewählt, fragt „Einheit speichern“ nach, statt sie zu verwerfen.
 
 Trainingsansicht: Unter dem Übungsnamen stehen Sätze × Wiederholungen (ein
 Knopf für beides) und der Vorschlag fürs heutige Training (letztes Gewicht ±
-letzte Steigerung, je nach Tendenz; sonst 2,5 kg). ▼ ● ▲ wählt nur die Tendenz;
-eingeloggt wird erst mit dem runden Haken rechts (ohne Tendenz gilt „Halten“,
-ein leeres Feld übernimmt den Vorschlag; Körpergewicht: kein Gewicht nötig).
-Nochmal auf den Haken nimmt das Einloggen zurück. Eingeloggte Karten klappen auf
-eine Zeile zusammen.
+letzte Steigerung, je nach Tendenz; sonst 2,5 kg). Ein Klick auf ▼ ● ▲ loggt die
+Übung ein und schließt die Karte; ohne Eingabe gelten die Gewichte vom Training
+davor für alle Sätze. Nach dem Speichern geht es zur Startseite.
+Auch Gewicht + Enter loggt ein (fehlende Tendenz = „Halten“; Körpergewicht: kein
+Gewicht nötig). Eingeloggte Karten klappen mit Tendenz auf eine Zeile zusammen.
 Im Training gibt es weder Kopf- noch Tableiste. Die Speicherleiste erscheint am
 Ende der Liste, sobald alle Übungen fertig sind (letzter Satz bestätigt oder nach
 dem Gewicht die Tendenz gewählt); ihr ✕ blendet sie nur aus. Vorher stehen dort
@@ -63,10 +63,8 @@ ist sie geschlossen, folgen ein leiser Ton und 1 s Vibration. Das Uhrsymbol
 zeigt die Restzeit, Antippen bricht ab. Die Pause läuft über Endzeitpunkt und
 übersteht Sperren und Neuladen. Während eines Trainings bleibt der Bildschirm an.
 
-Bewegungen: Ein runder Check-Knopf neben dem Gewicht loggt die Übung. Die
-Tendenz (▼ / ● / ▲) wählt nur aus; ein Check ohne Tendenz zählt als „Halten“,
-und ein leeres Feld übernimmt das graue Vorschlagsgewicht. Beim Loggen füllt
-sich der Knopf grün, goldenes Glitzern läuft darüber und die Karte klappt weich
+Bewegungen: Beim Einloggen läuft ein goldener Rahmen um die Karte und sie klappt
+weich
 zusammen; auch das Auf- und Zuklappen von Hand läuft ohne Ruckeln. Gewichte und
 Summen zählen als rollende Ziffern hoch. Beim Speichern sprühen Funken, und ein
 Fenster oben zeigt die insgesamt bewegten Kilogramm. Beim Öffnen und Schließen
@@ -82,7 +80,7 @@ Einzelübung stehen Bestwert und Veränderung im Zeitraum unter dem Titel, der
 Bestwert ist im Diagramm markiert.
 
 Nachtragen: Das Kalender-Plus neben „Fortschritt“ öffnet die Trainingstage in
-warmer Farbe. Ein Tag zeigt die Übungen mit den Werten des letzten Trainings vor
+denselben Farben wie die Startseite (auch eigene Farben). Ein Tag zeigt die Übungen mit den Werten des letzten Trainings vor
 dem gewählten Datum (voreingestellt gestern); „Speichern“ steht oben und unten.
 Vorhandene Einheiten und das laufende Training bleiben unberührt.
 
