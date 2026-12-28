@@ -207,6 +207,8 @@ function helpers(){
   });
   assert.equal(saved.running,0,'no animations left in the list');assert.deepEqual(saved.left,[]);
 
+  // Speichern führt zur Startseite; für die folgenden Messungen zurück zum Trainingstag.
+  await page.locator('[data-overview-day="total"]').click();await page.waitForTimeout(800);
   // 7) Schmale Bildschirme: die Reihe Gewicht | ▼●▲ passt ganz in die Karte; zugeklappt bleibt der Name einzeilig.
   for(const width of [360,375]){
    await page.setViewportSize({width,height:800});

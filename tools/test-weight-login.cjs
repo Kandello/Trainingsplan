@@ -39,14 +39,12 @@ const pull='tb-pullups';
  await wait(1900);
  assert.equal(q(a,exercise).classList.contains('is-collapsed'),true,'Folds after weight + trend');
 
- // Erst Tendenz, dann Gewicht + Enter: klappt auch zu.
- trend(a,secondExercise,'down');
- assert.equal(logged(a,secondExercise),false,'Trend alone does not log');
- assert.equal(q(a,secondExercise).classList.contains('is-celebrating'),false);
+ // Gewicht + Enter ohne Tendenz, danach Tendenz: klappt zu.
  commit(a,secondExercise,'62,5');
  assert.equal(logged(a,secondExercise),true);
  assert.equal(q(a,secondExercise).classList.contains('is-celebrating'),false,'Waits for the last set');
  finish(a,secondExercise);
+ trend(a,secondExercise,'down');
  assert.equal(q(a,secondExercise).classList.contains('is-celebrating'),true);
 
  // Neu tippen nimmt das Grün weg, bis wieder Enter.
@@ -76,11 +74,11 @@ const pull='tb-pullups';
  d.w.document.getElementById('save-total').click();await wait(50);
  assert.equal(dlg(d).open,false,'No question');
  assert.deepEqual(saved(d,secondExercise),{w:60,t:'up'});
- // Übernommener Vorschlag (blau) mit Tendenz: Vorgewicht, nicht der Vorschlag.
+ // Übernommener Vorschlag (blau) mit Tendenz: der sichtbare Wert wird eingeloggt.
  const e=await run({local:[record]});e.get('showTab("total")');
  e.w.document.getElementById('prefill-total').click();
  trend(e,exercise,'up');
- assert.equal(logged(e,exercise),false,'Suggestion stays blue');
+ assert.equal(logged(e,exercise),true,'Trend logs the suggestion');
  e.w.document.getElementById('save-total').click();await wait(50);
  assert.equal(dlg(e).open,false);
  assert.deepEqual(saved(e,exercise),{w:45,t:'up'});

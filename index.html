@@ -2242,6 +2242,15 @@ function refreshTrendHint(view, exId){
   var chip = view.querySelector('[data-suggest-ex="' + CSS.escape(exId) + '"]');
   if(chip) chip.replaceWith(buildTrendHint(exId));
 }
+/** Jüngster Eintrag einer Übung mit Gewicht (samt Satzgewichten) oder null. */
+function lastEntry(exId){
+  var found = null, date = "";
+  sessions.forEach(function(s){
+    var e = s.entries && s.entries[exId];
+    if(e && typeof e.w === "number" && s.date >= date){ found = e; date = s.date; }
+  });
+  return found;
+}
 function lastWeight(exId){ var h = historyOf(exId); return h.length ? h[h.length-1].w : null; }
 function lastSessionOf(dayId){
   var found = null;
@@ -3588,6 +3597,31 @@ function buildExercise(ex, idx){
   if(numberFitter){ body._fitNumbers = layoutFields; numberFitter.observe(body); }
   card._syncSets = syncSets;
 
+  /* Tendenz angetippt: Übung einloggen. Ohne Gewicht im Feld gelten die Gewichte
+     vom Training davor. Eingetragene Werte gelten für die offenen Sätze weiter. */
+  function logByTrend(entry){
+    if(!entry.w){
+      var prev = lastEntry(ex.id);
+      if(prev){
+        entry.w = fmtKg(prev.w);
+        if(prev.s) entry.s = prev.s.map(function(v, i){ return i ? fmtKg(v) : ""; });
+        else delete entry.s;
+      }
+    }
+    /* Körpergewicht ohne Zusatzgewicht: die Tendenz genügt (+0 kg). */
+    if(parseKg(entry.w) == null && !(ex.bodyweight && !entry.w)) return;
+    delete entry.auto;
+    entry.ok = true;
+    if(entry.w){
+      input.value = entry.w;
+      var list = [""];
+      for(var i=1;i<setCount;i++) list.push((entry.s && entry.s[i]) || list[i - 1] || entry.w);
+      if(setCount > 1) entry.s = list;
+      entry.n = setCount;
+      entry.end = true;
+    }
+  }
+
   /* 3-Wege-Schalter */
   var seg = h("div", { class:"seg", role:"radiogroup", "aria-label":"Nächstes Training — " + ex.n });
   TRENDS.forEach(function(tr){
@@ -3601,12 +3635,12 @@ function buildExercise(ex, idx){
       var next = entry.t === tr.t ? null : tr.t;
       entry.t = next;
       delete entry.only;
-      /* Körpergewicht ohne Zusatzgewicht: die Tendenz loggt ein (+0 kg).
-         Sonst bleibt das Gewicht, wie es ist (ein Vorschlag bleibt blau). */
-      if(ex.bodyweight && !entry.w){ if(next) entry.ok = true; else delete entry.ok; }
-      /* Nach dem Gewicht gewählt: die Übung ist damit abgeschlossen. */
-      if(next && entry.w) entry.end = true; else delete entry.end;
-      if(!entry.w && !next) delete drafts[ex.id];
+      if(next) logByTrend(entry);
+      else {
+        delete entry.end;
+        if(ex.bodyweight && !entry.w) delete entry.ok;
+        if(!entry.w) delete drafts[ex.id];
+      }
       if(next) confirmed();
       saveDrafts();
       syncCheck();
@@ -4423,6 +4457,8 @@ function commitDay(day, date, entries, count){
   updateSaveBar(day.id);
   renderProgress();
   buzz(20);
+  /* Das Training ist damit beendet: zurück zur Startseite, das Fenster bleibt darüber. */
+  if(ui.tab === day.id) goTo("overview");
   showSaveWindow({
     date: date, kg: totalMovedKg(entries), count: count,
     total: day.ex.filter(function(e){ return !e.empty; }).length

@@ -21,14 +21,15 @@ const record={date:'2026-09-30',dayId:'total',entries:{[exercise]:{w:50,t:'hold'
  drag(160);assert.equal(spec.hasAttribute('open'),false,'Long drag closes');
  // Logging an exercise gives a short haptic tick; saving a longer one.
  const i=doc.querySelector(`[data-ex="${exercise}"] .wfield input`);i.value='52';i.dispatchEvent(new a.w.Event('input',{bubbles:true}));
- doc.querySelector(`[data-ex="${exercise}"] .seg button[data-t="up"]`).click();i.dispatchEvent(new a.w.Event('change',{bubbles:true}));
+ doc.querySelector(`[data-ex="${exercise}"] .seg button[data-t="up"]`).click();
  assert.deepEqual(vib,[12]);
  assert.ok(doc.querySelector('#summary-progress-total .summary-segment.is-new'),'The newly filled segment animates');
  const sum=doc.getElementById('summary-title-total');
  assert.equal(sum.querySelector('.summary-n').textContent,'1','Count sits in .summary-n');
  assert.equal(sum.textContent,'1 von 7 bestätigt');assert.equal(sum.getAttribute('aria-label'),'1 von 7 bestätigt');
  a.get('saveDay(dayById("total"))');await a.settle();assert.deepEqual(vib,[12,20]);
- // Home button returns to the overview.
+ // Home button returns to the overview (after saving we are already there).
+ assert.equal(a.get('ui.tab'),'overview');a.get('showTab("total")');
  doc.querySelector('.view.is-active .btn-home').click();assert.equal(a.get('ui.tab'),'overview');
  // Update notice stays until chosen.
  a.get('showUpdateNotice()');const t=doc.getElementById('toast');
