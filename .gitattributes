@@ -1,0 +1,9 @@
+# Stable asset digests on Windows and Linux
+*.js text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+/deploy.bat text eol=crlf
+index.html linguist-generated=true
+studio-data.js linguist-generated=true
+vendor/*.js linguist-generated=true

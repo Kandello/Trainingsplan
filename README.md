@@ -28,7 +28,7 @@ und die Diagrammfläche bleiben weiß und deckend. Kopfbuttons und Navigation
 behalten ihre leichte Transparenz über Carbon. Ausgewählte, bestätigte und
 Warnzustände behalten ihre eigenen Farben und Rahmen. Farbvorschauen zeigen
 den Kartenverlauf, reine Farbproben und gespeicherte Hex-Werte bleiben exakt.
-Alle Oberflächentokens stehen gemeinsam in `index.html`; Geometrie, Daten und
+Die Oberflächenstile liegen in `src/*.css` und werden in `index.html` eingebettet; Geometrie, Daten und
 Sync werden dafür nicht geändert. Browserprüfungen und echte Screenshots mit
 Standard- und persönlichen Farben: `node tools/preview-surfaces.cjs`.
 
@@ -217,15 +217,12 @@ const firebaseConfig = {
 };
 ```
 
-Nur die geschweifte Klammer samt Inhalt kopieren — von `{` bis `}`.
-
 **7. Eintragen**
 
-Zwei Wege, beide gleichwertig:
-- In der App auf den Sync-Button → unten einfügen → „Konfiguration speichern".
-  Gilt nur für dieses Gerät, muss am zweiten Gerät wiederholt werden.
-- Oder in [`firebase-config.js`](firebase-config.js) eintragen und pushen —
-  dann gilt sie für alle Geräte.
+Die öffentlichen Web-Einstellungen für das bestehende Projekt in
+[`firebase-config.js`](firebase-config.js) eintragen. Danach
+`node tools/generate.cjs` ausführen und die erzeugten Dateien mit einchecken.
+Im Browser ist keine manuelle Eingabe erforderlich.
 
 Danach springt der Chip auf „Anmelden". Auf beiden Geräten mit **demselben
 Google-Konto** anmelden. Der Chip zeigt anschliessend *Sync aktiv*, *Wartet*
@@ -241,7 +238,13 @@ den Firestore-Regeln, nicht aus dem `apiKey`.
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Komplette App: Trainingsplan, UI, Speicherung, Diagramme, Sync |
+| `src/index.template.html` | Seitenstruktur und Reihenfolge der eingebetteten Quellen |
+| `src/*.css` | Layout, Trainingskarten, Fortschritt, Studio und Designs |
+| `src/profile.js`, `tools/account-storage.js` | Lokale Profile, Entwürfe und Migrationen |
+| `src/backup.js`, `src/sync.js` | Validierung, Import, Warteschlange und Abgleich |
+| `src/training.js`, `src/exercise.js`, `src/history.js`, `src/charts.js` | Trainingsablauf, Karten und Verlauf |
+| `tools/studio-ui.js`, `tools/template-format.js`, `tools/studio-engine.js` | Baukasten, Vorlagen und Katalogsuche |
+| `index.html` | Generierte, direkt ausführbare Web-App |
 | `vendor/firebase.js` | Gebündeltes Firebase-SDK (App, Auth, Firestore) |
 | `firebase-config.js` | Projekt-Konfiguration für den Sync |
 | `firestore.rules` | Zugriffsregeln — jede Person sieht nur ihre eigenen Daten |
@@ -251,13 +254,41 @@ den Firestore-Regeln, nicht aus dem `apiKey`.
 Keine CDN-Abhängigkeiten: Styles, Logik, Diagramme und das Firebase-SDK liegen
 im Repo, damit die App auch bei schlechtem Empfang vollständig lädt.
 
+### Entwicklung und Veröffentlichung
+
+Die eingecheckte `index.html` läuft direkt. Änderungen an den Quellen aus dem
+Projektverzeichnis mit Node 24 zusammenführen.
+
+```sh
+npm ci --prefix tools
+node tools/generate.cjs
+node tools/generate.cjs --check
+node tools/test-regression.cjs
+node tools/test-integrity.cjs
+```
+
+Der Generator prüft die Einbindung der Quellen, erneuert den Suchcode im
+vorhandenen Offline-Katalog und berechnet die Asset- und Cache-Versionen.
+JavaScript-Abschnitte teilen sich den Gültigkeitsbereich der App. Die Reihenfolge
+steht in der HTML-Vorlage. Bei Änderungen an `sw.js` ebenfalls neu generieren.
+Die bisherigen Einbettungsbefehle starten denselben Generator.
+`deploy.bat` veröffentlicht auf Windows nur den erwarteten Branch und fragt vor
+dem Commit der bereits mit `git add` vorgemerkten Dateien nach.
+
+Vor der Veröffentlichung den Workflow **MinMax prüfen** einschließlich der
+Emulator- und Android-Jobs prüfen. Die Firestore-Regeln sind ein Entwurf.
+Ihre Veröffentlichung erfolgt separat nach Prüfung der Kompatibilität mit
+vorhandenen Dokumenten. Das Schema erlaubt das Lesen der eigenen Einheiten
+und des eigenen Plans. Die App prüft die verschachtelten Übungsdaten zusätzlich.
+
 ### Firebase-SDK aktualisieren
 
 `vendor/firebase.js` ist ein eingecheckter Build. Neu erzeugen mit:
 
 ```sh
 npm ci --prefix tools
-node tools/node_modules/esbuild/bin/esbuild ./tools/firebase-entry.js --bundle --format=esm --minify --target=es2020 --outfile=./vendor/firebase.js
+npx --prefix tools --no-install esbuild ./tools/firebase-entry.js --bundle --format=esm --minify --target=es2020 --outfile=./vendor/firebase.js
+node tools/generate.cjs
 ```
 
 ### Lokale Prüfungen
@@ -265,6 +296,10 @@ node tools/node_modules/esbuild/bin/esbuild ./tools/firebase-entry.js --bundle -
 `npm ci --prefix tools` installiert die Entwicklungsabhängigkeiten.
 `node tools/test.cjs` prüft die App mit simuliertem Firebase, ohne Cloud-Zugriffe.
 Der SDK-Einstieg liegt in `tools/firebase-entry.js`.
+Der lokale Regeltest verwendet Java 21 und die Firebase CLI 14.27.0.
+`npm exec --yes --package=firebase-tools@14.27.0 -- node tools/run-account-rules.cjs`
+startet ausschließlich die Demo-Emulatoren. Alternativ kann `FIREBASE_CLI`
+auf die installierte ausführbare Datei zeigen.
 
 ## Speicherung
 
@@ -274,10 +309,14 @@ Der SDK-Einstieg liegt in `tools/firebase-entry.js`.
 | Firestore `users/{uid}/state/plan` | Getauschte Übungen und ihre Reihenfolge |
 | `localStorage` | Lokale Kopie, laufende Eingaben, zuletzt geöffneter Tab |
 
-Jede Tastatureingabe wird sofort lokal gesichert — App-Wechsel oder Neustart
-gehen nicht verloren. Erst „Einheit speichern" schreibt die Werte mit dem
-Tagesdatum in die Historie und überträgt sie. Ohne Netz landen sie im lokalen
-Firestore-Cache und gehen automatisch raus, sobald wieder Verbindung besteht.
+Trainingseingaben werden sofort lokal gesichert. Der Baukasten bündelt schnelle
+Eingaben für 150 ms und speichert bei Fokusverlust oder Seitenwechsel. Erst „Einheit speichern" schreibt die Werte mit dem
+Tagesdatum in die Historie und überträgt sie. Die lokale Speicherung enthält auch die offenen Uploads und Löschungen.
+Bei einer unterbrochenen Übertragung bleiben sie bis zur Bestätigung erhalten.
+Bei Bedarf **Erneut abgleichen** wählen. Änderungen am Plan werden bei bestehender
+Verbindung in einer Firestore-Transaktion mit dem aktuellen Stand zusammengeführt.
+Bei parallelen Änderungen desselben Eintrags gewinnt die letzte gespeicherte
+Änderung. Unterschiedliche Übungs- und Plan-IDs bleiben getrennt.
 
 Laufende, noch nicht gespeicherte Eingaben bleiben bewusst lokal — sonst würde
 ein halb ausgefüllter Trainingstag vom anderen Gerät überschrieben.
@@ -368,8 +407,20 @@ Die Speicherlogik wird aus `tools/account-storage.js` mit
 `node tools/embed-accounts.cjs` in die App eingebettet. Die App selbst benötigt
 weiterhin keinen Build-Schritt und kein neues Firebase-Projekt.
 
-Zusätzlich sichert *Daten exportieren* im Fortschritt-Tab den gesamten Verlauf
-als JSON; der Import ergänzt bestehende Einheiten, statt sie zu überschreiben.
+**Lokales Profil entfernen** meldet nach Bestätigung ab und löscht das lokale
+Profil dieses Kontos samt Entwürfen und lokalen Wiederherstellungskopien.
+Offene Uploads blockieren die Aktion. Cloud, andere Konten, Gastdaten, frühere
+Altdaten und der gemeinsam genutzte Firestore-Cache bleiben erhalten. Auf einem
+gemeinsam genutzten Gerät ist dies keine vollständige Löschung aller Browserdaten.
+
+Der JSON-Import prüft vor der Übernahme die gesamte Datei (bis 16 MB) und
+bricht bei einem Profilwechsel ab. Enthaltene Übungswerte ersetzen gleichnamige
+Einträge für denselben Tag und dasselbe Datum. Andere Werte bleiben bestehen.
+Beim regulären Start werden fehlende Cloud-Einträge nicht erneut hochgeladen.
+Bei der Umstellung werden unklare lokale Abweichungen sowie ungültige Trainings
+getrennt als `quarantine` im Export gesichert. Zur Wiederherstellung die betreffenden
+Einheiten in einer Kopie der Sicherung prüfen, korrigieren und gezielt in
+`sessions` übernehmen. Vor dem Import die Originaldatei aufbewahren.
 
 ## Trainingsplan
 

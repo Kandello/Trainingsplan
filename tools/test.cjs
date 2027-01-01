@@ -19,9 +19,19 @@ async function run(options={}){
  let authCallback, listeners=[], failWrites=!!options.failWrites,failSignOut=false,delayReads=!!options.delayReads,delayWrites=false;
  const delayedReads=[],delayedWrites=[];
  const calls={initialized:0,reads:[],writes:[],popups:0,redirects:0};
- const snap=(values,metadata={fromCache:false,hasPendingWrites:false})=>({metadata,forEach:fn=>values.forEach(v=>fn({id:v.id,data:()=>v})),data:()=>values[0]});
+ const snap=(values,metadata={fromCache:false,hasPendingWrites:false})=>({metadata,forEach:fn=>values.forEach(v=>fn({id:v.id,data:()=>structuredClone(v)})),data:()=>structuredClone(values[0])});
  const values=path=>[...documents].filter(([k])=>k.startsWith(path+'/')).map(([,v])=>v);
  const emit=()=>listeners.forEach(l=>l.fn(l.path.endsWith('/sessions')?snap(values(l.path)):snap(documents.has(l.path)?[documents.get(l.path)]:[])));
+ function mergeData(base, patch){
+   const result=structuredClone(base || {});
+   for (const [k,v] of Object.entries(patch)){
+     if(v?.delete===true) delete result[k];
+     else if(v && typeof v==='object' && !Array.isArray(v) && Object.keys(v).length)
+       result[k]=mergeData(result[k],v);
+     else result[k]=structuredClone(v);
+   }
+   return result;
+ }
  const F={
   getApps:()=>options.activeProject?[{}]:[],getApp:()=>({options:{projectId:options.activeProject}}),
   initializeApp:conf=>{calls.initialized++;assert.equal(conf.projectId,'minmax-workouttracker');return {options:conf};},
@@ -36,13 +46,19 @@ async function run(options={}){
     if(delayWrites)await new Promise(r=>delayedWrites.push(r));
     calls.writes.push(path);
     const prev=documents.get(path);
-    documents.set(path,opts?.merge&&prev?{...prev,...v,entries:{...prev.entries,...v.entries}}:structuredClone(v));
+    documents.set(path,opts?.merge?mergeData(prev,v):structuredClone(v));
     const saved=documents.get(path);
     Object.keys(saved.entries||{}).forEach(id=>{if(saved.entries[id].delete)delete saved.entries[id];});
     emit();
   },
   deleteDoc:async path=>{if(failWrites) throw {code:'permission-denied'};calls.writes.push(path);documents.delete(path);emit();},
   onSnapshot:(path,opts,fn)=>{if(typeof opts==='function')fn=opts;const l={path,fn};listeners.push(l);queueMicrotask(()=>fn(path.endsWith('/sessions')?snap(values(path)):snap(documents.has(path)?[documents.get(path)]:[])));return ()=>{listeners=listeners.filter(x=>x!==l);};},
+  runTransaction:async(db,fn)=>{
+    let write;
+    const value=await fn({get:F.getDocFromServer,set:(...args)=>{write=args;}});
+    if(write) await F.setDoc(...write);
+    return value;
+  },
   GoogleAuthProvider:class{},
   signInWithPopup:async()=>{calls.popups++;if(options.popupError)throw {code:options.popupError};auth.currentUser={uid:'google-user',email:'test@example.com',isAnonymous:false};authCallback(auth.currentUser);},
   signInWithRedirect:async()=>{calls.redirects++;},

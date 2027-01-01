@@ -1,6 +1,6 @@
 // Public plan structure only: never copy weights, IDs, trends or training data.
 const fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('src/plans.js','utf8');
 const literal=html.match(/const BASE_DAYS = (\[[\s\S]*?\n\]);/)[1];
 const days=vm.runInNewContext('('+literal+')');
 const groups={total:['hamstrings','quads','chest','shoulders','back','calves','abs'],upper:['back','back','back','chest','shoulders','shoulders','shoulders'],lower:['quads','hamstrings','glutes','calves','quads'],arms:['biceps','triceps','biceps','triceps','biceps','shoulders']};

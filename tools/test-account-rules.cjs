@@ -24,6 +24,12 @@ const {getFirestore,connectFirestoreEmulator,doc,collection,setDoc,getDoc,getDoc
   await assert.rejects(getDoc(doc(guest.db,path(a.uid))),e=>e.code==='permission-denied');
   await assert.rejects(setDoc(doc(guest.db,plan(a.uid)),{}),e=>e.code==='permission-denied');
   assert.equal((await getDoc(doc(a.db,path(a.uid)))).data().entries.test.w,25);assert.equal((await getDoc(doc(b.db,path(b.uid)))).data().entries.test.w,50);
+  const denied=op=>assert.rejects(op,e=>e.code==='permission-denied');
+  await denied(setDoc(doc(a.db,path(a.uid)),{...session,dayId:'wrong'}));
+  await denied(setDoc(doc(a.db,path(a.uid)),{...session,entries:[]}));
+  await denied(setDoc(doc(a.db,path(a.uid)),{...session,other:true}));
+  await denied(setDoc(doc(a.db,plan(a.uid)),{plans:[],templates:{}}));
+  await denied(setDoc(doc(a.db,'users/'+a.uid+'/state/other'),{plans:[]}));
   // Eigene Trainings dürfen gelöscht werden (Löschen hat keine neuen Daten zum Prüfen).
   await deleteDoc(doc(a.db,path(a.uid)));assert.equal((await getDoc(doc(a.db,path(a.uid)))).exists(),false);
   assert.equal((await getDoc(doc(b.db,path(b.uid)))).data().entries.test.w,50);

@@ -1,6 +1,6 @@
-const CACHE = "trainingsplan-v69";
+const CACHE = "trainingsplan-v52cf71d63f66";
 const ASSETS = [
-  "./", "./index.html", "./firebase-config.js?v=08e680b643dd", "./vendor/firebase.js?v=b82c7e203593",
+  "./", "./index.html", "./firebase-config.js?v=08e680b643dd", "./vendor/firebase.js?v=b8512360fd75",
   "./manifest.webmanifest", "./icon.svg", "./icon-maskable.svg",
   "./studio-data.js",
   "./glitter.js?v=45a53cec6e92",
@@ -28,20 +28,21 @@ const ASSETS = [
   "./assets/studio/shoulder.webp"
 ];
 
-self.addEventListener("install", (event) => {
-  // c.addAll() fuehrt intern fetch() mit Standard-Cache-Modus aus und kann so
-  // selbst beim Erstbefuellen bereits veraltete, aus dem HTTP-Cache bediente
-  // Antworten einlagern. cache:"reload" erzwingt fuer jede Anfrage einen
-  // echten Netzwerk-Roundtrip.
-  event.waitUntil(
-    caches.open(CACHE).then((c) =>
-      Promise.all(ASSETS.map((url) =>
-        fetch(url, { cache: "reload" })
-          .then((res) => (res.ok ? c.put(url, res) : null))
-          .catch(() => {})
-      ))
-    ).then(() => self.skipWaiting())
-  );
+// Keep the previous worker active unless the whole application shell is usable.
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(ASSETS.map(async url => {
+      try {
+        const response = await fetch(url, {cache:"reload"});
+        if (!response.ok) throw new Error("HTTP " + response.status + " " + url);
+        await cache.put(url, response);
+      } catch (error) {
+        if (!url.startsWith("./assets/") && !url.endsWith(".svg")) throw error;
+      }
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
@@ -69,23 +70,27 @@ self.addEventListener("fetch", (event) => {
   // erzwingt echtes Netzwerk. Ueber die URL (statt event.request) neu
   // angefragt, weil sich aus einer Navigations-Request (mode:"navigate") kein
   // neues Request-Objekt mit geaendertem init konstruieren laesst.
-  event.respondWith(
-    fetch(event.request.url, { cache: "no-store" })
-      .then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(async () => {
-        const hit = await caches.match(event.request);
-        if (hit) return hit;
-        // Never serve HTML in place of a missing JavaScript module.
-        if (event.request.mode === "navigate") {
-          return (await caches.match("./index.html")) || Response.error();
-        }
-        return Response.error();
-      })
-  );
+  const network = fetch(event.request.url, {cache:"no-store"});
+  const update = network.then(res => {
+    if (res.ok) {
+      const copy = res.clone();
+      return caches.open(CACHE).then(c => c.put(event.request, copy));
+    }
+  }).catch(() => {});
+  event.waitUntil?.(update);
+  event.respondWith((async () => {
+    let response;
+    try {
+      response = await network;
+      if (response.status < 500) return response;
+    } catch { /* Offline */ }
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(event.request);
+    if (hit) return hit;
+    if (event.request.mode === "navigate") {
+      const page = await cache.match("./index.html");
+      if (page) return page;
+    }
+    return response || Response.error();
+  })());
 });

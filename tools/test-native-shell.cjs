@@ -86,6 +86,17 @@ const plain=o=>JSON.parse(JSON.stringify(o));
   assert.deepEqual(vib,[1000],'Without a native alarm the web signal is the fallback');
   a.w.console.warn=warn;a.dom.window.close();
  }
+ {
+  const a=await run({local,setup:fake()});const c=clock(a);
+  a.get('RestTimer.start("tb-lying-leg-curl",90)');
+  await a.changeAuth('friend');
+  assert.deepEqual(last(a),['RestAlarm','cancel',{id:1}]);
+  assert.equal(a.get('RestTimer.running'),false);
+  assert.equal(a.w.document.querySelector('.rest-edge').classList.contains('is-on'),false);
+  await a.changeAuth('google-user');
+  assert.deepEqual(last(a),['RestAlarm','schedule',{id:1,at:c.now+90000}]);
+  a.dom.window.close();
+ }
  console.log('PASS: rest timer (schedule on start, cancel, replace, no web signal in the shell, no late signal, reschedule after reload, fallback without plugin, bridge errors)');
 
  // ---- sign-in ----

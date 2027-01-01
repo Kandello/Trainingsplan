@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Eigener Pausen-Wecker; muss vor super.onCreate registriert sein.
         registerPlugin(RestAlarmPlugin.class);
+        registerPlugin(NavigationPolicy.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // Zurück-Taste: zuerst direkt in der Web-App einen Schritt zurück

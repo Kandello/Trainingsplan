@@ -221,12 +221,13 @@ function helpers(){
   }
   const head=await page.evaluate(async()=>{
    const card=T.cards().find(c=>c.querySelector('.ex-name').textContent.length>=15),input=card.querySelector('.wfield input');
+   const longName=card.querySelector('.ex-name');longName.title=longName.textContent='Extra langer Übungsname für die Prüfung der Textkürzung auf schmalen Bildschirmen';
    input.value='47,5';input.dispatchEvent(new Event('input',{bubbles:true}));
    card.querySelector('.seg button[data-t="hold"]').click();input.dispatchEvent(new Event('change',{bubbles:true}));
    await T.until(()=>card.classList.contains('is-collapsed'),4000);await T.idle();
    const name=card.querySelector('.ex-name'),reps=card.querySelector('.ex-head-reps'),sum=card.querySelector('.ex-sum'),cr=card.getBoundingClientRect();
    const nr=name.getBoundingClientRect(),rr=reps.getBoundingClientRect(),sr=sum.getBoundingClientRect();
-   return {lineH:parseFloat(getComputedStyle(name).lineHeight),h:nr.height,truncated:name.scrollWidth>name.clientWidth,title:name.title,text:name.textContent,
+   return {lineH:parseFloat(getComputedStyle(name).lineHeight),h:nr.height,truncated:name.scrollWidth>name.clientWidth&&getComputedStyle(name).textOverflow==="ellipsis",title:name.title,text:name.textContent,
     order:nr.right<=rr.left+0.5&&rr.right<=sr.left+0.5,repsFull:reps.scrollWidth<=reps.clientWidth+0.5,inCard:sr.right<=cr.right};
   });
   assert.ok(head.h<=head.lineH+1,'collapsed name stays on one line ('+head.h+'px)');

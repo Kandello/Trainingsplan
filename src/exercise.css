@@ -1,0 +1,203 @@
+/* ---------- Exercise card ---------- */
+.ex-list{display:flex;flex-direction:column;gap:10px}
+.ex{
+  background:var(--ex-bg);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:12px 12px 11px;
+}
+.ex-head{display:flex;align-items:flex-start;gap:8px}
+.ex-swap{
+  flex:0 0 auto;width:34px;height:34px;margin:-6px -5px -6px 0;
+  display:grid;place-items:center;border-radius:9px;color:var(--muted);
+  transition:background .12s,color .12s;
+}
+.ex-swap svg{width:17px;height:17px}
+.ex-swap:hover,.ex-swap:focus-visible{background:var(--sunken);color:var(--text-1)}
+.ex-swap:active{transform:scale(.94)}
+
+/* Leerer Slot eines selbst angelegten Plans: nur Ziffer + grosses Plus. */
+.ex.ex-empty{display:flex;align-items:center;gap:10px;border-style:dashed}
+.ex-empty-add{
+  flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+  min-height:44px;border-radius:var(--r-md);color:var(--muted);
+  transition:background .12s,color .12s;
+}
+.ex-empty-add svg{width:26px;height:26px}
+.ex-empty-add:hover,.ex-empty-add:focus-visible{background:var(--sunken);color:var(--text-1)}
+.ex-empty-add:active{transform:scale(.96)}
+
+/* Neue Übung an ein Tagesende anhängen — nur bei selbst angelegten Plänen. */
+.ex-add-slot{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;border-radius:var(--r-lg);
+  border:1.5px dashed var(--border);color:var(--muted);
+  font-size:13px;font-weight:600;
+  transition:background .12s,color .12s,border-color .12s;
+}
+.ex-add-slot svg{width:18px;height:18px}
+.ex-add-slot:hover,.ex-add-slot:focus-visible{background:var(--sunken);color:var(--text-1);border-color:var(--ring)}
+.ex-add-slot:active{transform:scale(.98)}
+.ex-idx{position:relative;flex:0 0 auto;width:21px;height:21px;margin-top:1px}
+.idx-dot{
+  width:21px;height:21px;
+  display:grid;place-items:center;border-radius:999px;
+  background:var(--sunken);color:var(--muted);
+  font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums;
+  pointer-events:none;
+  transition:background .12s,color .12s,transform .12s;
+}
+/* Unsichtbarer Anfasser, deutlich grösser als die Ziffer — beeinflusst
+   das Layout nicht, weil er absolut über ihr sitzt. */
+.ex-idx-hit{
+  position:absolute;left:50%;top:50%;
+  width:44px;height:44px;transform:translate(-50%,-50%);
+  border-radius:999px;background:transparent;
+  cursor:grab;-webkit-tap-highlight-color:transparent;
+  /* touch-action:none steht von Anfang an fest, nicht erst wenn der Zug
+     nach der Haltezeit losgeht: der Browser legt pro Touch-Sequenz schon
+     beim ersten Kontakt fest, ob sie fürs native Scrollen infrage kommt,
+     und hält sich später nicht mehr an eine per JS geänderte Regel.
+     Würde touch-action erst nach Ablauf der Haltezeit auf "none" gesetzt,
+     hätte Chrome auf echten Touchscreens die Bewegung längst als Scroll
+     erkannt und schickt beim ersten tatsächlichen Zug ein pointercancel —
+     die Karte hebt sich sichtbar an, lässt sich danach aber nicht mehr
+     bewegen. Der Anfasser ist klein genug, dass ein zufällig hier
+     startender Wisch zum Scrollen kaum vorkommt. */
+  touch-action:none;
+}
+.ex-idx-hit:active{cursor:grabbing}
+.ex-idx-hit:hover,.ex-idx-hit:focus-visible{background:color-mix(in srgb, var(--muted) 14%, transparent)}
+
+/* Während des Ziehens: Karte schwebt sichtbar über den anderen. */
+.ex.is-dragging{position:relative;z-index:5;box-shadow:0 14px 30px rgba(0,0,0,.20);transition:none}
+/* #1f66bd statt var(--hold): Weiss darauf kommt auf 5,69:1 — var(--hold)
+   käme je nach Modus nur auf 4,42:1 bzw. 3,64:1, zu wenig für Normaltext. */
+.ex.is-dragging .idx-dot{background:#1f66bd;color:#fff;transform:scale(1.15)}
+/* Nur während einer aktiven Ziehbewegung animieren die verdrängten
+   Nachbarn ihren Platzwechsel — sonst bleibt transform ungebremst. */
+.ex-list.is-reordering > .ex:not(.is-dragging){transition:transform 180ms cubic-bezier(.2,.8,.2,1)}
+body.is-reordering{-webkit-user-select:none;user-select:none}
+.ex-name{flex:1 1 auto;font-size:15.5px;font-weight:600;line-height:1.25;letter-spacing:-0.01em;min-width:0;overflow-wrap:anywhere}
+
+.ex-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0 0 29px;min-width:0}
+.ex-plan{margin:0;font-size:12px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+
+/* Eine Spalte: oben die Gewichtseingabe (mit Miniverlauf daneben),
+   darunter der Schalter — beide am selben linken Rand. */
+.ex-body{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin-top:10px}
+.ex-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%}
+.wfield{
+  flex:0 0 auto;display:flex;align-items:center;gap:5px;
+  width:126px;height:var(--tap);padding:0 10px 0 12px;
+  border:1.5px solid var(--border);border-radius:var(--r-md);
+  background:var(--plane);
+  transition:border-color .12s,background .12s;
+}
+.wfield:focus-within{border-color:var(--hold);background:var(--surface-1)}
+.wfield.has-val{border-color:var(--ring)}
+.wfield input{
+  width:100%;min-width:0;border:0;padding:0;background:none;color:var(--text-1);
+  font:600 18px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.wfield input:focus{outline:none}
+.wfield input::placeholder{color:#c2cdd8;font-weight:400}
+.wfield .unit{flex:0 0 auto;font-size:13px;font-weight:600;color:#c2cdd8}
+/* Bodyweight-Übungen: "+" vor der Zahl macht sofort klar, dass es sich um
+   Zusatzgewicht zum Körpergewicht handelt, nicht ums Gesamtgewicht. */
+.wfield .wfield-prefix{flex:0 0 auto;font-size:16px;font-weight:600;color:#c2cdd8}
+
+/* Blau = Vorschlag aus „Letzte Gewichte übernehmen", noch nicht bestätigt.
+   Grün = Übung als absolviert bestätigt. */
+.wfield.is-sug  input{color:var(--suggest)}
+.wfield.is-sug  .unit,.wfield.is-sug  .wfield-prefix{color:var(--suggest);opacity:.75}
+.wfield.is-done input{color:var(--good-text)}
+.wfield.is-done .unit,.wfield.is-done .wfield-prefix{color:var(--good-text);opacity:.75}
+.wfield.is-done{border-color:color-mix(in srgb, var(--good) 55%, transparent)}
+/* Gewicht je Satz: Felder erscheinen nacheinander; bestätigte Sätze schrumpfen (is-mini, Maße setzt layoutFields). */
+.ex-body.sets-below{flex-wrap:wrap;align-content:flex-start}
+.sets-below .ex-line{flex:1 0 100%}
+.sets-below .seg{margin-left:auto}
+.ex-line.has-sets{gap:6px}
+.ex-line.is-stepping{flex-wrap:nowrap}
+.wfield{box-sizing:border-box}
+.ex .wfield{width:92px;height:40px;padding:0 9px}
+.ex .wfield input{font-size:18px}
+.wfield.is-mini{position:relative}
+.wfield .unit,.wfield .wfield-prefix{transition:opacity .22s}
+.wfield.is-mini .unit,.wfield.is-mini .wfield-prefix{position:absolute;right:8px;opacity:0;transition-duration:.09s;pointer-events:none}
+.wfield.is-mini .wfield-prefix{right:auto;left:8px}
+.log-sets,.dh-sets{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dh-sets{font-size:9px}
+
+/* ---------- Mini history ---------- */
+/* Verlauf der letzten Trainings, direkt unter dem Übungsnamen */
+.hist{
+  display:flex;align-items:center;gap:8px;
+  margin:5px 0 0 29px;min-width:0;overflow:hidden;white-space:nowrap;
+}
+.hist-empty{font-size:11.5px;color:var(--muted);font-style:italic}
+.spark{flex:0 0 auto;display:block;overflow:visible}
+.hist-vals{display:flex;align-items:baseline;gap:10px;flex-wrap:nowrap}
+.hitem{display:inline-flex;align-items:baseline;gap:4px}
+.hdate{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hkg{font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.hitem-last .hkg{font-weight:700;color:var(--text-1)}
+.delta{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;
+  padding:1px 5px;border-radius:999px;background:var(--sunken);
+  font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--text-2);
+}
+.delta .gly{font-size:9px;line-height:1}
+.delta.up .gly{color:var(--good-text)}
+.delta.down .gly{color:var(--critical)}
+.delta.flat .gly{color:var(--hold)}
+
+/* ---------- Segmented 3-way ---------- */
+/* Schmale Leiste direkt unter der Gewichtseingabe — nur so breit wie nötig. */
+.seg{
+  display:flex;gap:3px;width:fit-content;max-width:100%;
+  padding:3px;
+  background:var(--sunken);border-radius:10px;
+}
+.seg button{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:34px;padding:0 7px;border-radius:8px;white-space:nowrap;
+  font-size:10.5px;font-weight:600;color:var(--text-2);
+  border:1.5px solid transparent;
+  transition:background .12s,color .12s,border-color .12s;
+}
+.seg button .gly{font-size:10px;line-height:1;transition:transform .12s}
+.seg button[data-t="down"] .gly{color:var(--critical)}
+.seg button[data-t="hold"] .gly{color:var(--hold)}
+.seg button[data-t="up"]   .gly{color:var(--good)}
+.seg button[aria-checked="true"]{background:var(--surface-1);color:var(--text-1);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.seg button[aria-checked="true"][data-t="down"]{border-color:var(--critical)}
+.seg button[aria-checked="true"][data-t="hold"]{border-color:var(--hold)}
+.seg button[aria-checked="true"][data-t="up"]{border-color:var(--good)}
+.seg button[aria-checked="true"] .gly{transform:scale(1.15)}
+
+/* ---------- Save ---------- */
+.save-bar{margin-top:16px}
+.save-row{display:flex;gap:8px}
+.btn-confirm-all{
+  flex:0 0 22%;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:52px;border-radius:var(--r-lg);
+  /* Dasselbe Blau wie die unbestätigten Zahlen — Weiss darauf 5,69:1 */
+  background:#1f66bd;color:#fff;
+  font-size:11px;font-weight:650;letter-spacing:-0.01em;
+}
+.btn-confirm-all svg{width:19px;height:19px}
+.btn-confirm-all:active{transform:scale(.98)}
+.btn-confirm-all:disabled{opacity:1;background:#bdd0e5;color:#26384b;cursor:default;transform:none}
+.btn-primary{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  flex:1 1 auto;min-width:0;min-height:52px;border-radius:var(--r-lg);
+  background:var(--text-1);color:var(--plane);
+  font-size:16px;font-weight:650;letter-spacing:-0.01em;
+}
+.btn-primary:active{transform:scale(.99)}
+.btn-primary:disabled{opacity:1;background:#a8b8c7;color:#26384b;cursor:default;transform:none}
+.save-hint{margin-top:7px;text-align:center;font-size:12px;color:var(--muted)}

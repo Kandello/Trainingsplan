@@ -4,4 +4,4 @@ export { getAuth, onAuthStateChanged, signInWithPopup, signInWithRedirect,
   signInWithCredential } from 'firebase/auth';
 export { initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, setDoc, deleteDoc, deleteField, onSnapshot, serverTimestamp,
-  connectFirestoreEmulator, getDocsFromServer, getDocFromServer } from 'firebase/firestore';
+  runTransaction, connectFirestoreEmulator, getDocsFromServer, getDocFromServer } from 'firebase/firestore';

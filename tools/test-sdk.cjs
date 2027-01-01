@@ -13,15 +13,15 @@ const fs=require('fs'),crypto=require('crypto'),assert=require('node:assert/stri
  const embedded=JSON.parse(html.match(/const DEFAULT_FIREBASE_CONFIG = Object.freeze\(([\s\S]*?)\);/)[1]);
  assert.deepEqual(embedded,JSON.parse(JSON.stringify(context.window.FIREBASE_CONFIG)));
  const sdk=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
- for(const name of ['getDocsFromServer','getDocFromServer','initializeFirestore','getAuth','onSnapshot','signInWithPopup']){
+ for(const name of ['runTransaction','getDocsFromServer','getDocFromServer','initializeFirestore','getAuth','onSnapshot','signInWithPopup']){
    assert.equal(typeof sdk[name],'function','Actual SDK must export '+name);
  }
  const handlers={},stored=new Map(),base='https://example.com/';
- let offline=false,networkCalls=0;
- const cache={put:async(request,response)=>stored.set(typeof request==='string'?request:request.url,response),match:async request=>stored.get(typeof request==='string'?request:request.url)};
+ let offline=false,networkCalls=0,errorStatus=0;
+ const cache={put:async(request,response)=>stored.set(typeof request==='string'?request:request.url,response),match:async request=>stored.get(typeof request==='string'?request:request.url)?.clone()};
  const self={location:{origin:'https://example.com'},addEventListener:(name,fn)=>handlers[name]=fn};
  vm.runInNewContext(sw,{self,URL,Response,caches:{open:async()=>cache,match:cache.match},fetch:async()=>{
-   networkCalls++;if(offline)throw new Error('offline');return new Response('current-sdk');
+   networkCalls++;if(errorStatus)return new Response('error',{status:errorStatus});if(offline)throw new Error('offline');return new Response('current-sdk');
  }});
  stored.set(base+'vendor/firebase.js',new Response('old-sdk'));
  stored.set('./index.html',new Response('<html>fallback</html>'));
@@ -31,6 +31,12 @@ const fs=require('fs'),crypto=require('crypto'),assert=require('node:assert/stri
  }
  assert.equal(await (await request(url)).text(),'current-sdk','Must bypass stale unversioned SDK');
  assert.equal(networkCalls,1);
+ errorStatus=503;
+ assert.equal(await (await request(url)).text(),'current-sdk');
+ let installation;
+ handlers.install({waitUntil:promise=>installation=promise});
+ await assert.rejects(installation,/503/);
+ errorStatus=0;
  offline=true;
  assert.equal(await (await request(url)).text(),'current-sdk','Matching version must work offline');
  assert.equal((await request('./vendor/missing.js')).type,'error','Missing scripts must not receive HTML');

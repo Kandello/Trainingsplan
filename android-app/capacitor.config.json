@@ -2,8 +2,15 @@
   "appId": "de.kandello.minmax",
   "appName": "MinMax",
   "webDir": "www",
-  "server": { "url": "https://kandello.github.io/Trainingsplan/", "allowNavigation": ["kandello.github.io"] },
+  "server": {
+    "url": "https://kandello.github.io/Trainingsplan/"
+  },
   "plugins": {
-    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com"] }
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    }
   }
 }
