@@ -23,12 +23,11 @@ const entry=(a,id)=>JSON.parse(a.get(`JSON.stringify(saveEntry('${id}'))`));
  const i=q(b,exercise,'.wfield input');i.value='50';i.dispatchEvent(new b.w.Event('input',{bubbles:true}));
  trend(b,exercise,'down');
  assert.equal(b.get(`isFinished('${exercise}')`),true);
- assert.deepEqual(inputs(b,exercise).map(i=>i.value),['50','40'],'missing set comes from last training, not from set 1');
- assert.deepEqual(entry(b,exercise),{w:50,t:'down',s:[50,40]});
- // Letztes Training mit gleichem Gewicht in allen Sätzen: gilt auch für den fehlenden Satz.
+ assert.deepEqual(inputs(b,exercise).map(i=>i.value),['50','50'],'set 1 counts for the missing sets, not last training');
+ assert.deepEqual(entry(b,exercise),{w:50,t:'down'});
  const j=q(b,secondExercise,'.wfield input');j.value='70';j.dispatchEvent(new b.w.Event('input',{bubbles:true}));
  trend(b,secondExercise,'up');
- assert.deepEqual(inputs(b,secondExercise).map(i=>i.value),['70','60']);
+ assert.deepEqual(inputs(b,secondExercise).map(i=>i.value),['70','70']);
  // Körpergewicht ohne früheres Training: +0 kg steht sichtbar in jedem Satz.
  trend(b,'tb-pullups','hold');
  assert.ok(inputs(b,'tb-pullups').length>0&&inputs(b,'tb-pullups').every(i=>i.value==='0'),'body weight shows 0');
