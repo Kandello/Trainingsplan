@@ -227,14 +227,14 @@ function helpers(){
    await T.until(()=>card.classList.contains('is-collapsed'),4000);await T.idle();
    const name=card.querySelector('.ex-name'),reps=card.querySelector('.ex-head-reps'),sum=card.querySelector('.ex-sum'),cr=card.getBoundingClientRect();
    const nr=name.getBoundingClientRect(),rr=reps.getBoundingClientRect(),sr=sum.getBoundingClientRect();
-   return {lineH:parseFloat(getComputedStyle(name).lineHeight),h:nr.height,truncated:name.scrollWidth>name.clientWidth&&getComputedStyle(name).textOverflow==="ellipsis",title:name.title,text:name.textContent,
+   return {lineH:parseFloat(getComputedStyle(name).lineHeight),h:nr.height,truncated:name.scrollHeight>name.clientHeight+1&&getComputedStyle(name).webkitLineClamp==="3",title:name.title,text:name.textContent,
     order:nr.right<=rr.left+0.5&&rr.right<=sr.left+0.5,repsFull:reps.scrollWidth<=reps.clientWidth+0.5,inCard:sr.right<=cr.right};
   });
-  assert.ok(head.h<=head.lineH+1,'collapsed name stays on one line ('+head.h+'px)');
-  assert.equal(head.truncated,true,'long name is cut with an ellipsis at 375 px');assert.equal(head.title,head.text,'full name as title');
+  assert.ok(head.h<=3*head.lineH+1,'collapsed name takes at most three lines ('+head.h+'px)');
+  assert.equal(head.truncated,true,'very long name is cut with an ellipsis after three lines at 375 px');assert.equal(head.title,head.text,'full name as title');
   assert.equal(head.order,true,'name, reps and weight pill do not overlap');assert.equal(head.repsFull,true);assert.equal(head.inCard,true);
 
-  // 8) Lange Namen: Schrift passt sich pro Karte an (ab 13 px), zugeklappt einzeilig, ohne Sprung beim Klappen.
+  // 8) Lange Namen: immer 17 px, unabhängig von Uhr und Gewicht; sie brechen an der Wortgrenze um, ohne Sprung beim Klappen.
   const LONG=['BarbellInclinePress','ChestSupported TbarRow'];
   for(const [width,height] of [[412,915],[393,873]]){
    await page.setViewportSize({width,height});
@@ -260,7 +260,7 @@ function helpers(){
      await T.idle();r.sizes.add(fs());
      const box=el=>el.getBoundingClientRect(),q=s=>card.querySelector(s);
      const ir=box(q('.idx-dot')),nr=box(name),rr=box(q('.ex-head-reps')),sr=box(q('.ex-sum')),wr=box(q('.ex-swap'));
-     Object.assign(r,{text:name.textContent,title:name.title,fs:fs(),sw:name.scrollWidth,cw:name.clientWidth,shutH:hgt(),lineH:parseFloat(getComputedStyle(name).lineHeight),
+     Object.assign(r,{text:name.textContent,title:name.title,fs:fs(),sw:name.scrollWidth,cw:name.clientWidth,sh:name.scrollHeight,ch:name.clientHeight,shutH:hgt(),lineH:parseFloat(getComputedStyle(name).lineHeight),
       order:ir.right<=nr.left+0.5&&nr.right<=rr.left+0.5&&rr.right<=sr.left+0.5&&sr.right<=wr.left+0.5,pill:!q('.ex-sum').hidden});
      /* Aufklappen: erstes Bild und Ende gleich hoch, Schrift bleibt. */
      T.tap(card);await frame();r.firstOpenH=hgt();r.firstOpenFs=fs();
@@ -270,12 +270,12 @@ function helpers(){
      return r;
     },i);
     const tag=width+'px '+r.text+' @'+r.fs+'px';
-    console.log('  '+tag+': '+(r.sw<=r.cw?'fits':'cut with …')+' ('+r.sw+'/'+r.cw+')');
+    console.log('  '+tag+': '+Math.round(r.shutH/r.lineH)+' line(s)');
     assert.equal(r.pill,true,tag+': weight pill shown');
-    assert.ok(r.fs>=13&&r.fs<=17,tag+': font size between 13 and 17 px');
-    assert.ok(r.sw<=r.cw||r.fs===13,tag+': name either fits completely or is at 13 px with an ellipsis');
+    assert.equal(r.fs,17,tag+': fixed font size');
+    assert.ok(r.sw<=r.cw&&r.sh<=r.ch+1,tag+': name is shown completely');
     assert.equal(r.title,r.text,tag+': full name as title');
-    assert.ok(r.shutH<=r.lineH+1,tag+': collapsed name on one line');
+    assert.ok(r.shutH<=3*r.lineH+1,tag+': collapsed name takes at most three lines');
     assert.equal(r.order,true,tag+': badge, name, reps, pill and swap do not overlap');
     assert.deepEqual(r.sizes,[r.fs],tag+': same font size while open, folding and collapsed');
     assert.ok(r.typed.every(v=>v===r.fs),tag+': font size unchanged while typing the weight ('+r.typed.join(', ')+')');
@@ -283,14 +283,12 @@ function helpers(){
     assert.ok(r.foldH.every(v=>Math.abs(v-r.openH)<1),tag+': name keeps its open height while folding ('+r.foldH.join(',')+' vs '+r.openH+')');
     assert.equal(r.firstOpenFs,r.fs);assert.equal(r.endOpenFs,r.fs);
     assert.ok(Math.abs(r.firstOpenH-r.endOpenH)<1,tag+': name does not jump when opening ('+r.firstOpenH+' → '+r.endOpenH+')');
-    if(r.sw<=r.cw&&r.fs>13)assert.ok(r.endOpenH<=r.lineH+1,tag+': fitted name stays on one line in the open card');
     assert.deepEqual(r.left,[]);
-    if(r.text==='BarbellInclinePress')assert.ok(r.sw<=r.cw,tag+': BarbellInclinePress fits completely');
    }
   }
   /* Ohne Layout (verborgene Seite): nichts gemessen, kein Fehler. */
   assert.equal(await page.evaluate(()=>{const c=document.querySelector('.view[data-view="upper"] .ex');return !!c&&!c.querySelector('.ex-more').clientWidth;}),true,'hidden view has no layout');
 
-  console.log('PASS: card fold via clip + shift, 480 ms manual / 1 s + 0.6 s after logging, interruptions settle cleanly, saving during the gold frame resets cleanly, row fits at 360 px, collapsed name on one line, long names fit at 412/393 px (13 px minimum)');
+  console.log('PASS: card fold via clip + shift, 480 ms manual / 1 s + 0.6 s after logging, interruptions settle cleanly, saving during the gold frame resets cleanly, row fits at 360 px, names keep 17 px and wrap at word boundaries at 412/393 px');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -35,11 +35,15 @@ function buildHistory(exId){
   var valsBox = h("span", { class:"hist-vals" });
   hist.forEach(function(p, i){
     var val = (isBW ? "+" : "") + fmtKg(p.w);
-    var item = h("span", { class:"hitem" + (i === hist.length-1 ? " hitem-last" : "") });
+    var item = h("button", { type:"button", class:"hitem" + (i === hist.length-1 ? " hitem-last" : "") });
     item.appendChild(h("span", { class:"hdate", text:DF_TINY.format(isoToDate(p.date)) }));
     item.appendChild(h("span", { class:"hkg",
       text:val }));
     item.title = DF_LONG.format(isoToDate(p.date)) + ": " + val + " kg";
+    item.setAttribute("aria-label", item.title + " – übernehmen");
+    /* Ein offenes Satzfeld behält den Cursor, damit der Wert dort landet. */
+    item.addEventListener("mousedown", function(e){ e.preventDefault(); });
+    item.addEventListener("click", function(){ takeWeight(item, p.w); });
     valsBox.appendChild(item);
   });
   wrap.appendChild(valsBox);
@@ -57,6 +61,16 @@ function buildHistory(exId){
 
   fitHistory(wrap);
   return wrap;
+}
+
+/** Trägt ein früheres Gewicht ein (noch unbestätigt): in das Satzfeld mit dem
+    Cursor, sonst in das Feld des aktuellen Satzes (immer das letzte). */
+function takeWeight(item, kg){
+  var inputs = Array.from(item.closest(".ex").querySelectorAll(".wfield input"));
+  var inp = inputs.indexOf(document.activeElement) >= 0 ? document.activeElement : inputs[inputs.length - 1];
+  if(!inp) return;
+  inp.value = fmtKg(kg);
+  inp.dispatchEvent(new Event("input", { bubbles:true }));
 }
 
 /** Kürzt den Verlauf, bis er in eine Zeile passt: erst ältere Einträge, dann die Kurve. */

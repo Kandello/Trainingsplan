@@ -46,6 +46,17 @@ const next=(a,id,v)=>enter(a,inputs(a,id).at(-1),v);
  next(a,x,'100');await save(a);
  assert.deepEqual(saved(a,x),{w:100,t:'hold',s:null});
 
+ // Frühere Gewichte antippen: Wert geht in das Feld des aktuellen Satzes, unbestätigt.
+ const t=await start(),old=q(t,x,'.hitem');
+ assert.equal(old.tagName,'BUTTON');
+ old.click();assert.deepEqual(inputs(t,x).map(i=>i.value),['100'],'Set 1');assert.equal(t.get(`isLogged('${x}')`),false,'Only filled in, not confirmed');
+ next(t,x,'110');q(t,x,'.hitem').click();
+ assert.deepEqual(inputs(t,x).map(i=>i.value),['110','100'],'Set 2 is filled, set 1 stays');
+ next(t,x);assert.deepEqual(minis(t,x),[true,true,false]);
+ q(t,x,'.hitem').click();assert.deepEqual(inputs(t,x).map(i=>i.value),['110','100','100'],'Set 3');
+ // Steht der Cursor in einem anderen Satz, gilt dieser.
+ inputs(t,x)[0].focus();q(t,x,'.hitem').click();assert.deepEqual(inputs(t,x).map(i=>i.value),['100','100','100']);
+
  // Leer + Enter übernimmt den Satz davor; nicht eingetragene Sätze ebenso.
  const b=await start();
  next(b,x,'100');next(b,x,'90');next(b,x);
