@@ -1,4 +1,4 @@
-const CACHE = "trainingsplan-v9813a9e7e309";
+const CACHE = "trainingsplan-v46bb6b0aaaea";
 const ASSETS = [
   "./", "./index.html", "./firebase-config.js?v=08e680b643dd", "./vendor/firebase.js?v=b8512360fd75",
   "./manifest.webmanifest", "./icon.svg", "./icon-maskable.svg",

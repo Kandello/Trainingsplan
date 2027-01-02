@@ -87,7 +87,7 @@ const next=(a,id,v)=>enter(a,inputs(a,id).at(-1),v);
  fire(v,inputs(v,x)[1],'change');assert.deepEqual(minis(v,x),[true,false]);
  put(v,inputs(v,x)[1],'95');fire(v,inputs(v,x)[1],'change');assert.deepEqual(minis(v,x),[true,true,false]);
 
- // Tendenz nach dem ersten Satz: die übrigen bekommen sein Gewicht, die Karte schließt.
+ // Tendenz nach dem ersten Satz: die übrigen bekommen ihr Gewicht vom letzten Training, die Karte schließt.
  const m=await start();
  next(m,x,'100');
  q(m,x,'.seg button[data-t="up"]').click();

@@ -613,29 +613,22 @@ function buildExercise(ex, idx){
   if(numberFitter){ body._fitNumbers = layoutFields; numberFitter.observe(body); }
   card._syncSets = syncSets;
 
-  /* Tendenz angetippt: Übung einloggen. Ohne Gewicht im Feld gelten die Gewichte
-     vom Training davor. Eingetragene Werte gelten für die offenen Sätze weiter. */
+  /* Tendenz angetippt: Übung einloggen. Eingetragene Werte bleiben, jeder fehlende
+     Satz bekommt sein Gewicht vom Training davor. Gibt es keins (oder kommt Satz 1
+     aus „Vorschläge übernehmen“), gilt der Satz davor; Körpergewicht: +0 kg. */
   function logByTrend(entry){
-    if(!entry.w){
-      var prev = lastEntry(ex.id);
-      if(prev){
-        entry.w = fmtKg(prev.w);
-        if(prev.s) entry.s = prev.s.map(function(v, i){ return i ? fmtKg(v) : ""; });
-        else delete entry.s;
-      }
-    }
-    /* Körpergewicht ohne Zusatzgewicht: die Tendenz genügt (+0 kg). */
-    if(parseKg(entry.w) == null && !(ex.bodyweight && !entry.w)) return;
+    var prev = entry.auto ? null : lastEntry(ex.id);
+    function before(i){ return prev ? fmtKg(prev.s && prev.s[i] != null ? prev.s[i] : prev.w) : ""; }
+    if(!entry.w) entry.w = before(0) || (ex.bodyweight ? "0" : "");
+    if(parseKg(entry.w) == null) return;
     delete entry.auto;
     entry.ok = true;
-    if(entry.w){
-      input.value = entry.w;
-      var list = [""];
-      for(var i=1;i<setCount;i++) list.push((entry.s && entry.s[i]) || list[i - 1] || entry.w);
-      if(setCount > 1) entry.s = list;
-      entry.n = setCount;
-      entry.end = true;
-    }
+    input.value = entry.w;
+    var list = [""];
+    for(var i=1;i<setCount;i++) list.push((entry.s && entry.s[i]) || before(i) || list[i - 1] || entry.w);
+    if(setCount > 1) entry.s = list;
+    entry.n = setCount;
+    entry.end = true;
   }
 
   /* 3-Wege-Schalter */
