@@ -42,8 +42,9 @@ gewählt, fragt „Einheit speichern“ nach, statt sie zu verwerfen.
 Trainingsansicht: Unter dem Übungsnamen stehen Sätze × Wiederholungen (ein
 Knopf für beides) und der Vorschlag fürs heutige Training (letztes Gewicht ±
 letzte Steigerung, je nach Tendenz; sonst 2,5 kg). Ein Klick auf ▼ ● ▲ loggt die
-Übung ein und schließt die Karte; ohne Eingabe gelten die Gewichte vom Training
-davor für alle Sätze. Nach dem Speichern geht es zur Startseite.
+Übung ein und schließt die Karte; ist Satz 1 eingetragen, gilt sein Gewicht
+auch für die offenen Sätze, ohne Eintrag gelten die Gewichte vom Training davor
+(Körpergewicht ohne Verlauf: +0 kg). Nach dem Speichern geht es zur Startseite.
 Antippen des Vorschlags oder eines früheren Gewichts (Kachel mit Datum) trägt es
 in das Feld des aktuellen Satzes ein, noch unbestätigt. Abgeschlossene Sätze
 ändern sich nur, wenn der Cursor darin steht.
