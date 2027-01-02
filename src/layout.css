@@ -195,8 +195,10 @@ body.has-carbon,.has-carbon #backfill-dialog{background-color:var(--carbon-base,
 /* Offene Karte: dünne Trennlinie unter der Kopfleiste. Liegt im
    wegklappenden Bereich, damit sie mit der Karte verschwindet. */
 .ex-more-in::before{content:"";display:block;height:1px;margin:8px 0 10px;background:var(--border)}
-.ex:not(.ex-empty) .ex-head{cursor:pointer}
-.ex.is-collapsed{padding-top:9px;padding-bottom:9px;cursor:pointer}
+/* Chrome hellt beim Tippen das äußerste antippbare Element auf, also die ganze
+   Kopfleiste oder zugeklappte Karte, auch beim Tipp auf einen Knopf darin. Die Knöpfe zeigen den Druck selbst. */
+.ex:not(.ex-empty) .ex-head{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ex.is-collapsed{padding-top:9px;padding-bottom:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ex.is-done{border-color:color-mix(in srgb,var(--good) 35%,var(--border))}
 .ex.is-done .idx-dot{background:var(--good);color:#fff}
 /* Eintrag bestätigt: 1 s läuft ein goldener Rahmen einmal um die Karte, danach klappt sie in 0,6 s zu. */
