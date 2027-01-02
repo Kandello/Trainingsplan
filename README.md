@@ -44,6 +44,9 @@ Knopf für beides) und der Vorschlag fürs heutige Training (letztes Gewicht ±
 letzte Steigerung, je nach Tendenz; sonst 2,5 kg). Ein Klick auf ▼ ● ▲ loggt die
 Übung ein und schließt die Karte; ohne Eingabe gelten die Gewichte vom Training
 davor für alle Sätze. Nach dem Speichern geht es zur Startseite.
+Antippen des Vorschlags oder eines früheren Gewichts (Kachel mit Datum) trägt es
+in das Feld des aktuellen Satzes ein, noch unbestätigt. Abgeschlossene Sätze
+ändern sich nur, wenn der Cursor darin steht.
 Auch Gewicht + Enter loggt ein (fehlende Tendenz = „Halten“; Körpergewicht: kein
 Gewicht nötig). Eingeloggte Karten klappen mit Tendenz auf eine Zeile zusammen.
 Im Training gibt es weder Kopf- noch Tableiste. Die Speicherleiste erscheint am

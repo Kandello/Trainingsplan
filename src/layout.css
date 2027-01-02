@@ -85,7 +85,7 @@ main{padding-top:20px}
 .ex-list{gap:14px}
 .ex{padding:16px;border-radius:16px;box-shadow:0 4px 14px #172b4406}
 .ex-head{align-items:center;gap:8px}
-.ex-name{font-size:var(--ex-name-size,17px);font-weight:700;letter-spacing:-.025em}
+.ex-name{font-size:17px;line-height:1.18;font-weight:700;letter-spacing:-.025em}
 .ex-idx,.idx-dot{width:24px;height:24px}
 .idx-dot{background:none;border-radius:0;font-size:12px;font-weight:700}
 .ex-swap{width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:12px}
@@ -195,8 +195,10 @@ body.has-carbon,.has-carbon #backfill-dialog{background-color:var(--carbon-base,
 /* Offene Karte: dünne Trennlinie unter der Kopfleiste. Liegt im
    wegklappenden Bereich, damit sie mit der Karte verschwindet. */
 .ex-more-in::before{content:"";display:block;height:1px;margin:8px 0 10px;background:var(--border)}
-.ex:not(.ex-empty) .ex-head{cursor:pointer}
-.ex.is-collapsed{padding-top:9px;padding-bottom:9px;cursor:pointer}
+/* Chrome hellt beim Tippen das äußerste antippbare Element auf, also die ganze
+   Kopfleiste oder zugeklappte Karte, auch beim Tipp auf einen Knopf darin. Die Knöpfe zeigen den Druck selbst. */
+.ex:not(.ex-empty) .ex-head{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ex.is-collapsed{padding-top:9px;padding-bottom:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ex.is-done{border-color:color-mix(in srgb,var(--good) 35%,var(--border))}
 .ex.is-done .idx-dot{background:var(--good);color:#fff}
 /* Eintrag bestätigt: 1 s läuft ein goldener Rahmen einmal um die Karte, danach klappt sie in 0,6 s zu. */
@@ -532,11 +534,8 @@ dialog.sheet .dlg-inner{padding-top:12px}
 /* Zugeklappt: Sätze × Wiederholungen klein zwischen Name und Gewicht */
 .ex-head-reps{display:none;flex:0 0 auto;margin-left:2px;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ex.is-collapsed .ex-head-reps{display:inline}
-/* Zugeklappt (und schon beim Zuklappen): Name einzeilig mit „…“, Wiederholungen und Gewicht bleiben ganz sichtbar. */
-.ex.is-collapsed .ex-name,.ex.is-folding .ex-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Zugeklappt (und schon beim Zuklappen): Name höchstens dreizeilig, dann „…“; Wiederholungen und Gewicht bleiben ganz sichtbar. */
+.ex.is-collapsed .ex-name,.ex.is-folding .ex-name{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 /* Ziffer → Name 4 statt 8 px, mehr Platz für lange Namen; Whlg./Gewicht darunter bleiben bündig mit dem Namen. */
 .ex-head .ex-name{margin-left:-4px}
 .ex-tags,.ex-meta{margin-left:28px}
-/* Nur während fitName misst: Name einzeilig, eine laufende Pausenuhr zählt zugeklappt nicht mit. */
-.ex.is-fitting .ex-name{white-space:nowrap;overflow:hidden;text-overflow:clip}
-.ex.is-fitting.is-collapsed .rest-btn{display:none}

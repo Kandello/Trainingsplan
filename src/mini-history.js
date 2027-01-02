@@ -35,11 +35,13 @@ function buildHistory(exId){
   var valsBox = h("span", { class:"hist-vals" });
   hist.forEach(function(p, i){
     var val = (isBW ? "+" : "") + fmtKg(p.w);
-    var item = h("span", { class:"hitem" + (i === hist.length-1 ? " hitem-last" : "") });
+    var item = h("button", { type:"button", class:"hitem" + (i === hist.length-1 ? " hitem-last" : "") });
     item.appendChild(h("span", { class:"hdate", text:DF_TINY.format(isoToDate(p.date)) }));
     item.appendChild(h("span", { class:"hkg",
       text:val }));
     item.title = DF_LONG.format(isoToDate(p.date)) + ": " + val + " kg";
+    item.setAttribute("aria-label", item.title + " – übernehmen");
+    offerWeight(item, p.w);
     valsBox.appendChild(item);
   });
   wrap.appendChild(valsBox);
@@ -57,6 +59,27 @@ function buildHistory(exId){
 
   fitHistory(wrap);
   return wrap;
+}
+
+/** Antippen trägt kg ein: in das Satzfeld mit dem Cursor, sonst in das Feld des
+    aktuellen Satzes (immer das letzte). Abgeschlossene Sätze bleiben unverändert,
+    solange der Cursor nicht darin steht. */
+function offerWeight(btn, kg){
+  /* Das Feld mit dem Cursor behält ihn beim Antippen. */
+  btn.addEventListener("mousedown", function(e){ e.preventDefault(); });
+  btn.addEventListener("click", function(){
+    var card = btn.closest(".ex");
+    if(!card) return;
+    var inputs = Array.from(card.querySelectorAll(".wfield input")), inp = inputs[inputs.length - 1];
+    if(inputs.indexOf(document.activeElement) >= 0){
+      inp = document.activeElement;
+      /* Wie beim Tippen: Verlassen des Feldes bestätigt. Von selbst meldet der Browser das hier nicht. */
+      if(!inp._offered) inp.addEventListener("blur", function(){ inp._offered = false; inp.dispatchEvent(new Event("change", { bubbles:true })); }, { once:true });
+      inp._offered = true;
+    } else if(!inp || inp.closest(".wfield").classList.contains("is-done")) return;
+    inp.value = fmtKg(kg);
+    inp.dispatchEvent(new Event("input", { bubbles:true }));
+  });
 }
 
 /** Kürzt den Verlauf, bis er in eine Zeile passt: erst ältere Einträge, dann die Kurve. */

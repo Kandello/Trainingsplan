@@ -46,6 +46,27 @@ const next=(a,id,v)=>enter(a,inputs(a,id).at(-1),v);
  next(a,x,'100');await save(a);
  assert.deepEqual(saved(a,x),{w:100,t:'hold',s:null});
 
+ // Frühere Gewichte antippen: Wert geht in das Feld des aktuellen Satzes, unbestätigt.
+ const t=await start(),old=q(t,x,'.hitem');
+ assert.equal(old.tagName,'BUTTON');
+ old.click();assert.deepEqual(inputs(t,x).map(i=>i.value),['100'],'Set 1');assert.equal(t.get(`isLogged('${x}')`),false,'Only filled in, not confirmed');
+ next(t,x,'110');q(t,x,'.hitem').click();
+ assert.deepEqual(inputs(t,x).map(i=>i.value),['110','100'],'Set 2 is filled, set 1 stays');
+ next(t,x);assert.deepEqual(minis(t,x),[true,true,false]);
+ q(t,x,'.hitem').click();assert.deepEqual(inputs(t,x).map(i=>i.value),['110','100','100'],'Set 3');
+ // Steht der Cursor in einem anderen Satz, gilt dieser.
+ inputs(t,x)[0].focus();q(t,x,'.hitem').click();assert.deepEqual(inputs(t,x).map(i=>i.value),['100','100','100']);
+ inputs(t,x)[0].blur();assert.equal(t.get(`isLogged('${x}')`),true,'Leaving the field confirms the correction');
+ // Alle Sätze abgeschlossen: Antippen ändert nichts mehr.
+ const z=await start(),vals=()=>inputs(z,x).map(i=>i.value),chip=()=>q(z,x,'[data-suggest-ex]');
+ chip().click();assert.deepEqual(vals(),['100'],'Suggestion fills set 1');
+ next(z,x,'110');chip().click();assert.deepEqual(vals(),['110','100'],'Suggestion fills the active set 2, not set 1');
+ next(z,x,'111');next(z,x,'112');assert.deepEqual(minis(z,x),[true,true,true]);
+ chip().click();q(z,x,'.hitem').click();assert.deepEqual(vals(),['110','111','112'],'Confirmed sets stay');
+ inputs(z,x)[1].focus();chip().click();assert.deepEqual(vals(),['110','100','112'],'Unless the cursor is in that field');
+ z.get(`setSpec('${x}',{sets:1})`);z.get(`delete drafts['${x}']`);z.get('rebuildAll()');
+ next(z,x,'120');chip().click();q(z,x,'.hitem').click();assert.deepEqual(vals(),['120'],'Single confirmed set stays');
+
  // Leer + Enter übernimmt den Satz davor; nicht eingetragene Sätze ebenso.
  const b=await start();
  next(b,x,'100');next(b,x,'90');next(b,x);
