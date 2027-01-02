@@ -56,6 +56,16 @@ const next=(a,id,v)=>enter(a,inputs(a,id).at(-1),v);
  q(t,x,'.hitem').click();assert.deepEqual(inputs(t,x).map(i=>i.value),['110','100','100'],'Set 3');
  // Steht der Cursor in einem anderen Satz, gilt dieser.
  inputs(t,x)[0].focus();q(t,x,'.hitem').click();assert.deepEqual(inputs(t,x).map(i=>i.value),['100','100','100']);
+ inputs(t,x)[0].blur();assert.equal(t.get(`isLogged('${x}')`),true,'Leaving the field confirms the correction');
+ // Alle Sätze abgeschlossen: Antippen ändert nichts mehr.
+ const z=await start(),vals=()=>inputs(z,x).map(i=>i.value),chip=()=>q(z,x,'[data-suggest-ex]');
+ chip().click();assert.deepEqual(vals(),['100'],'Suggestion fills set 1');
+ next(z,x,'110');chip().click();assert.deepEqual(vals(),['110','100'],'Suggestion fills the active set 2, not set 1');
+ next(z,x,'111');next(z,x,'112');assert.deepEqual(minis(z,x),[true,true,true]);
+ chip().click();q(z,x,'.hitem').click();assert.deepEqual(vals(),['110','111','112'],'Confirmed sets stay');
+ inputs(z,x)[1].focus();chip().click();assert.deepEqual(vals(),['110','100','112'],'Unless the cursor is in that field');
+ z.get(`setSpec('${x}',{sets:1})`);z.get(`delete drafts['${x}']`);z.get('rebuildAll()');
+ next(z,x,'120');chip().click();q(z,x,'.hitem').click();assert.deepEqual(vals(),['120'],'Single confirmed set stays');
 
  // Leer + Enter übernimmt den Satz davor; nicht eingetragene Sätze ebenso.
  const b=await start();

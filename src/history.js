@@ -75,7 +75,7 @@ function placeholderOf(exId){
   return s ? fmtKg(s.w) : "0";
 }
 /** Vorschlags-Chip im Kartenkopf: Tendenz vom letzten Mal + Zielgewicht.
-    Antippen trägt den Vorschlag ins Gewichtsfeld ein (noch unbestätigt). */
+    Antippen trägt den Vorschlag ins aktuelle Satzfeld ein (noch unbestätigt). */
 function buildTrendHint(exId){
   var s = suggestionOf(exId);
   var info = s && TRENDS.find(function(t){ return t.t === s.t; });
@@ -87,12 +87,7 @@ function buildTrendHint(exId){
   chip.appendChild(h('span', { class:'suggest-kg', text:(bw ? '+' : '') + fmtKg(s.w) }));
   chip.setAttribute('aria-label', label + ' – übernehmen');
   chip.title = label;
-  chip.addEventListener('click', function(){
-    var inp = chip.closest('.ex') && chip.closest('.ex').querySelector('.wfield input');
-    if(!inp) return;
-    inp.value = fmtKg(s.w);
-    inp.dispatchEvent(new Event('input', { bubbles:true }));
-  });
+  offerWeight(chip, s.w);
   return chip;
 }
 function refreshTrendHint(view, exId){
